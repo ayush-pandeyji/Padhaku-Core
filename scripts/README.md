@@ -1,3 +1,9 @@
-# Scripts
+# Operational Scripts Portal
 
-Operational and maintenance scripts (setup, migration, utilities) will be documented here.
+Operational scripts used for setup, cluster deploys, and database tasks.
+
+---
+
+## 1. Standards
+- Scripts must contain top-level header comments describing purpose and parameters.
+- Use Python or Shell scripts. Avoid platform-dependent binaries.

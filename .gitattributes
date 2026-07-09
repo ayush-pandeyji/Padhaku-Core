@@ -1,0 +1,44 @@
+# ========================================================
+# Git Attributes for Padhaku-Core
+# ========================================================
+
+# Auto-detect text files and normalize line endings to LF
+* text=auto
+
+# Source code files - force LF line endings on checkin/checkout
+*.py text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.sh text eol=lf
+*.editorconfig text eol=lf
+*.gitattributes text eol=lf
+*.gitignore text eol=lf
+
+# Windows batch files - force CRLF line endings
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets - do not modify line endings
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.eot binary
+*.ttf binary
+*.otf binary
+
+# Export adjustments
+/.github export-ignore
+/.gitattributes export-ignore
+/.editorconfig export-ignore
+/tests export-ignore

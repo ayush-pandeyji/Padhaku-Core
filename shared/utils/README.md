@@ -1,3 +1,9 @@
-# Shared Utils
+# Shared Utilities Library
 
-Common utility functions and helpers shared across services and automation modules.
+Helper scripts for string, date, math, and JSON operations.
+
+---
+
+## 1. Categories
+- **Parser Helpers**: LaTeX regex matching, HTML cleaning.
+- **System Helpers**: Correlation ID generation, header parsing.

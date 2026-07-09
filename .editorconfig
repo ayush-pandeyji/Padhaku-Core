@@ -1,0 +1,39 @@
+# ========================================================
+# EditorConfig for Padhaku-Core
+# ========================================================
+
+root = true
+
+# Global defaults
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+# Markdown files
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Python files
+[*.py]
+indent_size = 4
+
+# JS/TS/JSON/YAML configurations
+[*.{js,ts,json,yaml,yml}]
+indent_size = 2
+
+# Shell scripts
+[*.sh]
+indent_size = 4
+
+# Batch files
+[*.{bat,cmd}]
+end_of_line = crlf
+indent_size = 4
+
+# Makefiles
+[Makefile]
+indent_style = tab

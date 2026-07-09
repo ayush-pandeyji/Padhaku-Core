@@ -1,18 +1,62 @@
-name: CI
+name: Padhaku Core CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main, develop]
   pull_request:
-    branches: [ "main" ]
+    branches: [main, develop]
 
 jobs:
-  foundation-check:
+  validate-structure:
+    name: Validate Repository Structure
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Validate repository foundation
+      - name: Check required directories exist
         run: |
-          echo "Padhaku Core foundation structure present."
+          dirs=(agents config docs examples integrations knowledge-base logs operations prompts schemas scheduler scripts shared templates tests validators content-pipeline)
+          for dir in "${dirs[@]}"; do
+            if [ ! -d "$dir" ]; then
+              echo "ERROR: Required directory '$dir' is missing"
+              exit 1
+            fi
+          done
+          echo "✅ All required directories present."
+
+      - name: Check required root files
+        run: |
+          files=(README.md LICENSE CONTRIBUTING.md CODE_OF_CONDUCT.md VERSIONING.md .gitignore .editorconfig .gitattributes)
+          for file in "${files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "ERROR: Required file '$file' is missing"
+              exit 1
+            fi
+          done
+          echo "✅ All required root files present."
+
+      - name: Check no empty directories
+        run: |
+          empty=$(find . -type d -empty -not -path './.git/*')
+          if [ -n "$empty" ]; then
+            echo "ERROR: Empty directories found:"
+            echo "$empty"
+            exit 1
+          fi
+          echo "✅ No empty directories."
+
+  markdown-lint:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check markdown files are not empty
+        run: |
+          find . -name '*.md' -not -path './.git/*' | while read f; do
+            if [ ! -s "$f" ]; then
+              echo "ERROR: Empty markdown file: $f"
+              exit 1
+            fi
+          done
+          echo "✅ All markdown files have content."
