@@ -1,0 +1,116 @@
+###############################################################################
+# Padhaku Ecosystem Review Workflow Configuration
+# Source of Truth for: Editorial States, Reviewer Roles, and Publishing Rules
+###############################################################################
+
+# State definitions for the Content Status Lifecycle state-machine
+review_states:
+  - id: "draft"
+    description: "Raw generated material before validation is run"
+    final: false
+  - id: "validating"
+    description: "Undergoing automated quality and plagiarism scanning"
+    final: false
+  - id: "peer_review"
+    description: "Evaluated by Senior TAs or Student Peers for clarity"
+    final: false
+  - id: "expert_review"
+    description: "Evaluated by university faculty or pedagogical experts"
+    final: false
+  - id: "approved"
+    description: "Signed off and queued in publish pipeline buffer"
+    final: false
+  - id: "published"
+    description: "Distributed to live database and indexed in Search"
+    final: true
+  - id: "rejected"
+    description: "Flagged as incorrect, returns to draft state with editor comments"
+    final: true
+
+# Definition of administrative permissions and scope for review roles
+reviewer_roles:
+  - role: "AI_Validator"
+    description: "Automated engine checking syntax, schema, and plagiarism"
+    permissions:
+      - "read_draft"
+      - "execute_auto_checks"
+      - "promote_to_peer"
+  - role: "Peer_Reviewer"
+    description: "TA or senior student validating accuracy of engineering content"
+    permissions:
+      - "read_draft"
+      - "add_comments"
+      - "approve_peer_level"
+  - role: "Academic_Expert"
+    description: "Professor, teacher, or syllabus subject authority"
+    permissions:
+      - "read_draft"
+      - "override_auto_checks"
+      - "approve_expert_level"
+      - "reject_content"
+  - role: "Publisher_Admin"
+    description: "Editorial team head who manages publishing gates"
+    permissions:
+      - "read_draft"
+      - "publish_asset"
+      - "delete_asset"
+      - "force_state_change"
+
+# Rules governing review routes and automatic promotions
+approval_workflow:
+  # Route validation rules based on platform type
+  platform_routes:
+    padhaku-portal:
+      # Engineering notes require at least 1 peer approval and 1 expert approval
+      required_reviews:
+        - stage: "peer_review"
+          role: "Peer_Reviewer"
+          count: 1
+        - stage: "expert_review"
+          role: "Academic_Expert"
+          count: 1
+    padhaku-juniors:
+      # School content requires strict academic review. Skip peer review
+      required_reviews:
+        - stage: "expert_review"
+          role: "Academic_Expert"
+          count: 1
+  # Automatic promotions based on content complexity
+  auto_publish_rules:
+    flashcards:
+      # Flashcards bypass human review if AI validation passes with > 98% accuracy score
+      bypass_human_review: true
+      min_ai_confidence: 0.98
+    lecture_notes:
+      # Dense lecture materials always require expert sign-off
+      bypass_human_review: false
+
+# Operational parameters triggered when content reaches 'published' status
+publishing_rules:
+  # Action webhooks dispatched on status transitions
+  dispatch_hooks:
+    on_published:
+      - endpoint: "https://api.padhakuportal.com/v1/content/sync"
+        auth_env: "PADHAKU_SYNC_API_TOKEN"
+      - endpoint: "https://api.padhakujuniors.com/v1/content/sync"
+        auth_env: "PADHAKU_SYNC_API_TOKEN"
+  # Target search database indexes updated automatically
+  search_indexing:
+    engine: "meilisearch"
+    index_name: "educational_resources"
+    auto_reindex_interval_sec: 300 # Batch sync every 5 minutes
+  # Downstream client cache-invalidation commands
+  cache_invalidation:
+    enabled: true
+    regions: ["us-east", "asia-south"]
+    cdn: "cloudflare"
+    zone_id_env: "PADHAKU_CLOUDFLARE_ZONE_ID"
+
+# Policy for moving between states and dealing with rejections
+content_status_lifecycle_rules:
+  allow_rollback: true # Allow reviewers to demote content from expert back to draft
+  rejection_flow:
+    default_revert_state: "draft"
+    requires_feedback_comments: true # Rejections must include explanation text
+    notify_creator: true             # Trigger email/telegram notification to author
+  max_stale_days_in_review: 14       # Alert admin if content remains in review queue > 14 days

@@ -1,0 +1,87 @@
+###############################################################################
+# Padhaku Ecosystem Environment Configuration
+# Stage: Live Production (production.yaml)
+# Purpose: High-availability scaling, user safety, and strict SLA compliance
+###############################################################################
+
+# =============================================================================
+# 1. PURPOSE
+# This file governs the live production environment. It enforces production-level
+# security requirements, optimized rate-limiting, error reporting via Sentry,
+# and high-availability database connections.
+# =============================================================================
+
+# =============================================================================
+# 2. ENVIRONMENT VARIABLES
+# Credentials are dynamically loaded via secure vault providers (Google Secret Manager).
+# Never attempt to write raw values or hardcode keys. Reference via process.env.
+# =============================================================================
+
+app:
+  env: "production"
+  debug: false # Strictly false to prevent error traceback leaks
+  log_level: "error" # Log only errors and critical failures to minimize logs IO overload
+  port: 8080
+
+database:
+  # Production utilizes Cloud SQL instances with read-replicas
+  host: "${PADHAKU_DB_PROD_HOST}"
+  port: "${PADHAKU_DB_PROD_PORT:-5432}"
+  name: "padhaku_production"
+  user: "${PADHAKU_DB_PROD_USER}"
+  password: "${PADHAKU_DB_PROD_PASSWORD}"
+  pool:
+    min_connections: 10
+    max_connections: 100
+    idle_timeout_ms: 30000
+
+ai_services:
+  gemini:
+    api_key: "${PADHAKU_GEMINI_PROD_API_KEY}"
+    model_override: "gemini-1.5-pro" # Production default model
+    temperature: 0.7
+  hermes:
+    debug_mode: false
+    tracing_enabled: true
+
+external_apis:
+  telegram_bot_token: "${PADHAKU_TELEGRAM_BOT_PROD_TOKEN}"
+  github_token: "${PADHAKU_GITHUB_PROD_TOKEN}"
+  cloudflare_token: "${PADHAKU_CLOUDFLARE_API_PROD_TOKEN}"
+
+# =============================================================================
+# 3. SECURITY CONSIDERATIONS
+# * SSL is strictly enforced for all connections. Database uses SSL-Verify.
+# * CORS is restricted to production domains.
+# * Short-lived token expiries are enforced.
+# * Rate limit configurations prevent DDoS and API key depletion.
+# =============================================================================
+security:
+  ssl_required: true
+  ssl_reject_unauthorized: true
+  cors_allowed_origins:
+    - "https://padhakuportal.com"
+    - "https://www.padhakuportal.com"
+    - "https://padhakujuniors.com"
+    - "https://www.padhakujuniors.com"
+  token_expiry_seconds: 900 # 15 minutes (strict session lifetimes)
+  rate_limit:
+    window_ms: 60000 # 1 minute
+    max_requests: 100 # limit each IP to 100 requests per window
+
+# =============================================================================
+# 4. DEPLOYMENT NOTES
+# * Deployed via automated GKE Blue-Green pipelines.
+# * Horizontal Pod Autoscaler scales containers between 5 and 50 replicas.
+# * Database migrations are never run by application containers. Migrations
+#   must be run manually or as a separate release step in the CD pipeline.
+# =============================================================================
+deployment:
+  mode: "kubernetes"
+  namespace: "padhaku-production"
+  schema_migrations: "manual-only" # Prevent automatic migration concurrency blocks
+  mock_external_services: false
+  health_check:
+    path: "/healthz"
+    initial_delay_seconds: 30
+    period_seconds: 10

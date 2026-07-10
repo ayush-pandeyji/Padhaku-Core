@@ -1,0 +1,98 @@
+###############################################################################
+# Padhaku Ecosystem AI Orchestration Configuration
+# Source of Truth for: AI Models, Retries, Temperature Mappings, and Guardrails
+###############################################################################
+
+# List of enabled AI model providers integrated into Padhaku-Core
+supported_providers:
+  - id: "gemini"
+    name: "Google Gemini"
+    enabled: true
+    primary: true
+  - id: "anthropic"
+    name: "Anthropic Claude"
+    enabled: true
+    primary: false
+  - id: "openai"
+    name: "OpenAI GPT"
+    enabled: false
+    primary: false
+  - id: "local"
+    name: "Self-Hosted Llama (vllm)"
+    enabled: false # Reserved for offline server syncs
+
+# Fallback provider used if the primary provider experiences outage
+default_provider: "gemini"
+
+# Model presets mapped to specific task domains
+model_presets:
+  creative:
+    provider: "gemini"
+    model: "gemini-1.5-pro"
+  factual_qa:
+    provider: "gemini"
+    model: "gemini-1.5-flash"
+  code_generation:
+    provider: "gemini"
+    model: "gemini-1.5-pro"
+  complex_reasoning:
+    provider: "gemini"
+    model: "gemini-1.5-pro" # Mapped to Flash Thinking/Pro for complex tasks
+
+# Domain-specific temperature settings to control creativity vs. factual precision
+temperatures:
+  conceptual_explanations: 0.6  # Moderately creative for rich descriptions and analogies
+  multiple_choice_questions: 0.2 # Low temperature to prevent hallucinations in answers
+  mathematical_solutions: 0.0    # Deterministic generation for step-by-step math derivations
+  code_generation: 0.1          # Highly structured, syntactically correct code blocks
+  conversation_tutoring: 0.7    # Highly engaging and natural conversational tone
+
+# Exponential backoff parameters to handle rate limits and transient errors
+retry_strategy:
+  max_retries: 4
+  initial_delay_ms: 1000
+  backoff_factor: 2.0 # Double delay time on each consecutive failure (e.g. 1s -> 2s -> 4s -> 8s)
+  max_delay_ms: 16000
+  retryable_status_codes:
+    - 429 # Rate Limit / Quota Exceeded (Triggers backoff)
+    - 500 # Internal Server Error
+    - 503 # Service Unavailable
+    - 504 # Gateway Timeout
+
+# Automated filters executed on the generated AI response string before indexing
+validation_rules:
+  json_schema_validation: true # Enforces parsing into JSON structures based on template schemas
+  markdown_linting: true       # Checks for broken headers or improper block structures
+  math_tag_balancing:
+    enabled: true              # Ensures all LaTeX tags ($ and $$) open and close correctly
+    force_block_style: true    # Multi-line math must be in $$ blocks
+  content_safety_filters:
+    enabled: true
+    blocking_categories:
+      - "hate_speech"
+      - "harassment"
+      - "sexual_content"
+      - "dangerous_content"
+      - "pii_leakage"          # Block responses if they contain credit cards, emails, or personal names
+
+# Telemetry rules for cost management and prompt debugging
+logging:
+  log_prompts: true            # Logs input prompt templates (with variables injected)
+  log_responses: true          # Logs raw and parsed JSON outputs
+  redact_pii: true             # Automatically scrubs user identifiers from logged payloads
+  storage:
+    type: "local-file-rotation"
+    path: "logs/ai-generation.log"
+    max_size_mb: 50
+    backup_count: 5
+
+# Options reserved for future orchestration releases
+future_ai_options:
+  fine_tuned_models:
+    enabled: false
+    custom_endpoint_env: "PADHAKU_FINE_TUNED_MODEL_URL"
+  multimodal_inputs:
+    enabled: true              # Support uploading photos of textbooks or handwritten notes
+    max_image_size_mb: 10
+  agentic_reasoning_loops:
+    enabled: false             # Scheduled for Q1 2027 (replaces Hermes linear prompt flow with multi-agent consensus)

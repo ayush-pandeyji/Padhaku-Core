@@ -1,0 +1,196 @@
+###############################################################################
+# Padhaku Ecosystem Branding Configuration
+# Source of Truth for: Design Systems, Color Palettes, Typography, and Voices
+# Target Products: Padhaku Portal & Padhaku Juniors
+###############################################################################
+
+# =============================================================================
+# 1. PADHAKU PORTAL (ENGINEERING HIGHER EDUCATION)
+# Modern, sleek, professional tech-focused design system. Features dark-mode
+# optimized glassmorphism aesthetics and high-contrast styling.
+# =============================================================================
+padhaku-portal:
+  # Logo references and placement settings
+  logo:
+    path_dark: "/assets/branding/portal-logo-dark.svg"
+    path_light: "/assets/branding/portal-logo-light.svg"
+    aspect_ratio: "16:4"
+    min_height_px: 40
+
+  # Color Systems
+  colors:
+    # Primary: Deep Indigo (vibrant and professional)
+    primary:
+      hex: "#6366F1"
+      hsl: "hsl(239, 84%, 67%)"
+      hover: "hsl(239, 84%, 57%)"
+      contrast_text: "#FFFFFF"
+    # Secondary: Emerald / Cyan (accents, code highlights)
+    secondary:
+      hex: "#06B6D4"
+      hsl: "hsl(189, 94%, 43%)"
+      hover: "hsl(189, 94%, 33%)"
+      contrast_text: "#0F172A"
+    # Background: Slate (deep glassmorphism-friendly values)
+    background:
+      dark: "hsl(222, 47%, 11%)"
+      light: "hsl(0, 0%, 98%)"
+      surface_dark: "hsla(222, 47%, 16%, 0.7)" # Glassmorphism opacity base
+      surface_light: "hsla(0, 0%, 100%, 0.8)"
+    # Semantic alerts
+    success: "#10B981"
+    warning: "#F59E0B"
+    error: "#EF4444"
+    info: "#3B82F6"
+
+  # Typography (Google Fonts Outfit & Inter)
+  typography:
+    heading_font: "'Outfit', sans-serif"
+    body_font: "'Inter', sans-serif"
+    code_font: "'Fira Code', monospace"
+    scales:
+      h1: "2.5rem"   # 40px - Page title
+      h2: "1.875rem" # 30px - Section title
+      h3: "1.5rem"   # 24px - Subsection title
+      body: "1rem"   # 16px - Standard reading text
+      small: "0.875rem" # 14px - Meta and code captions
+    weights:
+      heading: 700   # Bold
+      body: 400      # Regular
+      medium: 500    # Semi-bold for highlights
+
+  # Iconography Rules
+  icons:
+    library: "lucide-react"
+    default_stroke_width: 1.5
+    action_size_px: 20
+    navigation_size_px: 24
+
+  # Visual Content Guidelines
+  illustration_style:
+    type: "minimalist-tech"
+    format: "vector-svg"
+    palette_limit: 4 # Strict limit of colors in SVGs to preserve aesthetic purity
+    attributes:
+      - "flat-2d-gradients"
+      - "blueprint-grid-patterns"
+      - "geometric-accentuation"
+
+  # Communication parameters loaded by AI Content pipelines
+  brand_voice:
+    tone: "professional-academic"
+    vocabulary: "technical-precise"
+    formatting_requirements:
+      - "always-use-latex-for-math"
+      - "force-markdown-codeblocks-with-language-identifiers"
+      - "bulleted-key-concepts-summaries"
+    forbidden_styles:
+      - "exclamation-points-overuse"
+      - "childish-analogies"
+      - "conversational-filler-phrases"
+
+  # Telemetry accessibility rules
+  accessibility:
+    wcag_compliance_target: "AA"
+    min_contrast_ratio: 4.5
+    disable_animations_on_user_request: true # Respects prefers-reduced-motion CSS query
+
+# =============================================================================
+# 2. PADHAKU JUNIORS (SCHOOL EDUCATION K-12)
+# Playful, high-energy, encouraging design system. Designed to keep younger
+# students engaged with soft pastel backgrounds and large legible fonts.
+# =============================================================================
+padhaku-juniors:
+  logo:
+    path_dark: "/assets/branding/juniors-logo-dark.svg"
+    path_light: "/assets/branding/juniors-logo-light.svg"
+    aspect_ratio: "12:4"
+    min_height_px: 48
+
+  colors:
+    # Primary: Warm Amber / Gold (gamified progress color)
+    primary:
+      hex: "#F59E0B"
+      hsl: "hsl(38, 92%, 50%)"
+      hover: "hsl(38, 92%, 40%)"
+      contrast_text: "#0F172A"
+    # Secondary: Teal / Turquoise (encouraging, vibrant)
+    secondary:
+      hex: "#14B8A6"
+      hsl: "hsl(172, 66%, 44%)"
+      hover: "hsl(172, 66%, 34%)"
+      contrast_text: "#FFFFFF"
+    # Background: Rounded cards on soft backgrounds
+    background:
+      dark: "hsl(215, 28%, 17%)"
+      light: "hsl(210, 40%, 96%)"
+      surface_dark: "hsl(215, 28%, 22%)"
+      surface_light: "hsl(0, 0%, 100%)"
+    success: "#10B981"
+    warning: "#F59E0B"
+    error: "#EF4444"
+    info: "#3B82F6"
+
+  typography:
+    heading_font: "'Fredoka One', cursive"
+    body_font: "'Quicksand', sans-serif"
+    code_font: "'Courier New', monospace"
+    scales:
+      h1: "2.75rem"  # Larger headings for younger readability
+      h2: "2.0rem"
+      h3: "1.625rem"
+      body: "1.125rem" # 18px body size for improved readability
+      small: "0.95rem"
+    weights:
+      heading: 800
+      body: 500 # Slightly thicker body text for screen clarity
+      medium: 600
+
+  icons:
+    library: "feather-icons"
+    default_stroke_width: 2.0 # Thicker outlines for clarity
+    action_size_px: 24
+    navigation_size_px: 28
+
+  illustration_style:
+    type: "playful-character-driven"
+    format: "vector-svg"
+    palette_limit: 6
+    attributes:
+      - "bright-friendly-pastel-gradients"
+      - "rounded-corners-soft-shadows"
+      - "friendly-mascot-integrations"
+
+  brand_voice:
+    tone: "encouraging-friendly"
+    vocabulary: "simplified-analogous"
+    formatting_requirements:
+      - "analogies-drawn-from-daily-life"
+      - "simple-sentences"
+      - "positive-reinforcement" # e.g. "Excellent work!", "Let's explore this together!"
+    forbidden_styles:
+      - "dense-paragraphs"
+      - "heavy-jargon-without-definitions"
+      - "dry-pedantic-answers"
+
+  accessibility:
+    wcag_compliance_target: "AAA" # Enforce strict contrast for children
+    min_contrast_ratio: 7.0
+    disable_animations_on_user_request: true
+
+# =============================================================================
+# 3. FUTURE BRANDING OVERRIDE RULES (WHITE-LABELING)
+# Rules applied by the config merger to integrate third-party assets:
+# 1. Look up 'client_overrides' database parameters.
+# 2. Re-map 'colors.primary' keys.
+# 3. Replace 'logo.path_light' and 'logo.path_dark' variables.
+# 4. Generate local custom-branding.css output on GCS bucket sync.
+# =============================================================================
+white_label_system:
+  allowed_override_keys:
+    - "colors.primary.hex"
+    - "colors.primary.hsl"
+    - "colors.secondary.hex"
+    - "logo.path_light"
+    - "logo.path_dark"
+  cache_ttl_seconds: 3600

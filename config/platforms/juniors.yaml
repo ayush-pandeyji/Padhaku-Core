@@ -1,0 +1,150 @@
+###############################################################################
+# Padhaku Ecosystem Platform Configuration
+# Platform: Padhaku Juniors (School Education)
+# Source of Truth for: K-12 Class Curricula, Gamified Quizzes, and Parental Rules
+###############################################################################
+
+# Unique identifier for the platform. Must match the filename (juniors.yaml)
+id: "padhaku-juniors"
+
+# Visual/display name of the platform
+name: "Padhaku Juniors"
+
+# Target demographic profile for curriculum and UI customization
+audience:
+  level: "School Education (K-12)"
+  age_range: "11-18"
+  demographic: "Middle School and High School Students"
+
+# Specific school standards supported by this platform
+target_classes:
+  - "Class 6"
+  - "Class 7"
+  - "Class 8"
+  - "Class 9"
+  - "Class 10"
+  - "Class 11"
+  - "Class 12"
+
+# Curriculums, boards, and standards indexed in Padhaku-Core
+curriculum:
+  boards:
+    - id: "cbse"
+      name: "Central Board of Secondary Education"
+      country: "India"
+      syllabus_year: "2025-2026"
+    - id: "icse"
+      name: "Indian Certificate of Secondary Education"
+      country: "India"
+      syllabus_year: "2025-2026"
+    - id: "maharashtra-state-board"
+      name: "Maharashtra State Board of Secondary and Higher Secondary Education"
+      country: "India"
+      syllabus_year: "2025-2026"
+
+# Languages supported for instruction, translation, and localized glossary
+supported_languages:
+  - code: "en"
+    name: "English"
+    role: "primary"
+  - code: "hi"
+    name: "Hindi"
+    role: "bilingual-instruction"
+  - code: "hinglish"
+    name: "Hinglish"
+    role: "conversational-tutor-only" # Mapped to conversational AI bots for ease of understanding
+
+# Allowed asset formats, designed for younger audiences with visual/gamified learning
+content_types:
+  - type: "gamified_quiz"
+    schema_ref: "schemas/gamified-quiz.schema.json"
+    requires_math_renderer: false
+    min_word_count: 50
+    has_hints: true
+  - type: "animated_script"
+    schema_ref: "schemas/animation-script.schema.json"
+    requires_math_renderer: false
+    min_word_count: 800
+  - type: "visual_summary"
+    schema_ref: "schemas/visual-summary.schema.json"
+    requires_math_renderer: true
+    min_word_count: 300
+  - type: "worksheet"
+    schema_ref: "schemas/worksheet.schema.json"
+    requires_math_renderer: true
+    min_word_count: 200
+
+# Pedagogical review stages that content must progress through
+review_workflow:
+  enabled: true
+  stages:
+    - name: "draft"
+      description: "AI generation of child-friendly material"
+      auto_advance: false
+    - name: "pedagogical_validation"
+      description: "Automated scan to check readability and age-appropriate content filters"
+      auto_advance: true
+      validator_service: "validators/pedagogy-validator.js"
+    - name: "teacher_review"
+      description: "Evaluation by certified school teachers on layout and tone"
+      auto_advance: false
+      required_approvals: 1
+    - name: "editorial_approval"
+      description: "Final editorial sign-off to ensure brand compliance"
+      auto_advance: false
+      required_approvals: 1
+    - name: "published"
+      description: "Distributed to Juniors mobile and web clients"
+      auto_advance: false
+
+# Parent-oriented and student notification channels
+notification_strategy:
+  channels:
+    whatsapp:
+      enabled: true
+      api_env: "PADHAKU_WHATSAPP_API_TOKEN"
+      recipient_group: "parents"
+    push_notification:
+      enabled: true
+      sdk_ref: "firebase-cloud-messaging"
+    email:
+      enabled: true
+      sender: "juniors-support@padhaku.com"
+      recipient_group: "parents-newsletter"
+  events:
+    on_student_streak_milestone: ["push_notification", "whatsapp"]
+    on_weekly_progress_ready: ["email"]
+    on_review_alert: ["email"]
+
+# Child-safe, grade-aligned AI configuration details
+ai_capabilities:
+  default_engine: "hermes-agent"
+  model_mappings:
+    creative_writing: "gemini-1.5-pro"
+    factual_qa: "gemini-1.5-flash"
+    speech_synthesis_scripts: "gemini-1.5-pro"
+  tone_style: "encouraging-friendly" # Grade-level adaptive tone (e.g. "Wise Guide" persona)
+  latex_rendering: true
+  readability_index:
+    enabled: true
+    metric: "Flesch-Kincaid"
+    grade_limit_caps:
+      middle_school: "grade-6-to-8"
+      high_school: "grade-9-to-12"
+  content_moderation:
+    enabled: true
+    strictness: "maximum" # Filter out complex jargon, political issues, and mature contexts
+  concept_deduplication:
+    enabled: true
+    similarity_threshold: 0.90 # Prevent repetitive questions in spelling/vocabulary drills
+
+# Feature flags for school features scheduled on the roadmap
+future_expansion:
+  parents_portal:
+    enabled: true
+    access_roles: ["parent", "guardian"]
+  olympiad_prep:
+    enabled: false # Scheduled for Q2 2027
+  gamified_rewards:
+    enabled: true
+    points_per_quiz: 10

@@ -1,0 +1,72 @@
+###############################################################################
+# Padhaku Ecosystem Environment Configuration
+# Stage: Staging/QA (staging.yaml)
+# Purpose: Pre-production verification, UAT, and end-to-end testing
+###############################################################################
+
+# =============================================================================
+# 1. PURPOSE
+# This file governs settings for the Staging/QA environment. It closely mirrors
+# production systems, enabling complete database replication, integration with
+# staging third-party APIs, and system log configurations to track system failures.
+# =============================================================================
+
+# =============================================================================
+# 2. ENVIRONMENT VARIABLES
+# Variables are managed in Staging by CI/CD secrets (GitHub Actions/Vault).
+# Check credentials documentation before updating these values in deployment pipelines.
+# =============================================================================
+
+app:
+  env: "staging"
+  debug: false # Debug screens disabled; error traces are logged to Sentry
+  log_level: "info" # Logs basic process flows, warnings, and error messages
+  port: 8080
+
+database:
+  # Staging DB is hosted on cloud services with replication
+  host: "${PADHAKU_DB_HOST}"
+  port: "${PADHAKU_DB_PORT}"
+  name: "padhaku_staging"
+  user: "${PADHAKU_DB_USER}"
+  password: "${PADHAKU_DB_PASSWORD}"
+
+ai_services:
+  gemini:
+    api_key: "${PADHAKU_GEMINI_API_KEY}"
+    model_override: "gemini-1.5-pro" # Mapped to actual production models to test quality
+    temperature: 0.7 # Standard production temperature setting
+  hermes:
+    debug_mode: false
+    tracing_enabled: true # Send tracing information to LangSmith/OpenTelemetry
+
+external_apis:
+  telegram_bot_token: "${PADHAKU_TELEGRAM_BOT_STAGING_TOKEN}"
+  github_token: "${PADHAKU_GITHUB_STAGING_TOKEN}"
+  cloudflare_token: "${PADHAKU_CLOUDFLARE_API_STAGING_TOKEN}"
+
+# =============================================================================
+# 3. SECURITY CONSIDERATIONS
+# * SSL is strictly enforced for database and HTTP traffic.
+# * CORS origins are restricted to staging frontend domains.
+# * Sentry tracing and telemetry are active to detect resource leaks.
+# =============================================================================
+security:
+  ssl_required: true
+  cors_allowed_origins:
+    - "https://staging.padhakuportal.com"
+    - "https://staging.padhakujuniors.com"
+  token_expiry_seconds: 7200 # 2 hours (moderately secure token lifetimes)
+
+# =============================================================================
+# 4. DEPLOYMENT NOTES
+# * Deployed automatically on merging to the main branch via GitHub workflows.
+# * Deployed into Google Kubernetes Engine (GKE) under the staging namespace.
+# * Database schema migrations are executed via flyway/liquibase containers prior
+#   to main container boots.
+# =============================================================================
+deployment:
+  mode: "kubernetes"
+  namespace: "padhaku-staging"
+  schema_migrations: "run-precheck-only" # Migration scripts are checked for errors but run in CI
+  mock_external_services: false # Integration with actual staging mail and bot endpoints

@@ -1,0 +1,142 @@
+###############################################################################
+# Padhaku Ecosystem Platform Configuration
+# Platform: Padhaku Portal (Engineering Education)
+# Source of Truth for: University Engineering Syllabus, Notes, and AI Tutor Rules
+###############################################################################
+
+# Unique identifier for the platform. Must match the filename (portal.yaml)
+id: "padhaku-portal"
+
+# Visual/display name of the platform
+name: "Padhaku Portal"
+
+# Target demographic profile for curriculum customization
+audience:
+  level: "Higher Education"
+  age_range: "17-23"
+  demographic: "Engineering Undergraduate and Postgraduate Students"
+
+# Classification of academic levels supported by this platform's contents
+education_levels:
+  - "Bachelor of Technology (B.Tech)"
+  - "Bachelor of Engineering (B.E.)"
+  - "Master of Technology (M.Tech)"
+  - "Bachelor of Computer Applications (BCA)"
+  - "Master of Computer Applications (MCA)"
+
+# Universities whose curricula are mapped and indexed in Padhaku-Core
+supported_universities:
+  - id: "vtu"
+    name: "Visvesvaraya Technological University"
+    location: "Karnataka, India"
+    grading_system: "Choice Based Credit System (CBCS)"
+  - id: "mu"
+    name: "University of Mumbai"
+    location: "Maharashtra, India"
+    grading_system: "CBGS"
+  - id: "dtu"
+    name: "Delhi Technological University"
+    location: "Delhi, India"
+    grading_system: "Percentage & CGPA"
+  - id: "anna"
+    name: "Anna University"
+    location: "Tamil Nadu, India"
+    grading_system: "Credits System"
+
+# Languages supported for instruction and content translation
+supported_languages:
+  - code: "en"
+    name: "English"
+    role: "primary"
+  - code: "hi"
+    name: "Hindi"
+    role: "secondary-translation"
+  - code: "te"
+    name: "Telugu"
+    role: "bilingual-support"
+
+# Permitted educational asset formats and their associated structural validation schemas
+content_types:
+  - type: "lecture_notes"
+    schema_ref: "schemas/lecture-notes.schema.json"
+    requires_math_renderer: true # Requires KaTeX/LaTeX formatting
+    min_word_count: 1500
+  - type: "pyq_solutions"
+    schema_ref: "schemas/pyq.schema.json"
+    requires_math_renderer: true
+    min_word_count: 500
+  - type: "question_bank"
+    schema_ref: "schemas/question-bank.schema.json"
+    requires_math_renderer: true
+    min_word_count: 100
+  - type: "code_sandbox_exercise"
+    schema_ref: "schemas/code-exercise.schema.json"
+    requires_math_renderer: false
+    min_word_count: 200
+
+# Editorial lifecycle stages that content must progress through
+review_workflow:
+  enabled: true
+  stages:
+    - name: "draft"
+      description: "Initial raw generation by AI agent or human author"
+      auto_advance: false
+    - name: "ai_validation"
+      description: "Automated verification against schema, safety, and syllabus alignment"
+      auto_advance: true
+      validator_service: "validators/schema-validator.js"
+    - name: "peer_review"
+      description: "Evaluation by senior engineering students or teaching assistants"
+      auto_advance: false
+      required_approvals: 1
+    - name: "expert_review"
+      description: "Final academic sign-off by a subject matter professor"
+      auto_advance: false
+      required_approvals: 1
+    - name: "published"
+      description: "Asset is indexed in search and distributed to client portals"
+      auto_advance: false
+
+# Notification triggers and dispatch endpoints for system events
+notification_strategy:
+  channels:
+    telegram:
+      enabled: true
+      bot_token_env: "PADHAKU_TELEGRAM_BOT_TOKEN"
+      channel_id: "@padhaku_portal_ops"
+    email:
+      enabled: true
+      sender: "notifications@padhakuportal.com"
+      recipient_group: "engineering-editors"
+    slack:
+      enabled: true
+      webhook_env: "PADHAKU_SLACK_WEBHOOK_URL"
+  events:
+    on_generation_failure: ["telegram", "slack"]
+    on_review_requested: ["email"]
+    on_content_published: ["telegram"]
+
+# Configured LLM behaviors and cognitive rules for generation agents
+ai_capabilities:
+  default_engine: "hermes-agent"
+  model_mappings:
+    creative_writing: "gemini-1.5-pro"
+    factual_qa: "gemini-1.5-flash"
+    code_generation: "gemini-1.5-pro"
+  tone_style: "academic-authoritative" # Professional tone appropriate for higher education
+  latex_rendering: true
+  syllabus_strictness: "high" # Reject generated content if alignment with college syllabus score < 90%
+  concept_deduplication:
+    enabled: true
+    similarity_threshold: 0.85 # Vector database similarity score limit
+
+# Feature flags for turning modules on/off without deployment
+future_expansion:
+  gate_exam_prep:
+    enabled: false # Scheduled for Q4 2026
+    syllabus_mapping: "gate-cse-2026"
+  coding_sandbox:
+    enabled: true
+    supported_runtimes: ["python3", "nodejs", "cpp17", "java17"]
+  placement_mock_interviews:
+    enabled: false # Scheduled for Q1 2027

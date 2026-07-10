@@ -1,0 +1,71 @@
+###############################################################################
+# Padhaku Ecosystem Environment Configuration
+# Stage: Local Development (development.yaml)
+# Purpose: Local debugging, developer sandboxing, and offline-first workflows
+###############################################################################
+
+# =============================================================================
+# 1. PURPOSE
+# This file defines the parameters for engineers working on local machines. It
+# enables verbose logging, loose validation parameters, mock integrations where
+# possible, and hot-reloading configurations.
+# =============================================================================
+
+# =============================================================================
+# 2. ENVIRONMENT VARIABLES
+# All environment variable mapping triggers are resolved at application launch.
+# Ensure local developers copy config/.env.example to config/.env to supply values.
+# =============================================================================
+
+app:
+  env: "development"
+  debug: true # Enables detailed system tracebacks on client interfaces
+  log_level: "debug" # Captures verbose AI orchestration and database logs
+  port: 8080
+
+database:
+  # Host points to local Docker container or direct localhost service
+  host: "${PADHAKU_DB_HOST:-localhost}"
+  port: "${PADHAKU_DB_PORT:-5432}"
+  name: "${PADHAKU_DB_NAME:-padhaku_dev}"
+  user: "${PADHAKU_DB_USER:-postgres}"
+  # References local environment variable; falls back to empty/unsecured for local setup
+  password: "${PADHAKU_DB_PASSWORD:-}"
+
+ai_services:
+  gemini:
+    api_key: "${PADHAKU_GEMINI_API_KEY}"
+    model_override: "gemini-1.5-flash" # Use faster/cheaper model for local testing
+    temperature: 0.8 # Slightly higher temperature for testing diverse generations
+  hermes:
+    debug_mode: true # Save all generation histories locally to logs/hermes/
+
+external_apis:
+  telegram_bot_token: "${PADHAKU_TELEGRAM_BOT_TOKEN:-}"
+  github_token: "${PADHAKU_GITHUB_TOKEN:-}"
+  cloudflare_token: "${PADHAKU_CLOUDFLARE_API_TOKEN:-}"
+
+# =============================================================================
+# 3. SECURITY CONSIDERATIONS
+# * Local development does not enforce strict SSL connections to database.
+# * CORS origins are wildcard-enabled to support localhost frontend servers.
+# * Secrets must NEVER be hardcoded. Utilize local environment variables.
+# =============================================================================
+security:
+  ssl_required: false
+  cors_allowed_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - "http://localhost:5173" # Default Vite dev server port
+  token_expiry_seconds: 86400 # 24 hours (relaxed for dev workflows)
+
+# =============================================================================
+# 4. DEPLOYMENT NOTES
+# * This configuration is executed locally using npm run dev or equivalent.
+# * Local Docker Compose files spin up Postgres and Vector database instances.
+# * Schema migrations run automatically on application start in development mode.
+# =============================================================================
+deployment:
+  mode: "standalone"
+  schema_migrations: "auto-upgrade"
+  mock_external_services: true # Stub out telegram and email systems to prevent spam
