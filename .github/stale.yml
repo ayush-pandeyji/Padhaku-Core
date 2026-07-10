@@ -1,0 +1,101 @@
+# Stale Bot Configuration — Padhaku-Core
+# Automatically marks and closes inactive issues and pull requests.
+# Docs: https://github.com/actions/stale
+
+# ─── Stale Issue Configuration ─────────────────────────────────────────────
+
+# Number of days of inactivity before an issue is marked stale
+daysUntilStale: 30
+
+# Number of days of inactivity after being marked stale before an issue is closed
+daysUntilClose: 14
+
+# Label applied to stale issues and PRs
+staleLabel: "stale"
+
+# ─── Issues ────────────────────────────────────────────────────────────────
+
+# Comment posted when an issue is marked stale
+staleIssueMessage: |
+  👋 **This issue has been automatically marked as stale** because it has not had any activity in the past **30 days**.
+
+  We understand that life gets busy — if this issue is still relevant to you, please:
+  - Leave a comment confirming it is still applicable
+  - Provide any additional information or context that might help us resolve it
+  - Link this to an open PR if work is already in progress
+
+  If no further activity occurs within the next **14 days**, this issue will be automatically closed to keep our tracker clean and actionable.
+
+  Thank you for contributing to Padhaku-Core! 🙏
+
+# Comment posted when a stale issue is closed
+closeIssueMessage: |
+  🔒 **This issue has been automatically closed** due to inactivity (30 days stale + 14 days without response).
+
+  We apologize if this was closed prematurely. If this issue is still relevant:
+  - Feel free to **reopen** it with updated information
+  - Reference it in a new issue if the context has changed significantly
+  - Reach out via [GitHub Discussions](https://github.com/ayush-pandeyji/Padhaku-Core/discussions) if you need further help
+
+  Thank you for your understanding and for helping keep our issue tracker healthy. 💙
+
+# ─── Pull Requests ─────────────────────────────────────────────────────────
+
+# Number of days of inactivity before a PR is marked stale
+daysUntilStalePr: 30
+
+# Number of days after a PR is marked stale before it is closed
+daysUntilClosePr: 14
+
+# Comment posted when a PR is marked stale
+stalePrMessage: |
+  👋 **This pull request has been automatically marked as stale** because it has not had any activity in the past **30 days**.
+
+  To keep this PR active, please:
+  - Rebase or update the branch against `main`
+  - Address any outstanding review comments
+  - Leave a comment with your current status or any blockers you're facing
+
+  If no further activity occurs within the next **14 days**, this PR will be automatically closed. It can always be reopened when you're ready to continue.
+
+  Thank you for your contribution to Padhaku-Core! 🚀
+
+# Comment posted when a stale PR is closed
+closePrMessage: |
+  🔒 **This pull request has been automatically closed** due to prolonged inactivity.
+
+  We appreciate the effort you put into this contribution. When you're ready to continue:
+  1. Reopen this PR or create a new one
+  2. Rebase your branch against the latest `main`
+  3. Address any prior review feedback
+
+  If you need help or have questions, please reach out in [GitHub Discussions](https://github.com/ayush-pandeyji/Padhaku-Core/discussions).
+
+# ─── Exemptions ────────────────────────────────────────────────────────────
+
+# Issues and PRs with these labels will never be marked stale
+exemptLabels:
+  - "pinned"
+  - "security"
+  - "in-progress"
+  - "help-wanted"
+  - "good-first-issue"
+  - "blocked"
+  - "needs-discussion"
+
+# Issues and PRs assigned to a milestone will not be marked stale
+exemptMilestones: true
+
+# Issues and PRs assigned to a user will not be marked stale
+exemptAssignees: false
+
+# ─── Operational Settings ──────────────────────────────────────────────────
+
+# Only process open issues and PRs
+only: []
+
+# Remove the stale label when activity is detected
+removeStaleWhenUpdated: true
+
+# Enable debug logging (set to false in production)
+debugOnly: false
