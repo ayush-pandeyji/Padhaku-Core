@@ -95,5 +95,5 @@ The deployment architecture is built entirely on Cloudflare's platform, with Git
 
 - [System Overview](./system-overview.md)
 - [Cloudflare Topology](./cloudflare-topology.md)
-- [Deployment Guide](../deployment/README.md)
+- [Deployment Guide](../deployment-plan.md)
 - [← Diagrams Index](./README.md)

@@ -60,10 +60,10 @@ If this documentation is published via a site generator, enable the Mermaid plug
 
 ## Related Documents
 
-- [Architecture Overview](../architecture/README.md)
+- [Architecture Overview](../architecture.md)
 - [API Reference](../api/README.md)
-- [Agent System](../agents/README.md)
-- [Deployment Guide](../deployment/README.md)
+- [Agent System](../../agents/README.md)
+- [Deployment Guide](../deployment-plan.md)
 - [Database Schema](../database/README.md)
 
 ---

@@ -92,5 +92,5 @@ The agent architecture follows a **hub-and-spoke orchestration model** built on 
 - [System Overview](./system-overview.md)
 - [Workflow Overview](./workflow-overview.md)
 - [Review Pipeline](./review-pipeline.md)
-- [Agent System Documentation](../agents/README.md)
+- [Agent System Documentation](../../agents/README.md)
 - [← Diagrams Index](./README.md)

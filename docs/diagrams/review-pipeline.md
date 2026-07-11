@@ -77,5 +77,5 @@ The review pipeline implements a **tiered quality gate** that balances throughpu
 - [Workflow Overview](./workflow-overview.md)
 - [Agent Architecture](./agent-architecture.md)
 - [Database Overview](./database-overview.md)
-- [Admin Dashboard Guide](../guides/admin-review.md)
+- [Admin Dashboard Guide](../workflows/review-process.md)
 - [← Diagrams Index](./README.md)

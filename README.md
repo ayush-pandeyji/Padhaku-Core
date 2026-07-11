@@ -1,5 +1,10 @@
 # Padhaku-Core — Central AI Infrastructure Platform
 
+[![CI](https://github.com/ayush-pandeyji/Padhaku-Core/actions/workflows/ci.yml/badge.svg)](https://github.com/ayush-pandeyji/Padhaku-Core/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/Version-v1.0.0--rc1-blue.svg)](CHANGELOG.md)
+[![Docs](https://img.shields.io/badge/Docs-Enterprise--Grade-green.svg)](docs/INDEX.md)
+[![License](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
+
 Welcome to **Padhaku-Core**, the central AI automation, backend integration, and shared infrastructure platform powering the entire **Padhaku Ecosystem**.
 
 This repository is **documentation-first** and **implementation-independent**. It contains the schemas, API contracts, prompt templates, and architectural blueprints that define the behavior of the ecosystem's services.

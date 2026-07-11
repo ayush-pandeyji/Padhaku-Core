@@ -51,12 +51,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check markdown files are not empty
+      - name: Markdown Linting
+        uses: davidanson/markdownlint-cli2-action@v16
+        with:
+          globs: |
+            **/*.md
+            !node_modules/**
+
+  link-check:
+    name: Check Markdown Links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Link Checker
+        uses: lycheeverse/lychee-action@v1.9.0
+        with:
+          args: --verbose --no-progress --accept 200,203,429 --exclude "file://" "./**/*.md"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  spell-check:
+    name: Spell Checking
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Spell Check Markdown
+        uses: streetsidesoftware/cspell-action@v2
+        with:
+          files: "**/*.md"
+          config: ".github/cspell.json"
+
+  yaml-lint:
+    name: Lint YAML Configurations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate YAML
         run: |
-          find . -name '*.md' -not -path './.git/*' | while read f; do
-            if [ ! -s "$f" ]; then
-              echo "ERROR: Empty markdown file: $f"
-              exit 1
-            fi
-          done
-          echo "✅ All markdown files have content."
+          python3 -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('**/*.yml', recursive=True) + glob.glob('**/*.yaml', recursive=True)]"

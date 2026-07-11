@@ -117,5 +117,5 @@ The API architecture follows a **layered design pattern** with strict request fl
 - [System Overview](./system-overview.md)
 - [Cloudflare Topology](./cloudflare-topology.md)
 - [API Reference](../api/README.md)
-- [Authentication Guide](../guides/authentication.md)
+- [Authentication Guide](../security/authentication.md)
 - [← Diagrams Index](./README.md)

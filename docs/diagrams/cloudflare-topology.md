@@ -112,5 +112,5 @@ The Cloudflare platform topology provides a complete inventory of every managed 
 - [Deployment Architecture](./deployment-architecture.md)
 - [System Overview](./system-overview.md)
 - [API Architecture](./api-architecture.md)
-- [Deployment Guide](../deployment/README.md)
+- [Deployment Guide](../deployment-plan.md)
 - [← Diagrams Index](./README.md)
