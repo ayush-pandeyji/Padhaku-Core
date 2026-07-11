@@ -1,0 +1,9 @@
+# Padhaku-Core API Local Secrets Template
+# Copy this file to `.dev.vars` and populate with your own credentials during development.
+# WARNING: Never commit `.dev.vars` containing actual secrets to git!
+
+# Secret key used to sign and verify JWT tokens
+JWT_SECRET="your-super-secret-jwt-signing-key-at-least-32-characters"
+
+# Google Gemini API key for LLM operations
+GEMINI_API_KEY="AIzaSyYourGeminiApiKeyHere"
