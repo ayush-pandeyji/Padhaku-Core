@@ -81,6 +81,7 @@ docs/backend/
 ├── architecture.md            ← Start here for a system-wide view
 ├── auth-architecture.md       ← Authentication & Authorization Architecture
 ├── core-framework.md          ← Core Backend Framework Blueprint
+├── platform-core-architecture.md ← Platform Core & Multi-Tenant Architecture
 ├── folder-structure.md        ← Reference for source layout
 ├── worker-design.md           ← Worker topology and scheduling
 ├── middleware.md              ← Request pipeline middleware

@@ -10,6 +10,7 @@ import { safeJsonParser } from './middleware/parser.middleware';
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { requestIdMiddleware } from './middleware/request-id.middleware';
 import { responseTimeMiddleware } from './middleware/response-time.middleware';
+import { platform } from './platform/routes/platform.routes';
 import { content } from './routes/content.routes';
 import { health } from './routes/health.routes';
 import type { CustomVariables, Env } from './types/env.types';
@@ -82,6 +83,7 @@ const api = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 
 // Mount modular domain sub-routes
 api.route('/auth', auth);
+api.route('/platform', platform);
 api.route('/content', content);
 
 // Mount versioned sub-routers
