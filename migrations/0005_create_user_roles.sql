@@ -1,6 +1,22 @@
+-- =====================================================================
 -- Migration: 0005_create_user_roles.sql
--- Description: Create user_roles junction table for mapping roles to users
--- Engine: Cloudflare D1 / SQLite
+-- Module: Identity
+-- Target Database: Cloudflare D1 (SQLite Engine at Edge)
+--
+-- PURPOSE:
+-- Creates the 'user_roles' junction table mapping assigned roles to users.
+--
+-- KEY & CONSTRAINT RATIONALE:
+-- 1. Composite Primary Key: PRIMARY KEY (user_id, role_id). Natively
+--    guarantees a user cannot be assigned the same role twice.
+-- 2. Foreign Key Strategy: ON DELETE CASCADE on both user_id and role_id.
+--    Deleting a user or role automatically purges the junction mapping.
+--
+-- INDEX RATIONALE:
+-- - Primary Key Index covers (user_id, role_id) queries during auth token generation.
+-- - 'idx_user_roles_role': Reverse index on (role_id) enables rapid querying
+--   of all users assigned a specific role (e.g. all 'teacher' accounts).
+-- =====================================================================
 
 CREATE TABLE IF NOT EXISTS user_roles (
     user_id TEXT NOT NULL,

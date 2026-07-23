@@ -1,6 +1,23 @@
+-- =====================================================================
 -- Migration: 0007_create_api_keys.sql
--- Description: Create api_keys table for developer and service authentication
--- Engine: Cloudflare D1 / SQLite
+-- Module: Identity
+-- Target Database: Cloudflare D1 (SQLite Engine at Edge)
+--
+-- PURPOSE:
+-- Creates the 'api_keys' table for developer API access and internal service-to-service
+-- authentication tokens.
+--
+-- SECURITY & OWASP RATIONALE:
+-- 1. One-Time Secret Disclosure: Raw API key secrets are returned once upon creation.
+--    D1 stores only the display prefix ('key_prefix') and SHA-256 hash ('key_hash').
+-- 2. Scoped Permissions: 'scopes_json' holds JSON string array of authorized capabilities.
+-- 3. Rate Limiting: 'rate_limit_per_min' defines per-key quota enforcement bounds.
+-- 4. Foreign Key Strategy: ON DELETE CASCADE on owner_id -> users(id).
+--
+-- INDEX RATIONALE:
+-- - 'idx_api_keys_hash': Direct index on (key_hash) for rapid API key verification seek.
+-- - 'idx_api_keys_owner': Index on (owner_id) for developer dashboard key listing.
+-- =====================================================================
 
 CREATE TABLE IF NOT EXISTS api_keys (
     id TEXT PRIMARY KEY NOT NULL,

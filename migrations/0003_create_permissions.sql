@@ -1,6 +1,21 @@
+-- =====================================================================
 -- Migration: 0003_create_permissions.sql
--- Description: Create permissions table for granular system capabilities
--- Engine: Cloudflare D1 / SQLite
+-- Module: Identity
+-- Target Database: Cloudflare D1 (SQLite Engine at Edge)
+--
+-- PURPOSE:
+-- Creates the 'permissions' table defining fine-grained capability primitives
+-- formatted as <resource>:<action> (e.g. users:read, content:publish).
+--
+-- KEY & CONSTRAINT RATIONALE:
+-- 1. Primary Key ('id'): UUID v4 (36-character string).
+-- 2. Permission Key ('key'): Globally unique string identifier.
+-- 3. Module Scope ('module'): Groups permissions by functional domain.
+--
+-- INDEX RATIONALE:
+-- - 'uq_permissions_key': Unique index for instant authorization evaluation.
+-- - 'idx_permissions_module': Secondary index for domain module listings.
+-- =====================================================================
 
 CREATE TABLE IF NOT EXISTS permissions (
     id TEXT PRIMARY KEY NOT NULL,

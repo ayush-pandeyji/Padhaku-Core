@@ -1,6 +1,24 @@
+-- =====================================================================
 -- Migration: 0006_create_sessions.sql
--- Description: Create sessions table for user authentication sessions
--- Engine: Cloudflare D1 / SQLite
+-- Module: Identity
+-- Target Database: Cloudflare D1 (SQLite Engine at Edge)
+--
+-- PURPOSE:
+-- Creates the 'sessions' table for user authentication sessions, stateful token
+-- revocation, device metadata, and IP security auditing.
+--
+-- SECURITY & OWASP RATIONALE:
+-- 1. Refresh Token Hashing: Plaintext tokens are NEVER stored. Only SHA-256
+--    hashes ('refresh_token_hash') are stored to mitigate database breach leaks.
+-- 2. Foreign Key Strategy: ON DELETE CASCADE on user_id -> users(id).
+-- 3. Device Check: CHECK constraint limits device types to 'web', 'android', 'ios', 'desktop'.
+-- 4. Revocation Flag: 'is_revoked' (0 or 1) allows instant remote logout across devices.
+--
+-- INDEX RATIONALE:
+-- - 'idx_sessions_user_status': Composite index (user_id, is_revoked, expires_at)
+--   enables sub-millisecond session validation on every Worker API request.
+-- - 'idx_sessions_token_hash': Index on (refresh_token_hash) for fast token refresh.
+-- =====================================================================
 
 CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY NOT NULL,
