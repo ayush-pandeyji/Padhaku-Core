@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 import { assessment } from './assessment/routes/assessment.routes';
+import { assignment } from './assignment/routes/assignment.routes';
 import { auth } from './auth/routes/auth.routes';
 import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.config';
@@ -89,6 +90,7 @@ api.route('/platform', platform);
 api.route('/content', content);
 api.route('/storage', storage);
 api.route('/assessment', assessment);
+api.route('/assignments', assignment);
 
 // Mount versioned sub-routers
 app.route('/v1', api);
