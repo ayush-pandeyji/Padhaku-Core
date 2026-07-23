@@ -23,9 +23,7 @@ export class LibraryService {
     };
   }
 
-  public async searchUniversal(
-    query: string,
-  ): Promise<{
+  public async searchUniversal(query: string): Promise<{
     query: string;
     resultsCount: number;
     items: Array<{ title: string; type: string; id: string }>;

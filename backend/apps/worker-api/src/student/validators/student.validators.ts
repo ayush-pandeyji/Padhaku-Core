@@ -44,3 +44,61 @@ export const updateSettingsSchema = z.object({
   notificationPush: z.boolean().optional(),
   privacyShowRank: z.boolean().optional(),
 });
+
+// ─── Notes Engine ────────────────────────────────────────────────────────────
+
+export const createNoteSchema = z.object({
+  title: z.string().min(1, { message: 'Note title is required.' }).max(200),
+  content: z.string().min(1, { message: 'Note content is required.' }),
+  contentRefId: z.string().optional(),
+  contentRefType: z.enum(['note', 'question', 'lecture', 'pyq']).optional(),
+  tags: z.array(z.string()).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .optional()
+    .nullable(),
+});
+
+export const updateNoteSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  content: z.string().min(1).optional(),
+  tags: z.array(z.string()).optional(),
+  isPinned: z.boolean().optional(),
+  isArchived: z.boolean().optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/)
+    .optional()
+    .nullable(),
+});
+
+// ─── Daily Challenge ──────────────────────────────────────────────────────────
+
+export const submitChallengeSchema = z.object({
+  score: z.number().int().min(0),
+  maxScore: z.number().int().min(1),
+});
+
+// ─── Progress Tracking ────────────────────────────────────────────────────────
+
+export const upsertProgressSchema = z.object({
+  subjectId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  resourceType: z.enum(['subject', 'topic', 'chapter']),
+  resourceName: z.string().min(1, { message: 'Resource name is required.' }),
+  completedItems: z.number().int().min(0).optional(),
+  totalItems: z.number().int().min(1).optional(),
+  masteryScore: z.number().int().min(0).max(100).optional(),
+});
+
+// ─── File Library ─────────────────────────────────────────────────────────────
+
+export const addFileToLibrarySchema = z.object({
+  assetId: z.string().min(1, { message: 'Asset ID is required.' }),
+  fileName: z.string().min(1, { message: 'File name is required.' }),
+  fileType: z.string().optional().nullable(),
+  fileSize: z.number().int().min(0).optional().nullable(),
+  tags: z.array(z.string()).optional(),
+  sourceType: z.enum(['download', 'upload', 'shared']).optional().nullable(),
+});
