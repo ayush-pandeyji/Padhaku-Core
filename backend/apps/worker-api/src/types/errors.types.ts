@@ -1,7 +1,7 @@
 /**
- * Base class for all domain-specific exceptions in the application.
+ * Base class for all exceptions in the application.
  */
-export class DomainError extends Error {
+export class BaseError extends Error {
   public readonly code: string;
   public readonly statusCode: number;
 
@@ -15,6 +15,15 @@ export class DomainError extends Error {
 }
 
 /**
+ * DomainError keeps compatibility with domain-specific exceptions.
+ */
+export class DomainError extends BaseError {
+  constructor(message: string, code = 'DOMAIN_ERROR', statusCode = 500) {
+    super(message, code, statusCode);
+  }
+}
+
+/**
  * Thrown when a requested resource is not found.
  */
 export class NotFoundError extends DomainError {
@@ -24,14 +33,17 @@ export class NotFoundError extends DomainError {
 }
 
 /**
- * Thrown when client input fails syntactic or semantic validation.
+ * Field-level validation failure payload structure.
  */
 export interface ValidationErrorField {
   field: string;
   message: string;
 }
 
-export class ValidationError extends DomainError {
+/**
+ * Thrown when client input fails syntactic or semantic validation.
+ */
+export class ValidationError extends BaseError {
   public readonly errors?: ValidationErrorField[];
 
   constructor(
@@ -47,7 +59,16 @@ export class ValidationError extends DomainError {
 /**
  * Thrown when authentication is missing or invalid.
  */
-export class UnauthorizedError extends DomainError {
+export class AuthenticationError extends BaseError {
+  constructor(message = 'Authentication required', code = 'UNAUTHENTICATED', statusCode = 401) {
+    super(message, code, statusCode);
+  }
+}
+
+/**
+ * Kept for backward compatibility with auth middleware.
+ */
+export class UnauthorizedError extends AuthenticationError {
   constructor(message = 'Authentication required', code = 'UNAUTHORIZED') {
     super(message, code, 401);
   }
@@ -56,9 +77,36 @@ export class UnauthorizedError extends DomainError {
 /**
  * Thrown when the authenticated principal does not have permission for the action.
  */
-export class ForbiddenError extends DomainError {
+export class AuthorizationError extends BaseError {
+  constructor(message = 'Access forbidden', code = 'UNAUTHORIZED_ACCESS', statusCode = 403) {
+    super(message, code, statusCode);
+  }
+}
+
+/**
+ * Kept for backward compatibility.
+ */
+export class ForbiddenError extends AuthorizationError {
   constructor(message = 'Access forbidden', code = 'FORBIDDEN') {
     super(message, code, 403);
+  }
+}
+
+/**
+ * Thrown when a query or D1 database integrity constraint fails.
+ */
+export class DatabaseError extends BaseError {
+  constructor(message = 'Database operation failed', code = 'DATABASE_ERROR') {
+    super(message, code, 500);
+  }
+}
+
+/**
+ * Fallback for unhandled/unclassified runtime exceptions.
+ */
+export class InternalServerError extends BaseError {
+  constructor(message = 'An unexpected internal error occurred', code = 'INTERNAL_SERVER_ERROR') {
+    super(message, code, 500);
   }
 }
 

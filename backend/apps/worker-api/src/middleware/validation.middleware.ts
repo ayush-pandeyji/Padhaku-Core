@@ -1,7 +1,7 @@
 import { createMiddleware } from 'hono/factory';
 import type { ZodError, ZodSchema } from 'zod';
 import type { CustomVariables, Env } from '../types/env.types';
-import { ValidationError, type ValidationErrorField } from '../types/errors.types';
+import { BaseError, ValidationError, type ValidationErrorField } from '../types/errors.types';
 
 interface ValidationSchemas {
   body?: ZodSchema;
@@ -20,39 +20,32 @@ export const validate = (schemas: ValidationSchemas) => {
 
     // 1. Parse and Validate Request Body (JSON)
     if (schemas.body) {
-      const contentType = c.req.header('Content-Type') || '';
+      let body = c.get('body');
 
-      // Only validate content type if method expects a body
-      if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
-        if (!contentType.includes('application/json')) {
-          return c.json(
-            {
-              error: {
-                code: 'VALIDATION_CONTENT_TYPE',
-                message: 'Content-Type must be application/json',
-                traceId: c.get('requestId') || 'unknown',
-              },
-            },
-            415,
+      if (body === undefined) {
+        const contentType = c.req.header('Content-Type') || '';
+
+        // Only validate content type if method expects a body
+        if (c.req.method !== 'GET' && c.req.method !== 'HEAD') {
+          if (!contentType.includes('application/json')) {
+            throw new BaseError(
+              'Content-Type must be application/json',
+              'VALIDATION_CONTENT_TYPE',
+              415,
+            );
+          }
+        }
+
+        try {
+          body = await c.req.json();
+        } catch (err) {
+          const error = err as Error;
+          throw new BaseError(
+            `Invalid JSON request body: ${error.message || 'malformed JSON'}`,
+            'VALIDATION_JSON_PARSE_ERROR',
+            400,
           );
         }
-      }
-
-      let body: unknown;
-      try {
-        body = await c.req.json();
-      } catch (err) {
-        const error = err as Error;
-        return c.json(
-          {
-            error: {
-              code: 'VALIDATION_JSON_PARSE_ERROR',
-              message: `Invalid JSON request body: ${error.message || 'malformed JSON'}`,
-              traceId: c.get('requestId') || 'unknown',
-            },
-          },
-          400,
-        );
       }
 
       const parsed = schemas.body.safeParse(body);

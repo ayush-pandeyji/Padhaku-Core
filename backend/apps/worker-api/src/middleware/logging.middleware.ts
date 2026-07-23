@@ -1,4 +1,5 @@
 import { createMiddleware } from 'hono/factory';
+import { Logger } from '../lib/logger/logger.service';
 import type { CustomVariables, Env } from '../types/env.types';
 
 /**
@@ -15,20 +16,19 @@ export const loggingMiddleware = createMiddleware<{ Bindings: Env; Variables: Cu
     const ip = c.req.header('CF-Connecting-IP') || 'unknown';
     const startTime = performance.now();
 
+    // Instantiate and inject the contextual child logger
+    const childLogger = Logger.child({ traceId, type: 'http' });
+    c.set('logger', childLogger);
+
     // 1. Log Request Start (Fail-safe)
     try {
-      console.log(
-        JSON.stringify({
-          level: 'info',
-          type: 'request',
-          traceId,
-          method,
-          path,
-          userAgent,
-          ip,
-          timestamp: new Date().toISOString(),
-        }),
-      );
+      childLogger.info(`Incoming request: ${method} ${path}`, {
+        event: 'request_start',
+        method,
+        path,
+        userAgent,
+        ip,
+      });
     } catch (_logError) {
       // Swallowed silently so client request continues unaffected
     }
@@ -43,17 +43,14 @@ export const loggingMiddleware = createMiddleware<{ Bindings: Env; Variables: Cu
         const status = c.res.status;
         const contentLength = c.res.headers.get('Content-Length') || '0';
 
-        console.log(
-          JSON.stringify({
-            level: 'info',
-            type: 'response',
-            traceId,
-            status,
-            durationMs,
-            contentLength: Number.parseInt(contentLength, 10) || 0,
-            timestamp: new Date().toISOString(),
-          }),
-        );
+        childLogger.info(`Outgoing response: ${method} ${path} [${status}]`, {
+          event: 'request_end',
+          method,
+          path,
+          status,
+          durationMs,
+          contentLength: Number.parseInt(contentLength, 10) || 0,
+        });
       } catch (_logError) {
         // Swallowed silently
       }

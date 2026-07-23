@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.config';
 import { authMiddleware } from './middleware/auth.middleware';
 import { globalErrorHandler, notFoundHandler } from './middleware/error.middleware';
 import { loggingMiddleware } from './middleware/logging.middleware';
+import { safeJsonParser } from './middleware/parser.middleware';
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { requestIdMiddleware } from './middleware/request-id.middleware';
 import { responseTimeMiddleware } from './middleware/response-time.middleware';
@@ -23,21 +25,32 @@ app.use('*', async (c, next) => {
 });
 
 // 2. Global Middleware Stack (in strict logical sequence)
-// CORS (First in chain - handles OPTIONS preflight checks unconditionally)
+
+// CORS (First in chain - handles OPTIONS preflight checks unconditionally using appConfig settings)
 app.use(
   '*',
   cors({
-    origin: (origin) => origin, // Customize in staging/production environment configs
-    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization', 'X-Request-ID'],
+    origin: (origin) => {
+      if (!origin) return '';
+      const allowed = appConfig.cors.allowedOrigins;
+      if (Array.isArray(allowed)) {
+        return allowed.includes(origin) ? origin : allowed[0];
+      }
+      return allowed === '*' ? origin : allowed;
+    },
+    allowMethods: appConfig.cors.allowMethods,
+    allowHeaders: appConfig.cors.allowHeaders,
     exposeHeaders: ['X-Request-ID', 'X-RateLimit-Remaining', 'X-Response-Time'],
-    maxAge: 86400,
-    credentials: true,
+    maxAge: appConfig.cors.maxAge,
+    credentials: appConfig.cors.credentials,
   }),
 );
 
 // Request Trace ID Generator
 app.use('*', requestIdMiddleware);
+
+// Safe JSON Body Parser (handles parse errors gracefully before downstream execution)
+app.use('*', safeJsonParser);
 
 // Response Time Calculator
 app.use('*', responseTimeMiddleware);
@@ -45,8 +58,17 @@ app.use('*', responseTimeMiddleware);
 // Structured JSON Logger
 app.use('*', loggingMiddleware);
 
-// HTTP Security Headers (HSTS, CSP, Clickjacking, XSS Protection)
-app.use('*', secureHeaders());
+// HTTP Security Headers (HSTS, clickjacking, mime protection matching appConfig)
+app.use(
+  '*',
+  secureHeaders({
+    strictTransportSecurity: appConfig.securityHeaders.strictTransportSecurity,
+    xContentTypeOptions: appConfig.securityHeaders.xContentTypeOptions,
+    xFrameOptions: appConfig.securityHeaders.xFrameOptions,
+    xXssProtection: appConfig.securityHeaders.xXssProtection,
+    referrerPolicy: appConfig.securityHeaders.referrerPolicy,
+  }),
+);
 
 // Authentication Principal Extractor
 app.use('*', authMiddleware);

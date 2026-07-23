@@ -1,6 +1,6 @@
-import { execSync } from 'child_process';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { execSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = join(__dirname, '..');
@@ -13,7 +13,7 @@ function runSQL(cmd) {
     const flatCmd = cmd.replace(/\s+/g, ' ').trim();
     const stdout = execSync(
       `npx wrangler d1 execute padhaku-db --local --command="${flatCmd.replace(/"/g, '\\"')}"`,
-      { cwd: projectRoot, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
+      { cwd: projectRoot, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] },
     );
     return { success: true, stdout };
   } catch (error) {
@@ -26,10 +26,22 @@ let allPassed = true;
 // Pre-checks: Ensure database is migrated and seeded at the start of the run (self-healing)
 console.log('Initializing database state (self-healing)...');
 try {
-  execSync('npx wrangler d1 migrations apply padhaku-db --local', { cwd: projectRoot, stdio: 'ignore' });
-  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0001_roles.sql', { cwd: projectRoot, stdio: 'ignore' });
-  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0002_permissions.sql', { cwd: projectRoot, stdio: 'ignore' });
-  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0003_admin_role.sql', { cwd: projectRoot, stdio: 'ignore' });
+  execSync('npx wrangler d1 migrations apply padhaku-db --local', {
+    cwd: projectRoot,
+    stdio: 'ignore',
+  });
+  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0001_roles.sql', {
+    cwd: projectRoot,
+    stdio: 'ignore',
+  });
+  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0002_permissions.sql', {
+    cwd: projectRoot,
+    stdio: 'ignore',
+  });
+  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0003_admin_role.sql', {
+    cwd: projectRoot,
+    stdio: 'ignore',
+  });
   console.log('Database initialization completed.\n');
 } catch (err) {
   console.warn('Initial migration/seeding warning:', err.message);
@@ -38,35 +50,33 @@ try {
 function assertTest(name, sql, expectedSuccess, errorSnippet = '') {
   console.log(`Running: ${name}...`);
   const res = runSQL(sql);
-  
+
   if (expectedSuccess) {
     if (res.success) {
-      console.log(`  ✅ PASSED`);
+      console.log('  ✅ PASSED');
       return true;
-    } else {
-      console.error(`  ❌ FAILED (Expected success, but query failed)`);
-      console.error(`  Error output:\n${res.stderr}`);
-      allPassed = false;
-      return false;
     }
-  } else {
-    if (!res.success) {
-      const combinedOutput = (res.stdout + '\n' + res.stderr).toLowerCase();
-      if (combinedOutput.includes(errorSnippet.toLowerCase())) {
-        console.log(`  ✅ PASSED (Failed as expected with: "${errorSnippet}")`);
-        return true;
-      } else {
-        console.error(`  ❌ FAILED (Failed as expected, but error didn't match snippet: "${errorSnippet}")`);
-        console.error(`  Actual Error:\n${res.stderr}\n${res.stdout}`);
-        allPassed = false;
-        return false;
-      }
-    } else {
-      console.error(`  ❌ FAILED (Expected query to fail, but it succeeded!)`);
-      allPassed = false;
-      return false;
-    }
+    console.error('  ❌ FAILED (Expected success, but query failed)');
+    console.error(`  Error output:\n${res.stderr}`);
+    allPassed = false;
+    return false;
   }
+  if (!res.success) {
+    const combinedOutput = `${res.stdout}\n${res.stderr}`.toLowerCase();
+    if (combinedOutput.includes(errorSnippet.toLowerCase())) {
+      console.log(`  ✅ PASSED (Failed as expected with: "${errorSnippet}")`);
+      return true;
+    }
+    console.error(
+      `  ❌ FAILED (Failed as expected, but error didn't match snippet: "${errorSnippet}")`,
+    );
+    console.error(`  Actual Error:\n${res.stderr}\n${res.stdout}`);
+    allPassed = false;
+    return false;
+  }
+  console.error('  ❌ FAILED (Expected query to fail, but it succeeded!)');
+  allPassed = false;
+  return false;
 }
 
 // 0. Clean up previous test runs to ensure idempotency
@@ -90,23 +100,31 @@ if (checkTables.success) {
   try {
     const rawJson = checkTables.stdout.substring(checkTables.stdout.indexOf('['));
     const parsed = JSON.parse(rawJson);
-    const tableNames = parsed[0].results.map(r => r.name);
-    const expected = ['users', 'roles', 'permissions', 'role_permissions', 'user_roles', 'sessions', 'api_keys'];
-    const missing = expected.filter(t => !tableNames.includes(t));
-    
+    const tableNames = parsed[0].results.map((r) => r.name);
+    const expected = [
+      'users',
+      'roles',
+      'permissions',
+      'role_permissions',
+      'user_roles',
+      'sessions',
+      'api_keys',
+    ];
+    const missing = expected.filter((t) => !tableNames.includes(t));
+
     if (missing.length === 0) {
       console.log(`  ✅ PASSED (All 7 tables exist: ${expected.join(', ')})`);
     } else {
       console.error(`  ❌ FAILED (Missing tables: ${missing.join(', ')})`);
       allPassed = false;
     }
-  } catch (err) {
-    console.error(`  ❌ FAILED (Could not parse tables list JSON)`);
+  } catch (_err) {
+    console.error('  ❌ FAILED (Could not parse tables list JSON)');
     console.error(checkTables.stdout);
     allPassed = false;
   }
 } else {
-  console.error(`  ❌ FAILED (Could not query sqlite_master)`);
+  console.error('  ❌ FAILED (Could not query sqlite_master)');
   allPassed = false;
 }
 console.log('');
@@ -118,21 +136,21 @@ assertTest(
   'Test 2.1: User Status CHECK Constraint',
   "INSERT INTO users (id, email, full_name, status) VALUES ('u-test-01', 'test@padhaku.com', 'Test User', 'invalid_state');",
   false,
-  'CHECK constraint failed'
+  'CHECK constraint failed',
 );
 
 assertTest(
   'Test 2.2: Session Device Type CHECK Constraint',
   "INSERT INTO sessions (id, user_id, refresh_token_hash, device_type, expires_at) VALUES ('s-test-01', 'u-test-01', 'hash123', 'smart_tv', datetime('now', '+7 days'));",
   false,
-  'CHECK constraint failed'
+  'CHECK constraint failed',
 );
 
 assertTest(
   'Test 2.3: Boolean Flags CHECK Constraint',
   "INSERT INTO roles (id, name, slug, is_system) VALUES ('role-test-01', 'Test Role', 'test-role', 2);",
   false,
-  'CHECK constraint failed'
+  'CHECK constraint failed',
 );
 console.log('');
 
@@ -140,13 +158,15 @@ console.log('');
 console.log('--- Category 3: Duplicate Prevention & Partial Unique Indexes ---');
 
 // Insert first user
-runSQL("INSERT INTO users (id, email, full_name) VALUES ('u-01', 'learner@padhaku.com', 'Learner One');");
+runSQL(
+  "INSERT INTO users (id, email, full_name) VALUES ('u-01', 'learner@padhaku.com', 'Learner One');",
+);
 
 assertTest(
   'Test 3.1: Active Email Duplicate Block',
   "INSERT INTO users (id, email, full_name) VALUES ('u-02', 'learner@padhaku.com', 'Learner Two');",
   false,
-  'UNIQUE constraint failed: users.email'
+  'UNIQUE constraint failed: users.email',
 );
 
 // Soft delete u-01
@@ -156,14 +176,14 @@ runSQL("UPDATE users SET deleted_at = datetime('now') WHERE id = 'u-01';");
 assertTest(
   'Test 3.2: Re-registration After Soft Delete',
   "INSERT INTO users (id, email, full_name) VALUES ('u-02', 'learner@padhaku.com', 'Learner Two');",
-  true
+  true,
 );
 
 assertTest(
   'Test 3.3: Role Slug Uniqueness',
   "INSERT INTO roles (id, name, slug) VALUES ('role-test-dup', 'Super Admin Duplicate', 'super_admin');",
   false,
-  'UNIQUE constraint failed: roles.slug'
+  'UNIQUE constraint failed: roles.slug',
 );
 console.log('');
 
@@ -172,9 +192,15 @@ console.log('--- Category 4: Foreign Key & Cascade Delete ---');
 
 // Set up cascade parent user and child entries
 runSQL("INSERT INTO users (id, email, full_name) VALUES ('u-cas', 'cas@padhaku.com', 'Cas User');");
-runSQL("INSERT INTO sessions (id, user_id, refresh_token_hash, expires_at) VALUES ('s-cas', 'u-cas', 'hash_cas', datetime('now', '+1 hour'));");
-runSQL("INSERT INTO api_keys (id, owner_id, name, key_prefix, key_hash) VALUES ('k-cas', 'u-cas', 'Key', 'pk_', 'hash_cas');");
-runSQL("INSERT INTO user_roles (user_id, role_id) VALUES ('u-cas', 'role-0001-4372-a567-0e02b2c3d001');");
+runSQL(
+  "INSERT INTO sessions (id, user_id, refresh_token_hash, expires_at) VALUES ('s-cas', 'u-cas', 'hash_cas', datetime('now', '+1 hour'));",
+);
+runSQL(
+  "INSERT INTO api_keys (id, owner_id, name, key_prefix, key_hash) VALUES ('k-cas', 'u-cas', 'Key', 'pk_', 'hash_cas');",
+);
+runSQL(
+  "INSERT INTO user_roles (user_id, role_id) VALUES ('u-cas', 'role-0001-4372-a567-0e02b2c3d001');",
+);
 
 // Perform deletion
 console.log('Deleting parent user u-cas...');
@@ -199,10 +225,12 @@ try {
   if (sessionsCount === 0 && keysCount === 0 && userRolesCount === 0) {
     console.log('  ✅ PASSED (Sessions, API keys, and user roles were cascade deleted)');
   } else {
-    console.error(`  ❌ FAILED (Orphaned records found: sessions=${sessionsCount}, api_keys=${keysCount}, user_roles=${userRolesCount})`);
+    console.error(
+      `  ❌ FAILED (Orphaned records found: sessions=${sessionsCount}, api_keys=${keysCount}, user_roles=${userRolesCount})`,
+    );
     allPassed = false;
   }
-} catch (err) {
+} catch (_err) {
   console.error('  ❌ FAILED (Could not verify cascade deletes results)');
   allPassed = false;
 }
@@ -214,9 +242,11 @@ console.log('--- Category 5: Index Seek Execution (EXPLAIN QUERY PLAN) ---');
 assertTest(
   'Test 5.1: Email Auth Lookup EXPLAIN QUERY PLAN',
   "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'learner@padhaku.com' AND deleted_at IS NULL;",
-  true
+  true,
 );
-const explain1 = runSQL("EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'learner@padhaku.com' AND deleted_at IS NULL;");
+const explain1 = runSQL(
+  "EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'learner@padhaku.com' AND deleted_at IS NULL;",
+);
 if (explain1.success && explain1.stdout.toLowerCase().includes('index uq_users_email')) {
   console.log('  ✅ PASSED (Uses index uq_users_email)');
 } else {
@@ -228,9 +258,11 @@ if (explain1.success && explain1.stdout.toLowerCase().includes('index uq_users_e
 assertTest(
   'Test 5.2: Session Validation EXPLAIN QUERY PLAN',
   "EXPLAIN QUERY PLAN SELECT * FROM sessions WHERE user_id = 'u-02' AND is_revoked = 0 AND expires_at > datetime('now');",
-  true
+  true,
 );
-const explain2 = runSQL("EXPLAIN QUERY PLAN SELECT * FROM sessions WHERE user_id = 'u-02' AND is_revoked = 0 AND expires_at > datetime('now');");
+const explain2 = runSQL(
+  "EXPLAIN QUERY PLAN SELECT * FROM sessions WHERE user_id = 'u-02' AND is_revoked = 0 AND expires_at > datetime('now');",
+);
 if (explain2.success && explain2.stdout.toLowerCase().includes('index idx_sessions_user_status')) {
   console.log('  ✅ PASSED (Uses composite index idx_sessions_user_status)');
 } else {
@@ -266,13 +298,25 @@ if (teardownRes.success) {
 
 console.log('Re-applying migrations to restore database...');
 try {
-  execSync('npx wrangler d1 migrations apply padhaku-db --local', { cwd: projectRoot, stdio: 'inherit' });
+  execSync('npx wrangler d1 migrations apply padhaku-db --local', {
+    cwd: projectRoot,
+    stdio: 'inherit',
+  });
   console.log('Re-applying seed files...');
-  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0001_roles.sql', { cwd: projectRoot, stdio: 'inherit' });
-  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0002_permissions.sql', { cwd: projectRoot, stdio: 'inherit' });
-  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0003_admin_role.sql', { cwd: projectRoot, stdio: 'inherit' });
+  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0001_roles.sql', {
+    cwd: projectRoot,
+    stdio: 'inherit',
+  });
+  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0002_permissions.sql', {
+    cwd: projectRoot,
+    stdio: 'inherit',
+  });
+  execSync('npx wrangler d1 execute padhaku-db --local --file=../../../seed/0003_admin_role.sql', {
+    cwd: projectRoot,
+    stdio: 'inherit',
+  });
   console.log('  ✅ RESTORED SUCCESSFULLY');
-} catch (err) {
+} catch (_err) {
   console.error('  ❌ RESTORE FAILED');
   allPassed = false;
 }

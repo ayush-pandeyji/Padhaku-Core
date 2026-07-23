@@ -1,10 +1,11 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { requestIdMiddleware } from '../../../src/middleware/request-id.middleware';
+import type { CustomVariables } from '../../../src/types/env.types';
 
 describe('RequestId Middleware', () => {
   it('should generate and attach X-Request-ID to context and response headers', async () => {
-    const app = new Hono();
+    const app = new Hono<{ Variables: CustomVariables }>();
     app.use('*', requestIdMiddleware);
     app.get('/test', (c) => {
       const requestId = c.get('requestId');

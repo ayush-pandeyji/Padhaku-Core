@@ -1,8 +1,11 @@
 import type { Context, ErrorHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { StatusCode } from 'hono/utils/http-status';
+import { Logger } from '../lib/logger/logger.service';
 import type { CustomVariables, Env } from '../types/env.types';
-import { DomainError, RateLimitError, ValidationError } from '../types/errors.types';
+import { BaseError, RateLimitError, ValidationError } from '../types/errors.types';
+
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 /**
  * Global Hono error handler. Catches all synchronous and asynchronous errors escaping
@@ -17,25 +20,21 @@ export const globalErrorHandler: ErrorHandler = async (err, c) => {
 
   // 1. Log the full stack trace internally with request correlation
   try {
-    console.error(
-      JSON.stringify({
-        level: 'error',
-        type: 'unhandled_exception',
-        traceId,
-        error: {
-          name: err.name,
-          message: err.message,
-          stack: err.stack,
-        },
-        timestamp: new Date().toISOString(),
-      }),
-    );
+    const logger = c.get('logger') || Logger.child({ traceId });
+    logger.error(`Exception caught: ${err.message}`, {
+      type: 'unhandled_exception',
+      error: {
+        name: err.name,
+        message: err.message,
+        stack: err.stack,
+      },
+    });
   } catch (_logError) {
     // Fail-safe
   }
 
   // 2. Classify and map errors
-  if (err instanceof DomainError) {
+  if (err instanceof BaseError) {
     statusCode = err.statusCode;
     code = err.code;
     message = err.message;
@@ -75,7 +74,7 @@ export const globalErrorHandler: ErrorHandler = async (err, c) => {
     c.header('Retry-After', String(err.retryAfterSeconds));
   }
 
-  return c.json(errorEnvelope, statusCode as StatusCode);
+  return c.json(errorEnvelope, statusCode as ContentfulStatusCode);
 };
 
 /**
@@ -83,6 +82,10 @@ export const globalErrorHandler: ErrorHandler = async (err, c) => {
  */
 export const notFoundHandler = (c: Context) => {
   const traceId = (c.get('requestId') as string) || 'unknown';
+  const logger = c.get('logger') || Logger.child({ traceId });
+
+  logger.warn(`Route not found: ${c.req.method} ${c.req.path}`);
+
   return c.json(
     {
       error: {
