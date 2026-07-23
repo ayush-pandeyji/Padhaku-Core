@@ -13,6 +13,7 @@ import { responseTimeMiddleware } from './middleware/response-time.middleware';
 import { platform } from './platform/routes/platform.routes';
 import { content } from './routes/content.routes';
 import { health } from './routes/health.routes';
+import { storage } from './storage/routes/storage.routes';
 import type { CustomVariables, Env } from './types/env.types';
 
 // Create Hono Application Instance
@@ -85,6 +86,7 @@ const api = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 api.route('/auth', auth);
 api.route('/platform', platform);
 api.route('/content', content);
+api.route('/storage', storage);
 
 // Mount versioned sub-routers
 app.route('/v1', api);
