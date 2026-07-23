@@ -48,3 +48,21 @@ For highly requested, read-heavy resources (such as curriculum definitions, acti
 When Cloudflare D1 supports active-active or active-passive global replication:
 - **Strategy**: Configure read replicas in regional centers (e.g., South Asia, North America, Europe) to achieve <10ms database read operations globally.
 - **Write Routing**: Write operations are routed back to the primary database region, while reads are served from regional read replicas.
+
+---
+
+## Related Documents
+
+- [Database Blueprint (README)](./README.md)
+- [Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md)
+- [Database Domain Architecture](./domains.md)
+- [Indexing Strategy](./indexing-strategy.md)
+- [Multi-Platform Support](./multi-platform-support.md)
+- [Audit Strategy](./audit-strategy.md)
+
+## References
+
+- [Cloudflare Vectorize Documentation](https://developers.cloudflare.com/vectorize/)
+- [Cloudflare Hyperdrive Documentation](https://developers.cloudflare.com/hyperdrive/)
+- [Cloudflare KV Documentation](https://developers.cloudflare.com/kv/)
+

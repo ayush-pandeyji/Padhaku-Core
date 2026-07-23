@@ -67,3 +67,21 @@ Audit logs are tiered based on age to balance query latency with Cloudflare stor
 - **PII Stripping**: Never write plaintext passwords, emails, names, or contact info in the `before_state`/`after_state` payloads. Use system IDs only.
 - **Encryption**: Log archives exported to R2 must be encrypted at rest.
 - **Immutability**: The audit log table in D1 is write-only. It has no corresponding update or delete controller routes.
+
+---
+
+## Related Documents
+
+- [Database Blueprint (README)](./README.md)
+- [Database Domain Architecture](./domains.md)
+- [Primary Key Strategy](./key-strategy.md)
+- [Database Naming Conventions](./naming-conventions.md)
+- [Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md)
+- [Migration Strategy](./migration-strategy.md)
+- [Future Expansion](./future-expansion.md)
+
+## References
+
+- [Cloudflare D1 Documentation](https://developers.cloudflare.com/d1/)
+- [Cloudflare R2 Bucket Lifecycle Policies](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
+

@@ -71,3 +71,20 @@ Because SQLite does not support transactional DDL changes for all operations, mi
 - **Verification**: Check the D1 migrations table (`_cf_D1_migrations`) to determine which step failed.
 - **Rollback script**: Execute a compensatory rollback script to revert the database schema to the last known stable state.
 - **Data backups**: D1 automatically backs up the database. In the event of a catastrophic migration failure, restore the last automated snapshot before attempting another deploy.
+
+---
+
+## Related Documents
+
+- [Database Blueprint (README)](./README.md)
+- [Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md)
+- [Database Naming Conventions](./naming-conventions.md)
+- [Primary Key Strategy](./key-strategy.md)
+- [Indexing Strategy](./indexing-strategy.md)
+- [Audit Strategy](./audit-strategy.md)
+
+## References
+
+- [Cloudflare D1 Migrations Documentation](https://developers.cloudflare.com/d1/reference/migrations/)
+- [Wrangler CLI Reference](https://developers.cloudflare.com/workers/wrangler/commands/#d1)
+

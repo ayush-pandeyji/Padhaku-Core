@@ -1,4 +1,4 @@
-# Database Blueprint
+# Database Blueprint — Padhaku-Core
 
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Cloudflare%20D1-orange)
@@ -7,9 +7,9 @@
 
 ## Overview
 
-This directory contains the complete **Database Blueprint** for **Padhaku-Core** — the central AI platform powering the Padhaku education ecosystem. The database layer is built on **Cloudflare D1**, a serverless SQLite database running at the edge, co-located with Cloudflare Workers for zero-latency data access.
+This directory contains the complete enterprise **Database Blueprint** for **Padhaku-Core** — the central AI-powered data platform powering the Padhaku Education Ecosystem. The database layer is built on **Cloudflare D1**, a serverless SQLite database running at the edge, co-located with Cloudflare Workers for sub-millisecond data access.
 
-The blueprint covers entity design, relationship modeling, indexing strategy, migration workflows, audit logging, multi-platform data isolation, and future expansion planning. It is intentionally **conceptual** — focused on structure, intent, and operational guidance rather than implementation syntax.
+The blueprint covers domain-driven architecture, entity design, key strategies, naming standards, relationship modeling, indexing guidelines, migration workflows, audit logging, multi-platform tenant isolation, Cloudflare D1 best practices, and future expansion pathways.
 
 ---
 
@@ -22,18 +22,83 @@ Padhaku-Core uses **Cloudflare D1** as its primary database for the following re
 | **Latency** | Runs at the Cloudflare edge, co-located with Workers — sub-millisecond local reads |
 | **Operational overhead** | Fully managed, serverless — no provisioning, patching, or connection pooling |
 | **Consistency model** | Strong consistency for writes, eventual replication for reads via D1's global architecture |
-| **Cost model** | Pay-per-query pricing with generous free tier — optimal for education SaaS at early scale |
+| **Cost model** | Pay-per-query pricing with generous free tier — optimal for education SaaS at scale |
 | **SQLite compatibility** | Standard SQLite dialect — portable, well-understood, easy to test locally |
 | **Ecosystem fit** | Native integration with Hono, Wrangler, and the Cloudflare Workers runtime |
 
 > [!NOTE]
-> D1 is built on SQLite. Certain PostgreSQL-specific features (e.g., `RETURNING` with CTEs, advanced window functions, native UUID types) are unavailable or behave differently. The schema and query patterns in this blueprint are designed to stay within D1's supported dialect.
+> D1 is built on SQLite. Certain PostgreSQL-specific features (e.g., native array types, stored procedures, interactive multi-tick transactions) are unavailable. The schema and query patterns in this blueprint are designed to stay within D1's supported dialect and batching paradigms.
+
+---
+
+## Database Navigation Index
+
+The database documentation is organized into 11 logical architectural sections:
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    DATABASE ARCHITECTURE DOCUMENT INDEX                     │
+├─────────────────┬───────────────────────────────┬───────────────────────────┤
+│ Section         │ Document                      │ Purpose & Core Focus      │
+├─────────────────┼───────────────────────────────┼───────────────────────────┤
+│ Architecture    │ [README.md](./README.md)      │ Central Database Blueprint│
+│                 │ [multi-platform-support.md](./multi-platform-support.md) │ Multi-tenant platform data isolation │
+│ Domains         │ [domains.md](./domains.md)    │ 12 Domain-Driven Bounded Contexts │
+│ Relationships   │ [relationship-map.md](./relationship-map.md) │ Entity relationships & Mermaid ERD │
+│ Entities        │ [entity-overview.md](./entity-overview.md)   │ All entity attributes & volumes   │
+│ Naming          │ [naming-conventions.md](./naming-conventions.md) │ Database naming standards & rules │
+│ Keys            │ [key-strategy.md](./key-strategy.md)         │ Primary key philosophy (UUID v4/v7/ULID) │
+│ Indexes         │ [indexing-strategy.md](./indexing-strategy.md) │ Performance index patterns & FTS5 │
+│ Security & Audit│ [audit-strategy.md](./audit-strategy.md)     │ Audit logging & hot/cold tiering  │
+│ Cloudflare & Ops│ [cloudflare-d1-guidelines.md](./cloudflare-d1-guidelines.md) │ D1 engine guidelines & batching │
+│                 │ [migration-strategy.md](./migration-strategy.md)   │ Wrangler migrations & additive DDL│
+│ Future Expansion│ [future-expansion.md](./future-expansion.md) │ Vectorize, KV cache & Hyperdrive  │
+│ Quality Audit   │ [consistency-report.md](./consistency-report.md) │ Architecture verification report  │
+└─────────────────┴───────────────────────────────┴───────────────────────────┘
+```
+
+### Detailed Document Directory
+
+#### 1. Architecture
+- **[Database Blueprint](./README.md)**: Overview, technology choice, environment configuration, and quick reference principles.
+- **[Multi-Platform Support](./multi-platform-support.md)**: Product discriminator strategy (`product_id`), tenant data isolation, shared vs. platform-specific tables, and progressive isolation pathways.
+
+#### 2. Domains
+- **[Database Domain Architecture](./domains.md)**: Complete domain-driven architecture covering 12 bounded contexts (Identity, Academics, Content, Assessment, AI, Review System, Notifications, Storage, Analytics, Administration, Gamification, Future Products).
+
+#### 3. Relationships
+- **[Relationship Map](./relationship-map.md)**: Structural entity relationships explained in plain English, cross-domain relationship matrices, and visual Mermaid ER diagrams.
+
+#### 4. Entities
+- **[Entity Overview](./entity-overview.md)**: Attribute specifications, key attributes, relationships, and expected record count data volume estimates for all core entities.
+
+#### 5. Naming
+- **[Database Naming Conventions](./naming-conventions.md)**: Standardized naming rules for tables, columns, primary keys, foreign keys, indexes, constraints, timestamps, booleans, enums, soft deletes, and JSON structures with concrete examples.
+
+#### 6. Keys
+- **[Primary Key Strategy](./key-strategy.md)**: Primary key philosophy, comparative analysis (UUID v4 vs UUID v7 vs ULID vs Auto-Increment), composite keys, and entity-by-entity key assignment rationales.
+
+#### 7. Indexes
+- **[Indexing Strategy](./indexing-strategy.md)**: Index design principles, query workload patterns, composite index rules, FTS5 full-text search strategies, D1 limits, and over-indexing warnings.
+
+#### 8. Security & Audit
+- **[Audit Strategy](./audit-strategy.md)**: System audit objectives, logged operations, audit event schema, security privacy rules, and hot (D1) / cold (R2) log tiering.
+
+#### 9. Cloudflare & Operations
+- **[Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md)**: SQLite strengths and limitations, D1 limits, `db.batch()` transaction strategies, foreign key handling, backup/disaster recovery, performance optimization, and cost tuning.
+- **[Migration Strategy](./migration-strategy.md)**: Wrangler CLI migration workflows, environment promotion pipelines (`dev` -> `staging` -> `prod`), zero-downtime additive migration policy, and failure recovery.
+
+#### 10. Future Expansion
+- **[Future Expansion](./future-expansion.md)**: Architectural growth roadmap, Cloudflare Vectorize integration, cache-aside with Cloudflare KV, global read replication, and Cloudflare Hyperdrive / Postgres migration path.
+
+#### 11. Quality & Verification
+- **[Consistency Audit Report](./consistency-report.md)**: Verification report auditing cross-document term consistency, link integrity, and architectural alignment.
 
 ---
 
 ## Database Environments
 
-Padhaku-Core operates three isolated D1 database environments, each bound to its corresponding Worker environment:
+Padhaku-Core operates three isolated D1 database environments, bound to their corresponding Cloudflare Worker environments:
 
 | Environment | Purpose | Wrangler Binding | Data Policy |
 |---|---|---|---|
@@ -51,15 +116,15 @@ Staging Environment (D1 staging database)
 Production Environment (D1 production database)
 ```
 
-Migrations must be applied and validated at each environment before promotion. See [Migration Strategy](./migration-strategy.md) for the full workflow.
+Migrations are applied and validated at each environment before promotion. See [Migration Strategy](./migration-strategy.md) for details.
 
 ---
 
 ## Platforms Served
 
-The database supports the following Padhaku products, each identified by a `product_id` discriminator in shared tables:
+The database supports all Padhaku Education Ecosystem product verticals, scoped via a `product_id` discriminator in shared tables:
 
-| Product | Audience | Status |
+| Product | Target Audience | Status |
 |---|---|---|
 | **Padhaku Portal** | College students (JEE/NEET aspirants, undergraduates) | Active |
 | **Padhaku Juniors** | K-12 students (Class 1–12) | Active |
@@ -69,35 +134,23 @@ The database supports the following Padhaku products, each identified by a `prod
 | **Placement Prep** | Final-year college students, job seekers | Planned |
 | **Coding Platform** | Programming and DSA practice | Planned |
 
-See [Multi-Platform Support](./multi-platform-support.md) for the full data isolation strategy.
-
----
-
-## Document Index
-
-| Document | Purpose |
-|---|---|
-| **[Entity Overview](./entity-overview.md)** | All major entity groups, their attributes, relationships, and data volume estimates |
-| **[Relationship Map](./relationship-map.md)** | Entity relationships in plain English and as a Mermaid ER diagram |
-| **[Indexing Strategy](./indexing-strategy.md)** | Primary key design, index patterns, full-text search, and D1 index limits |
-| **[Migration Strategy](./migration-strategy.md)** | Migration naming, Wrangler commands, environment flow, rollback, and review checklist |
-| **[Audit Strategy](./audit-strategy.md)** | What gets audited, log structure, retention policy, and D1/R2 storage split |
-| **[Multi-Platform Support](./multi-platform-support.md)** | Database isolation strategies, shared vs. product-specific tables, data sovereignty |
-| **[Future Expansion](./future-expansion.md)** | Vectorize, KV caching, analytics store, Hyperdrive migration path, and multi-region planning |
-
 ---
 
 ## Quick Reference: Core Principles
 
-1. **Schema is additive.** Never remove or rename columns in a migration without a deprecation cycle. See [Migration Strategy § Breaking Change Policy](./migration-strategy.md#breaking-change-migrations).
+1. **Schema is additive.** Never remove or rename columns in a migration without a deprecation cycle. See [Migration Strategy § High-Availability Migrations](./migration-strategy.md#high-availability-zero-downtime-migrations).
 
-2. **UUIDs everywhere.** All primary keys use UUID v4. See [Indexing Strategy § Primary Key Strategy](./indexing-strategy.md#primary-key-strategy).
+2. **UUID Strategy by Intent.** Use UUID v4 for public/identity models; use time-ordered UUID v7 for high-write event tables (`quiz_attempts`, `audit_log`, `content_jobs`). See [Primary Key Strategy](./key-strategy.md).
 
-3. **Audit everything that mutates.** Every write operation on content, users, and platform entities is logged. See [Audit Strategy](./audit-strategy.md).
+3. **Strict Naming Conventions.** All database identifiers use lowercase `snake_case`. Table names are plural. Foreign keys use `<entity>_id`. See [Database Naming Conventions](./naming-conventions.md).
 
-4. **Product discriminator by default.** Shared tables carry a `product_id` column. Cross-product queries are an exception, not the norm. See [Multi-Platform Support](./multi-platform-support.md).
+4. **Domain Boundaries Enforced.** Group entities logically into 12 distinct domains to preserve bounded contexts. See [Database Domain Architecture](./domains.md).
 
-5. **Keep hot data hot.** Frequently read, rarely updated data (subjects, topics, syllabus) is cached in Cloudflare KV. See [Future Expansion § Cache-Aside with KV](./future-expansion.md#cache-aside-pattern-with-kv-for-hot-data).
+5. **Batch Mutations at the Edge.** Execute atomic multi-statement mutations via `env.DB.batch([...])`. See [Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md).
+
+6. **Audit Everything That Mutates.** Every write operation on content, users, and platform entities is logged. Hot logs live 90 days in D1; cold logs archive to R2. See [Audit Strategy](./audit-strategy.md).
+
+7. **Keep Hot Data Hot.** Cache slow-changing reference data (subjects, topics, syllabus, feature flags) in Cloudflare KV. See [Future Expansion](./future-expansion.md).
 
 ---
 
