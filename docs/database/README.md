@@ -81,21 +81,36 @@ The database documentation is organized into 11 logical architectural sections:
 #### 6. Keys
 - **[Primary Key Strategy](./key-strategy.md)**: Primary key philosophy, comparative analysis (UUID v4 vs UUID v7 vs ULID vs Auto-Increment), composite keys, and entity-by-entity key assignment rationales.
 
-#### 7. Indexes
+#### 7. Indexes & Physical Strategy
 - **[Indexing Strategy](./indexing-strategy.md)**: Index design principles, query workload patterns, composite index rules, FTS5 full-text search strategies, D1 limits, and over-indexing warnings.
+- **[Per-Entity Index Strategy](./index-strategy.md)**: Per-entity primary, unique, composite, and search index inventory, B-Tree UUID v7 optimization, and write amplification controls.
+- **[Physical Database Design](./physical-design.md)**: Foreign key philosophy, cascade delete/restrict rules, physical storage layout, SQLite page packing, and D1 storage budgets.
 
-#### 8. Security & Audit
+#### 8. Query Optimization & SLA Guidelines
+- **[Query Optimization Guidelines](./query-guidelines.md)**: Read-heavy/write-heavy optimization, mandatory cursor pagination, N+1 query elimination, leaderboard pre-aggregation, and query SLA targets.
+
+#### 9. Transactions & Concurrency
+- **[Transaction Strategy & Concurrency](./transaction-strategy.md)**: Atomic statement batching via `env.DB.batch([...])`, explicit workflow transaction specifications (Quiz Submit, Assignment Submit, AI Review), rollback rules, and concurrency retries.
+
+#### 10. Performance, Soft Delete & Archiving
+- **[Performance Architecture & Archiving](./performance.md)**: Soft delete strategy (`deleted_at`), restore workflows, automated purge policies, and cold-tier archiving of old attempts/logs to Cloudflare R2.
+
+#### 11. Security & Audit
 - **[Audit Strategy](./audit-strategy.md)**: System audit objectives, logged operations, audit event schema, security privacy rules, and hot (D1) / cold (R2) log tiering.
 
-#### 9. Cloudflare & Operations
-- **[Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md)**: SQLite strengths and limitations, D1 limits, `db.batch()` transaction strategies, foreign key handling, backup/disaster recovery, performance optimization, and cost tuning.
-- **[Migration Strategy](./migration-strategy.md)**: Wrangler CLI migration workflows, environment promotion pipelines (`dev` -> `staging` -> `prod`), zero-downtime additive migration policy, and failure recovery.
+#### 12. Backup, Migration & Operations
+- **[Backup & Disaster Recovery Strategy](./backup-strategy.md)**: Cloudflare D1 automated snapshots, daily R2 SQL exports, disaster recovery, RPO/RTO objectives, and restore validation.
+- **[Database Migration Policy](./migration-policy.md)**: Wrangler CLI migration workflows, additive-only DDL policy, environment promotion pipelines (`dev` -> `staging` -> `prod`), and version control integration.
+- **[Cloudflare D1 Guidelines](./cloudflare-d1-guidelines.md)**: SQLite strengths and limitations, D1 limits, connection handling, performance optimization, and cost tuning.
+- **[Migration Strategy](./migration-strategy.md)**: Legacy migration overview and Wrangler command references.
 
-#### 10. Future Expansion
+#### 13. Future Expansion
 - **[Future Expansion](./future-expansion.md)**: Architectural growth roadmap, Cloudflare Vectorize integration, cache-aside with Cloudflare KV, global read replication, and Cloudflare Hyperdrive / Postgres migration path.
 
-#### 11. Quality & Verification
+#### 14. Quality Audits & Verification Reports
 - **[Consistency Audit Report](./consistency-report.md)**: Verification report auditing cross-document term consistency, link integrity, and architectural alignment.
+- **[Physical Design & Performance Review](./physical-design-review.md)**: Final physical design verification report certifying D1 compatibility and production scale readiness.
+
 
 ---
 
