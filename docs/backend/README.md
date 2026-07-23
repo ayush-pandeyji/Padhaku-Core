@@ -79,6 +79,7 @@ The following principles govern all backend design decisions in Padhaku-Core:
 docs/backend/
 ├── README.md                  ← You are here
 ├── architecture.md            ← Start here for a system-wide view
+├── auth-architecture.md       ← Authentication & Authorization Architecture
 ├── core-framework.md          ← Core Backend Framework Blueprint
 ├── folder-structure.md        ← Reference for source layout
 ├── worker-design.md           ← Worker topology and scheduling

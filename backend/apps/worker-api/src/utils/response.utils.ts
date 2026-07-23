@@ -8,7 +8,7 @@ import type { ApiResponse, PaginatedApiResponse } from '../types/response.types'
 export function sendSuccess<T>(
   c: Context,
   data: T,
-  status: number = 200,
+  status = 200,
   meta?: Record<string, unknown>,
 ): Response {
   const body: ApiResponse<T> = {
@@ -33,7 +33,7 @@ export function sendPaginated<T>(
   page: number,
   limit: number,
   total: number,
-  status: number = 200,
+  status = 200,
   meta?: Record<string, unknown>,
 ): Response {
   const totalPages = limit > 0 ? Math.ceil(total / limit) : 0;

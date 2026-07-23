@@ -29,7 +29,7 @@ describe('BaseRepository', () => {
     const repo = new TestRepository(mockDb as unknown as D1Database);
     const result = await repo.findById('item-1');
 
-    expect(mockDb.prepare).toHaveBeenCalledWith("SELECT * FROM test_items WHERE id = ?");
+    expect(mockDb.prepare).toHaveBeenCalledWith('SELECT * FROM test_items WHERE id = ?');
     expect(mockDb.bind).toHaveBeenCalledWith('item-1');
     expect(result).toEqual({ id: 'item-1', name: 'Test Object', isActive: 1 });
   });
@@ -53,7 +53,7 @@ describe('BaseRepository', () => {
     });
 
     expect(mockDb.prepare).toHaveBeenCalledWith(
-      "SELECT * FROM test_items WHERE is_active = ? ORDER BY name DESC LIMIT 10 OFFSET 0",
+      'SELECT * FROM test_items WHERE is_active = ? ORDER BY name DESC LIMIT 10 OFFSET 0',
     );
     expect(mockDb.bind).toHaveBeenCalledWith(1);
     expect(result).toEqual([{ id: 'item-1', name: 'Test Object', isActive: 1 }]);
@@ -73,7 +73,7 @@ describe('BaseRepository', () => {
 
     expect(mockDb.prepare).toHaveBeenNthCalledWith(
       1,
-      "INSERT INTO test_items (id, name, is_active) VALUES (?, ?, ?)",
+      'INSERT INTO test_items (id, name, is_active) VALUES (?, ?, ?)',
     );
     expect(mockDb.bind).toHaveBeenNthCalledWith(1, 'new-id', 'New Item', 0);
     expect(result).toEqual({ id: 'new-id', name: 'New Item', isActive: 0 });
@@ -93,7 +93,7 @@ describe('BaseRepository', () => {
 
     expect(mockDb.prepare).toHaveBeenNthCalledWith(
       1,
-      "UPDATE test_items SET name = ?, is_active = ? WHERE id = ?",
+      'UPDATE test_items SET name = ?, is_active = ? WHERE id = ?',
     );
     expect(mockDb.bind).toHaveBeenNthCalledWith(1, 'Updated Item', 1, 'item-1');
     expect(result).toEqual({ id: 'item-1', name: 'Updated Item', isActive: 1 });
@@ -109,7 +109,7 @@ describe('BaseRepository', () => {
     const repo = new TestRepository(mockDb as unknown as D1Database);
     const result = await repo.delete('item-1');
 
-    expect(mockDb.prepare).toHaveBeenCalledWith("DELETE FROM test_items WHERE id = ?");
+    expect(mockDb.prepare).toHaveBeenCalledWith('DELETE FROM test_items WHERE id = ?');
     expect(mockDb.bind).toHaveBeenCalledWith('item-1');
     expect(result).toBe(true);
   });

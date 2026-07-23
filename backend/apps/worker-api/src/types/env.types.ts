@@ -1,3 +1,6 @@
+import type { AuthPrincipal } from '../auth/types/auth.types';
+import type { LoggerService } from '../lib/logger/logger.service';
+
 export interface Env {
   // Cloudflare Bindings
   DB: D1Database;
@@ -14,18 +17,12 @@ export interface Env {
   GEMINI_API_KEY: string;
 }
 
-import type { LoggerService } from '../lib/logger/logger.service';
-
 // Extend Hono's Context Variables structure to handle requestId, user, and other custom elements.
 export interface CustomVariables {
   requestId: string;
   logger: LoggerService;
   responseTimeMs?: number;
-  principal?: {
-    userId: string;
-    roles: string[];
-    permissions: string[];
-  };
+  principal?: AuthPrincipal;
   body?: unknown;
   query?: unknown;
   param?: unknown;

@@ -1,15 +1,16 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import { auth } from './auth/routes/auth.routes';
 import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.config';
-import { authMiddleware } from './middleware/auth.middleware';
 import { globalErrorHandler, notFoundHandler } from './middleware/error.middleware';
 import { loggingMiddleware } from './middleware/logging.middleware';
 import { safeJsonParser } from './middleware/parser.middleware';
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { requestIdMiddleware } from './middleware/request-id.middleware';
 import { responseTimeMiddleware } from './middleware/response-time.middleware';
+import { content } from './routes/content.routes';
 import { health } from './routes/health.routes';
 import type { CustomVariables, Env } from './types/env.types';
 
@@ -70,9 +71,6 @@ app.use(
   }),
 );
 
-// Authentication Principal Extractor
-app.use('*', authMiddleware);
-
 // KV-Backed Sliding Window Rate Limiter
 app.use('*', rateLimitMiddleware);
 
@@ -82,8 +80,8 @@ app.route('/', health);
 // 4. API Version Prefix Routing Group
 const api = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 
-// Mount modular sub-routes
-import { content } from './routes/content.routes';
+// Mount modular domain sub-routes
+api.route('/auth', auth);
 api.route('/content', content);
 
 // Mount versioned sub-routers

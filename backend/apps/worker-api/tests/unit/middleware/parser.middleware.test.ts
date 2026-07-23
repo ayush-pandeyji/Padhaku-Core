@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import { safeJsonParser } from '../../../src/middleware/parser.middleware';
 import { globalErrorHandler } from '../../../src/middleware/error.middleware';
+import { safeJsonParser } from '../../../src/middleware/parser.middleware';
 import type { CustomVariables } from '../../../src/types/env.types';
 
 describe('Safe JSON Parser Middleware', () => {
