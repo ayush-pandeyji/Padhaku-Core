@@ -86,6 +86,7 @@ docs/backend/
 ├── core-framework.md          ← Core Backend Framework Blueprint
 ├── platform-core-architecture.md ← Platform Core & Multi-Tenant Architecture
 ├── storage-architecture.md    ← Enterprise Storage & DAM Architecture
+├── student-architecture.md    ← Core Student Engine Architecture
 ├── folder-structure.md        ← Reference for source layout
 ├── worker-design.md           ← Worker topology and scheduling
 ├── middleware.md              ← Request pipeline middleware
