@@ -80,6 +80,7 @@ docs/backend/
 ├── README.md                  ← You are here
 ├── architecture.md            ← Start here for a system-wide view
 ├── auth-architecture.md       ← Authentication & Authorization Architecture
+├── cms-architecture.md        ← Universal Content Management System (CMS) Architecture
 ├── core-framework.md          ← Core Backend Framework Blueprint
 ├── platform-core-architecture.md ← Platform Core & Multi-Tenant Architecture
 ├── folder-structure.md        ← Reference for source layout
