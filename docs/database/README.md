@@ -68,9 +68,12 @@ The database documentation is organized into 11 logical architectural sections:
 
 #### 3. Relationships
 - **[Relationship Map](./relationship-map.md)**: Structural entity relationships explained in plain English, cross-domain relationship matrices, and visual Mermaid ER diagrams.
+- **[Entity Relationship Matrix](./entity-relationship-matrix.md)**: Cardinality specification, parent-child ownership, CASCADE rules, and SQLite CHECK constraints.
 
-#### 4. Entities
-- **[Entity Overview](./entity-overview.md)**: Attribute specifications, key attributes, relationships, and expected record count data volume estimates for all core entities.
+#### 4. Entities & Specifications
+- **[Entity Overview](./entity-overview.md)**: Attribute specifications, key attributes, relationships, and expected record count data volume estimates.
+- **[Master Entity Specifications Directory](./entities/README.md)**: Complete implementation-ready entity specification specifications for all 47 platform entities across 10 domains.
+
 
 #### 5. Naming
 - **[Database Naming Conventions](./naming-conventions.md)**: Standardized naming rules for tables, columns, primary keys, foreign keys, indexes, constraints, timestamps, booleans, enums, soft deletes, and JSON structures with concrete examples.
