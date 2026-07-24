@@ -1,22 +1,19 @@
 // src/modules/ai/content/validators/ContentRequestValidator.ts
-import { validateSync } from 'class-validator';
 import type { ContentRequest } from '../types/ContentRequest';
-import type { ILogger } from '../../../shared/logger/logger.service';
-import { injectable, inject } from 'tsyringe';
+import type { LoggerService } from '../../../../lib/logger/logger.service';
+import { noteRequestSchema } from '../../validators/ai.validators';
 
 /**
- * Additional request validator for content generation.
- * Performs class‑validator based validation and throws on errors.
+ * Request validator for content generation.
  */
-@injectable()
 export class ContentRequestValidator {
-  constructor(@inject('Logger') private logger: ILogger) {}
+  constructor(private readonly logger: LoggerService) {}
 
   validate(request: ContentRequest): void {
-    const errors = validateSync(request);
-    if (errors.length) {
-      this.logger.error('Content request validation failed', { errors });
-      throw new Error('Invalid content generation request');
+    const parsed = noteRequestSchema.safeParse(request);
+    if (!parsed.success) {
+      this.logger.error('Content request validation failed', { errors: parsed.error.issues });
+      throw new Error('Invalid content generation request: ' + parsed.error.message);
     }
   }
 }

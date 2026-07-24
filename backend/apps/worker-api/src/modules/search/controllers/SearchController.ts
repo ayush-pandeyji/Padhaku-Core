@@ -68,6 +68,7 @@ export class SearchController {
     const query = body.query || c.req.query('q') || '';
     const limit = body.options?.limit || (c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 10);
     const offset = body.options?.offset || (c.req.query('offset') ? Number.parseInt(c.req.query('offset')!, 10) : 0);
+    const cursor = body.options?.cursor || c.req.query('cursor');
 
     const service = this.getSearchService(c);
 
@@ -78,6 +79,7 @@ export class SearchController {
       limit,
       offset,
       rankingStrategy: body.options?.rankingStrategy || c.req.query('rankingStrategy'),
+      cursor,
     };
 
     const results = await service.search(principal, dto);

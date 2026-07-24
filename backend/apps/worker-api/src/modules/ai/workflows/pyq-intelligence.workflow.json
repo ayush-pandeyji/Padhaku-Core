@@ -1,0 +1,70 @@
+{
+  "id": "pyq-intelligence",
+  "version": "1.0.0",
+  "name": "PYQ Intelligence Workflow",
+  "description": "Workflow for fetching, analyzing, and generating model answers for PYQs",
+  "trigger": {
+    "type": "http",
+    "endpoint": "/api/ai/pyq/analyse",
+    "method": "POST"
+  },
+  "steps": [
+    {
+      "id": "validate-query",
+      "name": "Validate PYQ Query",
+      "type": "validation",
+      "handler": "PyqQueryValidator",
+      "config": {
+        "schema": "PyqQueryDto",
+        "strict": true
+      },
+      "onFailure": "abort"
+    },
+    {
+      "id": "fetch-pyqs",
+      "name": "Fetch Historic Questions",
+      "type": "repository-query",
+      "handler": "PyqRepository",
+      "dependsOn": ["validate-query"],
+      "config": {
+        "defaultLimit": 20
+      }
+    },
+    {
+      "id": "analyze-patterns",
+      "name": "Analyze Frequency & Distributions",
+      "type": "analysis",
+      "handler": "PyqEngine",
+      "dependsOn": ["fetch-pyqs"]
+    },
+    {
+      "id": "generate-model-answers",
+      "name": "Generate Model Answers",
+      "type": "ai-generation",
+      "handler": "ContentGenerator",
+      "dependsOn": ["analyze-patterns"],
+      "condition": "inputs.includeModelAnswer === true",
+      "config": {
+        "maxQuestions": 5
+      }
+    },
+    {
+      "id": "generate-notes",
+      "name": "Generate Short Notes",
+      "type": "engine-call",
+      "handler": "NotesEngine",
+      "dependsOn": ["analyze-patterns"],
+      "condition": "inputs.generateNotes === true"
+    },
+    {
+      "id": "emit-analytics",
+      "name": "Emit Analytics Event",
+      "type": "analytics",
+      "handler": "AnalyticsEngine",
+      "dependsOn": ["analyze-patterns"],
+      "config": {
+        "eventType": "engine_pyq_analysed"
+      }
+    }
+  ]
+}

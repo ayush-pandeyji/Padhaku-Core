@@ -174,8 +174,22 @@ export class SearchService {
       // 6. Apply filters
       const appliedFilters = this.filterEngine.buildFilters(request.filters || {});
 
+      // Decode cursor if present
+      let resolvedOffset = request.options?.offset || 0;
+      const cursor = request.options?.cursor;
+      if (cursor) {
+        try {
+          const decoded = JSON.parse(atob(cursor));
+          if (typeof decoded.offset === 'number') {
+            resolvedOffset = decoded.offset;
+          }
+        } catch (err) {
+          this.logger.warn('Failed to decode search cursor', { cursor, error: err });
+        }
+      }
+
       // 7. Check cache
-      const cacheKey = `search:${principal.userId}:${normalizedQuery}:${JSON.stringify(appliedFilters)}:${request.options?.limit || 10}:${request.options?.offset || 0}`;
+      const cacheKey = `search:${principal.userId}:${normalizedQuery}:${JSON.stringify(appliedFilters)}:${request.options?.limit || 10}:${resolvedOffset}`;
       let cachedResponse: SearchResponseDTO | null = null;
       try {
         cachedResponse = await this.cacheManager.get(cacheKey);
@@ -264,15 +278,22 @@ export class SearchService {
       // 11. Generate metadata and standardized response builder
       const executionTimeMs = Date.now() - startTime;
       const limit = request.options?.limit || 10;
-      const offset = request.options?.offset || 0;
+      const offset = resolvedOffset;
       const totalHits = rankedResults.length;
       const hasMore = offset + limit < totalHits;
+
+      let nextCursor: string | undefined;
+      if (hasMore) {
+        nextCursor = btoa(JSON.stringify({ offset: offset + limit }));
+      }
 
       const pagination: SearchPagination = {
         limit,
         offset,
         totalHits,
         hasMore,
+        cursor,
+        nextCursor,
       };
 
       const warnings: string[] = [];

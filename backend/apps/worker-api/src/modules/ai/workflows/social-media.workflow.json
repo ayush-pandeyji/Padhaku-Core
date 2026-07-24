@@ -1,0 +1,48 @@
+{
+  "id": "social-media",
+  "version": "1.0.0",
+  "name": "Social Media Generation Workflow",
+  "description": "Workflow for generating social media posts and publishing them using AI",
+  "trigger": {
+    "type": "http",
+    "endpoint": "/api/ai/social/generate",
+    "method": "POST"
+  },
+  "steps": [
+    {
+      "id": "validate-social-request",
+      "name": "Validate Social Post Request",
+      "type": "validation",
+      "handler": "SocialPostRequestValidator",
+      "config": {
+        "schema": "SocialPostRequestDto",
+        "strict": true
+      },
+      "onFailure": "abort"
+    },
+    {
+      "id": "generate-social-post",
+      "name": "Generate Social Post Content",
+      "type": "ai-generation",
+      "handler": "ContentGenerator",
+      "dependsOn": ["validate-social-request"]
+    },
+    {
+      "id": "publish-social-post",
+      "name": "Publish Social Post",
+      "type": "publisher",
+      "handler": "SocialPublisher",
+      "dependsOn": ["generate-social-post"]
+    },
+    {
+      "id": "emit-analytics",
+      "name": "Emit Analytics Event",
+      "type": "analytics",
+      "handler": "AnalyticsEngine",
+      "dependsOn": ["publish-social-post"],
+      "config": {
+        "eventType": "engine_social_post_generated"
+      }
+    }
+  ]
+}

@@ -10,4 +10,5 @@ export interface ISearchOptions {
   offset?: number;
   rankingStrategy?: IRankingStrategy;
   fuzzy?: boolean;
+  cursor?: string;
 }

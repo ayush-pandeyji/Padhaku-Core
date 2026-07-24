@@ -1,0 +1,120 @@
+{
+  "id": "notes-generation",
+  "version": "1.0.0",
+  "name": "Notes Generation Workflow",
+  "description": "End-to-end workflow for generating educational notes using AI",
+  "trigger": {
+    "type": "http",
+    "endpoint": "/api/ai/notes/generate",
+    "method": "POST"
+  },
+  "steps": [
+    {
+      "id": "validate-request",
+      "name": "Validate Note Request",
+      "type": "validation",
+      "handler": "NoteRequestValidator",
+      "config": {
+        "schema": "NoteRequest",
+        "strict": true
+      },
+      "onFailure": "abort"
+    },
+    {
+      "id": "build-context",
+      "name": "Build Content Context",
+      "type": "context-builder",
+      "handler": "ContentContextBuilder",
+      "dependsOn": ["validate-request"],
+      "config": {
+        "includeSearch": true,
+        "includeMetadata": true,
+        "maxContextTokens": 2048
+      }
+    },
+    {
+      "id": "select-template",
+      "name": "Select Prompt Template",
+      "type": "prompt-selection",
+      "handler": "PromptManager",
+      "dependsOn": ["build-context"],
+      "config": {
+        "templatePrefix": "notes/",
+        "fallbackTemplate": "notes/chapter"
+      }
+    },
+    {
+      "id": "generate-content",
+      "name": "Generate Notes via AI",
+      "type": "ai-generation",
+      "handler": "AIProviderGateway",
+      "dependsOn": ["select-template"],
+      "config": {
+        "maxRetries": 3,
+        "timeoutMs": 30000,
+        "temperature": 0.7,
+        "maxTokens": 4096
+      }
+    },
+    {
+      "id": "quality-check",
+      "name": "Quality Evaluation",
+      "type": "quality",
+      "handler": "BasicContentQualityChecker",
+      "dependsOn": ["generate-content"],
+      "config": {
+        "minQualityScore": 0.7,
+        "onLowQuality": "warn"
+      }
+    },
+    {
+      "id": "format-content",
+      "name": "Format Generated Content",
+      "type": "formatter",
+      "handler": "ContentFormatter",
+      "dependsOn": ["quality-check"],
+      "config": {
+        "defaultFormat": "markdown",
+        "supportedFormats": ["markdown", "html", "json", "plain"]
+      }
+    },
+    {
+      "id": "publish-content",
+      "name": "Publish Content",
+      "type": "publisher",
+      "handler": "ContentPublisher",
+      "dependsOn": ["format-content"],
+      "config": {
+        "destinations": ["draft", "cms", "r2", "search"],
+        "defaultDestination": "draft",
+        "storeInKV": true
+      }
+    },
+    {
+      "id": "emit-analytics",
+      "name": "Emit Analytics Event",
+      "type": "analytics",
+      "handler": "AnalyticsEngine",
+      "dependsOn": ["publish-content"],
+      "config": {
+        "eventType": "engine_notes_generated",
+        "async": true,
+        "failSilently": true
+      }
+    }
+  ],
+  "errorHandling": {
+    "globalRetries": 1,
+    "notifyOnFailure": true,
+    "fallbackResponse": {
+      "type": "error",
+      "message": "Notes generation failed. Please try again."
+    }
+  },
+  "metadata": {
+    "sprint": 3,
+    "engine": "NotesEngine",
+    "createdAt": "2026-07-25",
+    "tags": ["notes", "ai", "education", "generation"]
+  }
+}

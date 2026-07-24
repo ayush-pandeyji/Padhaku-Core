@@ -1,0 +1,57 @@
+{
+  "id": "pdf-intelligence",
+  "version": "1.0.0",
+  "name": "PDF Intelligence Workflow",
+  "description": "Workflow for fetching, parsing, and running AI processing on PDF documents",
+  "trigger": {
+    "type": "http",
+    "endpoint": "/api/ai/pdf/process",
+    "method": "POST"
+  },
+  "steps": [
+    {
+      "id": "validate-pdf-request",
+      "name": "Validate PDF Process Request",
+      "type": "validation",
+      "handler": "PdfRequestValidator",
+      "config": {
+        "schema": "PdfProcessRequestDto",
+        "strict": true
+      },
+      "onFailure": "abort"
+    },
+    {
+      "id": "fetch-and-extract",
+      "name": "Extract PDF Content",
+      "type": "extractor",
+      "handler": "PdfEngine",
+      "dependsOn": ["validate-pdf-request"]
+    },
+    {
+      "id": "generate-notes-step",
+      "name": "Generate PDF Notes",
+      "type": "engine-call",
+      "handler": "NotesEngine",
+      "dependsOn": ["fetch-and-extract"],
+      "condition": "inputs.generateNotes === true"
+    },
+    {
+      "id": "generate-quiz-step",
+      "name": "Generate PDF Quiz",
+      "type": "engine-call",
+      "handler": "QuizEngine",
+      "dependsOn": ["fetch-and-extract"],
+      "condition": "inputs.generateQuiz === true"
+    },
+    {
+      "id": "emit-analytics",
+      "name": "Emit Analytics Event",
+      "type": "analytics",
+      "handler": "AnalyticsEngine",
+      "dependsOn": ["fetch-and-extract"],
+      "config": {
+        "eventType": "engine_pdf_processed"
+      }
+    }
+  ]
+}

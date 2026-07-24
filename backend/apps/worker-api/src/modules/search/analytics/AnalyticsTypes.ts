@@ -21,7 +21,13 @@ export interface SearchAnalyticsEvent {
 export type AnalyticsEventType =
   | 'SEARCH_STARTED'
   | 'SEARCH_COMPLETED'
-  | 'SEARCH_FAILED';
+  | 'SEARCH_FAILED'
+  | 'engine_notes_generated'
+  | 'engine_pyq_analysed'
+  | 'engine_quiz_generated'
+  | 'engine_social_post_generated'
+  | 'engine_pdf_processed'
+  | 'engine_current_affairs_generated';
 
 export interface AggregatedMetrics {
   totalSearches: number;

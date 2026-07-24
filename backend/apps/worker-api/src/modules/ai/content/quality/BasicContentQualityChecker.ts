@@ -1,19 +1,21 @@
 // src/modules/ai/content/quality/BasicContentQualityChecker.ts
-import { injectable } from 'tsyringe';
+import type { IContentQualityChecker } from './IContentQualityChecker';
 
 /**
- * Very simple quality checker that evaluates the generated raw string.
- * In a real system this would run profanity filters, length checks,
- * readability scoring, etc. Here we provide a placeholder that returns
- * a score between 0 and 1 based on the length of the output.
+ * Simple implementation of a content quality checker.
+ * Provides a naive quality score based on length and profanity detection.
  */
-@injectable()
-export class BasicContentQualityChecker {
-  evaluate(content: string): { score: number } {
+export class BasicContentQualityChecker implements IContentQualityChecker {
+  private readonly MIN_LENGTH = 50; // minimum chars for acceptable content
+  private readonly PROHIBITED_WORDS = ['spam', 'offensive', 'banned'];
+
+  async evaluate(content: string): Promise<{ score: number }> {
     if (!content) return { score: 0 };
-    const length = content.length;
-    // Simple heuristic: longer (but not too long) content gets higher score.
-    const score = Math.min(1, Math.max(0, (length - 50) / 450));
-    return { score };
+    const lengthScore = Math.min(content.length / 500, 1);
+    const lower = content.toLowerCase();
+    const hasProhibited = this.PROHIBITED_WORDS.some((w) => lower.includes(w));
+    const profanityScore = hasProhibited ? 0 : 1;
+    const combined = 0.7 * lengthScore + 0.3 * profanityScore;
+    return { score: Number(combined.toFixed(2)) };
   }
 }

@@ -1,0 +1,65 @@
+{
+  "id": "current-affairs",
+  "version": "1.0.0",
+  "name": "Current Affairs Workflow",
+  "description": "Workflow for pulling current affairs feeds, generating digest, and auto-creating quiz and social posts",
+  "trigger": {
+    "type": "http",
+    "endpoint": "/api/ai/current-affairs/digest",
+    "method": "POST"
+  },
+  "steps": [
+    {
+      "id": "validate-digest-request",
+      "name": "Validate Current Affairs Request",
+      "type": "validation",
+      "handler": "CurrentAffairsRequestValidator",
+      "config": {
+        "schema": "CurrentAffairsRequestDto",
+        "strict": true
+      },
+      "onFailure": "abort"
+    },
+    {
+      "id": "generate-news-digest",
+      "name": "Generate News Digest with AI",
+      "type": "ai-generation",
+      "handler": "ContentGenerator",
+      "dependsOn": ["validate-digest-request"]
+    },
+    {
+      "id": "translate-digest",
+      "name": "Translate News Digest",
+      "type": "translation",
+      "handler": "LanguageProcessor",
+      "dependsOn": ["generate-news-digest"],
+      "condition": "inputs.language !== 'en'"
+    },
+    {
+      "id": "generate-quiz-step",
+      "name": "Generate Digest Quiz",
+      "type": "engine-call",
+      "handler": "QuizEngine",
+      "dependsOn": ["generate-news-digest"],
+      "condition": "inputs.generateQuiz === true"
+    },
+    {
+      "id": "generate-social-step",
+      "name": "Generate Digest Social Posts",
+      "type": "engine-call",
+      "handler": "SocialMediaEngine",
+      "dependsOn": ["generate-news-digest"],
+      "condition": "inputs.generateSocialPosts === true"
+    },
+    {
+      "id": "emit-analytics",
+      "name": "Emit Analytics Event",
+      "type": "analytics",
+      "handler": "AnalyticsEngine",
+      "dependsOn": ["generate-news-digest"],
+      "config": {
+        "eventType": "engine_current_affairs_generated"
+      }
+    }
+  ]
+}

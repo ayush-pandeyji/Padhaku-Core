@@ -5,6 +5,8 @@ export interface SearchPagination {
   offset: number;
   totalHits: number;
   hasMore: boolean;
+  cursor?: string;
+  nextCursor?: string;
 }
 
 /**

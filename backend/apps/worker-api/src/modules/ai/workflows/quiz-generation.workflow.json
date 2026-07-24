@@ -1,0 +1,52 @@
+{
+  "id": "quiz-generation",
+  "version": "1.0.0",
+  "name": "Quiz Generation Workflow",
+  "description": "Workflow for generating an automated quiz using AI and storing it in D1",
+  "trigger": {
+    "type": "http",
+    "endpoint": "/api/ai/quiz/generate",
+    "method": "POST"
+  },
+  "steps": [
+    {
+      "id": "validate-quiz-request",
+      "name": "Validate Quiz Request",
+      "type": "validation",
+      "handler": "QuizRequestValidator",
+      "config": {
+        "schema": "QuizRequestDto",
+        "strict": true
+      },
+      "onFailure": "abort"
+    },
+    {
+      "id": "generate-quiz-questions",
+      "name": "Generate Quiz Questions with AI",
+      "type": "ai-generation",
+      "handler": "ContentGenerator",
+      "dependsOn": ["validate-quiz-request"],
+      "config": {
+        "contentType": "QUIZ",
+        "format": "json"
+      }
+    },
+    {
+      "id": "save-quiz-to-db",
+      "name": "Save Quiz to Database",
+      "type": "database-insert",
+      "handler": "QuizEngine",
+      "dependsOn": ["generate-quiz-questions"]
+    },
+    {
+      "id": "emit-analytics",
+      "name": "Emit Analytics Event",
+      "type": "analytics",
+      "handler": "AnalyticsEngine",
+      "dependsOn": ["save-quiz-to-db"],
+      "config": {
+        "eventType": "engine_quiz_generated"
+      }
+    }
+  ]
+}

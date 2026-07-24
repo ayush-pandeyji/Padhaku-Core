@@ -20,6 +20,7 @@ import { storage } from './storage/routes/storage.routes';
 import { student } from './student/routes/student.routes';
 import { teacher } from './teacher/routes/teacher.routes';
 import type { CustomVariables, Env } from './types/env.types';
+import { createAiRoutes } from './modules/ai/routes/AiRoutes';
 
 // Create Hono Application Instance
 const app = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
@@ -97,6 +98,7 @@ api.route('/assignments', assignment);
 api.route('/student', student);
 api.route('/teacher', teacher);
 api.route('/search', createSearchRoutes());
+api.route('/ai', createAiRoutes());
 
 // Mount versioned sub-routers
 app.route('/v1', api);

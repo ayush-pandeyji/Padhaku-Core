@@ -1,76 +1,66 @@
 // src/modules/ai/content/context/ContentContextBuilder.ts
 import type { ContentRequest } from '../types/ContentRequest';
 import type { SearchService } from '../../../search/services/SearchService';
-import type { AuthPrincipal } from '../../../auth/types/auth.types';
-import { injectable, inject } from 'tsyringe';
-
-/**
- * Interface for building a content generation context based on the incoming request.
- * The context may include related search results, user preferences, and configuration data.
- */
-export interface IContentContextBuilder {
-  /**
-   * Build a context object for the given content request.
-   * @param principal - The authenticated user principal.
-   * @param request - The content generation request DTO.
-   * @returns An object containing data that will be fed to the prompt template.
-   */
-  buildContext(principal: AuthPrincipal, request: ContentRequest): Promise<Record<string, unknown>>;
-}
+import type { AuthPrincipal } from '../../../../auth/types/auth.types';
+import type { LoggerService } from '../../../../lib/logger/logger.service';
 
 /**
  * Concrete implementation that uses the existing SearchService to enrich the generation
  * request with relevant search results (e.g., related notes, topics, or previous content).
- * This keeps the content generation pipeline loosely coupled to the search domain.
  */
-@injectable()
-export class ContentContextBuilder implements IContentContextBuilder {
+export class ContentContextBuilder {
   constructor(
-    @inject('SearchService') private readonly searchService: SearchService,
+    private readonly searchService: SearchService,
+    private readonly logger: LoggerService,
   ) {}
 
   /**
    * Build a context for the AI generation pipeline.
-   * It performs the following steps:
-   *   1. Resolve the user's preferences from the request (e.g., keywords, tags).
-   *   2. Execute a lightweight search query to fetch related content.
-   *   3. Assemble a plain‑object context that can be interpolated into prompt templates.
    */
-  async buildContext(principal: AuthPrincipal, request: ContentRequest): Promise<Record<string, unknown>> {
-    // Basic context: request metadata
+  async build(request: ContentRequest, principal?: AuthPrincipal): Promise<Record<string, unknown>> {
     const context: Record<string, unknown> = {
-      requestId: request.requestId ?? crypto.randomUUID(),
-      contentType: request.contentType,
-      topic: request.topic ?? '',
-      keywords: request.keywords ?? [],
-      language: request.language ?? 'en',
+      subject: request.subject,
+      semester: request.semester ?? '',
+      branch: request.branch ?? '',
+      university: request.userPreferences?.university ?? 'General',
+      contextSummary: '',
+      relatedResults: [],
     };
 
-    // If the request includes a `referenceQuery`, use SearchService to retrieve related items.
-    if (request.referenceQuery && request.referenceQuery.trim().length > 0) {
+    // If SearchService is present and we have a subject/topic to query, enrich context
+    if (this.searchService && request.subject) {
       try {
+        const dummyPrincipal: AuthPrincipal = principal ?? {
+          userId: 'system-ai',
+          email: 'system-ai@padhaku.co',
+          roles: ['teacher'],
+          permissions: [],
+        };
+
         const searchDto = {
-          query: request.referenceQuery,
-          // minimal options – we only need top 5 results for context
-          options: { limit: 5, offset: 0 },
-        } as any; // Cast to any to avoid requiring the full SearchRequestDTO shape here.
-        const results = await this.searchService.search(principal, searchDto);
-        context.relatedResults = (results as any).results?.map((r: any) => ({
+          query: request.subject,
+          options: { limit: 3, offset: 0 },
+        } as any;
+
+        const results = await this.searchService.search(dummyPrincipal, searchDto);
+        const hitList = results.results || [];
+        
+        context.relatedResults = hitList.map((r: any) => ({
           title: r.title ?? r.name ?? '',
           snippet: r.snippet ?? r.excerpt ?? '',
-        })) ?? [];
+        }));
+
+        context.contextSummary = hitList.length > 0 
+          ? `Found relevant reference material: ${hitList.map((r: any) => r.title || r.name).join(', ')}.`
+          : `Creating fresh educational content for ${request.subject}.`;
       } catch (err) {
-        // Swallow errors – context enrichment is non‑critical. Log for debugging.
-        const logger = (global as any).logger;
-        if (logger && typeof logger.warn === 'function') {
-          logger.warn('ContentContextBuilder: failed to fetch reference results', { error: (err as Error).message });
-        } else {
-          console.warn('ContentContextBuilder: failed to fetch reference results', err);
-        }
-        context.relatedResults = [];
+        this.logger.warn('ContentContextBuilder: failed to enrich context with SearchService', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        context.contextSummary = `Generating notes for ${request.subject}.`;
       }
     } else {
-      context.relatedResults = [];
+      context.contextSummary = `Generating notes for ${request.subject}.`;
     }
 
     return context;
