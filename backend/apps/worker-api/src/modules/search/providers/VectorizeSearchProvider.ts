@@ -1,41 +1,73 @@
-import type { ISearchIndex } from '../interfaces/ISearchIndex';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import type { ISearchQuery } from '../interfaces/ISearchQuery';
 import type { ISearchResult } from '../interfaces/ISearchResult';
 import type { ISearchSuggestion } from '../interfaces/ISearchSuggestion';
+import type { ISearchIndex } from '../interfaces/ISearchIndex';
+import type { SearchDocument } from '../models/SearchDocument';
+import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
+import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
 
 /**
- * Cloudflare Vectorize provider using embedding models and vector queries.
- * 
- * TODO: Map query terms to embeddings and lookup similarity in Vectorize in Sprint 2.
+ * Cloudflare Vectorize Vector Search Provider implementation stub.
  */
 export class VectorizeSearchProvider implements ISearchProvider {
-  public name = 'vectorize';
+  public readonly name = 'vectorize';
 
   public async search(_query: ISearchQuery): Promise<ISearchResult[]> {
-    // TODO: Perform vector similarity search
+    // TODO: Implement Vectorize similarity search with Workers AI embeddings in Sprint 2
     return [];
+  }
+
+  public async index(_document: SearchDocument): Promise<void> {
+    // TODO: Implement Vectorize vector insertion in Sprint 2
+  }
+
+  public async update(_id: string, _document: Partial<SearchDocument>): Promise<void> {
+    // TODO: Implement Vectorize vector upsert in Sprint 2
+  }
+
+  public async delete(_id: string): Promise<void> {
+    // TODO: Implement Vectorize vector deletion by vectorId in Sprint 2
+  }
+
+  public async bulkIndex(_documents: SearchDocument[]): Promise<void> {
+    // TODO: Implement Vectorize batch vector insertion in Sprint 2
+  }
+
+  public async bulkDelete(_ids: string[]): Promise<void> {
+    // TODO: Implement Vectorize batch vector deletion in Sprint 2
   }
 
   public async suggest(_term: string): Promise<ISearchSuggestion[]> {
-    // TODO: Query suggestions from vector databases
+    // TODO: Implement semantic suggestion via vector nearest neighbors in Sprint 2
     return [];
   }
 
-  public async indexDocument(
-    _indexName: string,
-    _documentId: string,
-    _data: Record<string, unknown>,
-  ): Promise<void> {
-    // TODO: Generate embeddings and write to Vectorize index
+  public async recent(_userId: string, _limit?: number): Promise<RecentSearchDTO[]> {
+    return [];
+  }
+
+  public async trending(_limit?: number): Promise<TrendingSearchDTO[]> {
+    return [];
+  }
+
+  public async healthCheck(): Promise<boolean> {
+    return true;
+  }
+
+  public async rebuild(): Promise<void> {
+    // TODO: Implement Vectorize index rebuilding in Sprint 2
+  }
+
+  public async indexDocument(_indexName: string, _documentId: string, _data: Record<string, unknown>): Promise<void> {
+    return;
   }
 
   public async deleteDocument(_indexName: string, _documentId: string): Promise<void> {
-    // TODO: Remove vector record from Vectorize index
+    return;
   }
 
   public async getIndexInfo(_indexName: string): Promise<ISearchIndex | null> {
-    // TODO: Fetch index count statistics from Vectorize
     return null;
   }
 }

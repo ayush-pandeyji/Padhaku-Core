@@ -3,18 +3,23 @@ import { authGuard } from '../../../auth/middleware/auth.middleware';
 import { validate } from '../../../middleware/validation.middleware';
 import type { CustomVariables, Env } from '../../../types/env.types';
 import { SearchController } from '../controllers/SearchController';
+import { SearchProviderFactory } from '../factories/SearchProviderFactory';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import { searchRequestSchema } from '../validators/SearchValidator';
 
 /**
  * Exposes Search HTTP routes secured by auth guards.
- * 
- * TODO: Add RBAC role checks for admin specific indexes in Sprint 2.
+ * Uses SearchProviderFactory to resolve the configured search provider dynamically.
  */
 export function createSearchRoutes(
-  provider: ISearchProvider,
+  providerOrName?: ISearchProvider | string,
 ): Hono<{ Bindings: Env; Variables: CustomVariables }> {
   const router = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
+  
+  const provider = typeof providerOrName === 'string'
+    ? SearchProviderFactory.getProvider(providerOrName)
+    : (providerOrName || SearchProviderFactory.getProvider());
+
   const ctrl = new SearchController(provider);
 
   // Authenticate search routes

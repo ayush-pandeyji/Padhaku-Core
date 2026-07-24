@@ -1,41 +1,74 @@
-import type { ISearchIndex } from '../interfaces/ISearchIndex';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import type { ISearchQuery } from '../interfaces/ISearchQuery';
 import type { ISearchResult } from '../interfaces/ISearchResult';
 import type { ISearchSuggestion } from '../interfaces/ISearchSuggestion';
+import type { ISearchIndex } from '../interfaces/ISearchIndex';
+import type { SearchDocument } from '../models/SearchDocument';
+import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
+import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
 
 /**
- * Elasticsearch provider for enterprise-grade distributed search.
- *
- * TODO: Hook up Elasticsearch REST client and index lifecycle in Sprint 2.
+ * ElasticSearch REST Search Provider implementation stub.
  */
 export class ElasticSearchProvider implements ISearchProvider {
-  public name = 'elasticsearch';
+  public readonly name = 'elasticsearch';
 
   public async search(_query: ISearchQuery): Promise<ISearchResult[]> {
-    // TODO: Perform Elasticsearch DSL search queries
+    // TODO: Implement ElasticSearch POST /{index}/_search DSL payload in Sprint 2
     return [];
+  }
+
+  public async index(_document: SearchDocument): Promise<void> {
+    // TODO: Implement ElasticSearch PUT /{index}/_doc/{id} in Sprint 2
+  }
+
+  public async update(_id: string, _document: Partial<SearchDocument>): Promise<void> {
+    // TODO: Implement ElasticSearch POST /{index}/_update/{id} in Sprint 2
+  }
+
+  public async delete(_id: string): Promise<void> {
+    // TODO: Implement ElasticSearch DELETE /{index}/_doc/{id} in Sprint 2
+  }
+
+  public async bulkIndex(_documents: SearchDocument[]): Promise<void> {
+    // TODO: Implement ElasticSearch _bulk API in Sprint 2
+  }
+
+  public async bulkDelete(_ids: string[]): Promise<void> {
+    // TODO: Implement ElasticSearch _delete_by_query in Sprint 2
   }
 
   public async suggest(_term: string): Promise<ISearchSuggestion[]> {
-    // TODO: Query Elasticsearch completion suggester
+    // TODO: Implement ElasticSearch completion suggester in Sprint 2
     return [];
   }
 
-  public async indexDocument(
-    _indexName: string,
-    _documentId: string,
-    _data: Record<string, unknown>,
-  ): Promise<void> {
-    // TODO: Index document via Elasticsearch _index API
+  public async recent(_userId: string, _limit?: number): Promise<RecentSearchDTO[]> {
+    return [];
+  }
+
+  public async trending(_limit?: number): Promise<TrendingSearchDTO[]> {
+    return [];
+  }
+
+  public async healthCheck(): Promise<boolean> {
+    // TODO: Implement GET /_cluster/health check in Sprint 2
+    return true;
+  }
+
+  public async rebuild(): Promise<void> {
+    // TODO: Implement index alias swap & reindex in Sprint 2
+  }
+
+  public async indexDocument(_indexName: string, _documentId: string, _data: Record<string, unknown>): Promise<void> {
+    return;
   }
 
   public async deleteDocument(_indexName: string, _documentId: string): Promise<void> {
-    // TODO: Delete document via Elasticsearch _delete API
+    return;
   }
 
   public async getIndexInfo(_indexName: string): Promise<ISearchIndex | null> {
-    // TODO: Fetch Elasticsearch index stats and metadata
     return null;
   }
 }

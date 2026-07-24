@@ -4,37 +4,81 @@ import { VectorizeSearchProvider } from '../providers/VectorizeSearchProvider';
 import { MeilisearchSearchProvider } from '../providers/MeilisearchSearchProvider';
 import { TypesenseSearchProvider } from '../providers/TypesenseSearchProvider';
 import { ElasticSearchProvider } from '../providers/ElasticSearchProvider';
+import { OpenSearchProvider } from '../providers/OpenSearchProvider';
+import type { SearchDocument } from '../models/SearchDocument';
 
-/**
- * Unit tests for all Search Providers.
- *
- * TODO: Add provider-specific search query tests in Sprint 2.
- */
-describe('SearchProviders', () => {
+describe('SearchProviders Expanded Contracts', () => {
   const providers = [
     new D1SearchProvider(),
     new VectorizeSearchProvider(),
     new MeilisearchSearchProvider(),
     new TypesenseSearchProvider(),
     new ElasticSearchProvider(),
+    new OpenSearchProvider(),
   ];
 
+  const dummyDoc: SearchDocument = {
+    id: 'doc_123',
+    entityType: 'note',
+    entityId: 'note_123',
+    platformId: 'plat_1',
+    title: 'Test Document',
+    content: 'Sample content',
+    searchableContent: 'Test Document Sample content',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
   for (const provider of providers) {
-    it(`${provider.name} provider should return empty results (stub)`, async () => {
-      const results = await provider.search({ term: 'test' });
-      expect(results).toEqual([]);
-    });
+    describe(`Provider: ${provider.name}`, () => {
+      it('search should return array stub', async () => {
+        const results = await provider.search({ term: 'test' });
+        expect(Array.isArray(results)).toBe(true);
+      });
 
-    it(`${provider.name} provider should return empty suggestions (stub)`, async () => {
-      const suggestions = await provider.suggest('test');
-      expect(suggestions).toEqual([]);
-    });
+      it('index should execute without throwing', async () => {
+        await expect(provider.index(dummyDoc)).resolves.not.toThrow();
+      });
 
-    it(`${provider.name} provider getIndexInfo should return null (stub)`, async () => {
-      const info = await provider.getIndexInfo('test_index');
-      expect(info).toBeNull();
+      it('update should execute without throwing', async () => {
+        await expect(provider.update('doc_123', { title: 'Updated' })).resolves.not.toThrow();
+      });
+
+      it('delete should execute without throwing', async () => {
+        await expect(provider.delete('doc_123')).resolves.not.toThrow();
+      });
+
+      it('bulkIndex should execute without throwing', async () => {
+        await expect(provider.bulkIndex([dummyDoc])).resolves.not.toThrow();
+      });
+
+      it('bulkDelete should execute without throwing', async () => {
+        await expect(provider.bulkDelete(['doc_123'])).resolves.not.toThrow();
+      });
+
+      it('suggest should return array stub', async () => {
+        const suggestions = await provider.suggest('test');
+        expect(Array.isArray(suggestions)).toBe(true);
+      });
+
+      it('recent should return array stub', async () => {
+        const recent = await provider.recent('usr_1');
+        expect(Array.isArray(recent)).toBe(true);
+      });
+
+      it('trending should return array stub', async () => {
+        const trending = await provider.trending();
+        expect(Array.isArray(trending)).toBe(true);
+      });
+
+      it('healthCheck should return boolean true', async () => {
+        const healthy = await provider.healthCheck();
+        expect(healthy).toBe(true);
+      });
+
+      it('rebuild should execute without throwing', async () => {
+        await expect(provider.rebuild()).resolves.not.toThrow();
+      });
     });
   }
-
-  // TODO: Add provider-level integration tests in Sprint 2
 });

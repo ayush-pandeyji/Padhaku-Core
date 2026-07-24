@@ -1,228 +1,234 @@
-# 🔍 Enterprise Search Engine — Padhaku-Core
+# 🔍 Enterprise Search Engine Infrastructure — Padhaku-Core
 
-> **Sprint 1** — Production-ready module scaffold with interfaces, DTOs, extension points, and documentation.
-> Search logic, SQL queries, and provider integrations belong to Sprint 2+.
-
----
-
-## Purpose
-
-The **Enterprise Search Engine** enables platform-wide, role-aware content discovery across all indexed entity types — notes, quizzes, assignments, questions, announcements — with a clean, provider-agnostic architecture.
-
-Core design goals:
-- **Provider-agnostic**: Swap between D1 SQL LIKE, Cloudflare Vectorize, Meilisearch, Typesense, or ElasticSearch with zero business logic changes.
-- **Security-first**: Every query passes through `PermissionEngine` before results are returned.
-- **Observable**: Analytics, events, and cache layers are first-class citizens.
-- **Extensible**: Open/Closed Principle — add new providers by implementing `ISearchProvider` only.
-
----
-
-## Folder Structure
-
-```
-src/modules/search/
-│
-├── analytics/
-│   └── SearchAnalytics.ts          # Tracks query latency, CTR, hit counts
-│
-├── cache/
-│   └── SearchCacheManager.ts       # KV-backed result page caching
-│
-├── controllers/
-│   └── SearchController.ts         # Hono request handlers (search, suggest)
-│
-├── dto/
-│   ├── SearchRequestDTO.ts         # Incoming request payload shape
-│   ├── SearchResponseDTO.ts        # Outgoing normalized response shape
-│   ├── SuggestionDTO.ts            # Auto-completion response
-│   ├── RecentSearchDTO.ts          # User search history record
-│   └── TrendingSearchDTO.ts        # Trending query statistics record
-│
-├── events/
-│   └── SearchEventDispatcher.ts    # Dispatches index/query system events
-│
-├── filters/
-│   └── SearchFilterEngine.ts       # Translates ISearchFilters → provider clauses
-│
-├── indexing/
-│   └── IndexingService.ts          # Batch/incremental document indexing
-│
-├── interfaces/
-│   ├── ISearchProvider.ts          # Provider contract (search, suggest, index)
-│   ├── ISearchResult.ts            # Normalized result shape
-│   ├── ISearchQuery.ts             # Query payload with filters and options
-│   ├── ISearchFilters.ts           # Structural filter constraints
-│   ├── ISearchOptions.ts           # Pagination, fuzziness, ranking options
-│   ├── ISearchSuggestion.ts        # Auto-completion suggestion shape
-│   ├── ISearchIndex.ts             # Index metadata (count, schema, last sync)
-│   ├── IRankingStrategy.ts         # Ranking weight and parameter configuration
-│   ├── ISearchAnalytics.ts         # Telemetry payload shape
-│   └── ISearchEvent.ts             # Search system event payload
-│
-├── middlewares/
-│   └── SearchMiddleware.ts         # Input sanitization middleware
-│
-├── permissions/
-│   └── PermissionEngine.ts         # RBAC-based result authorization
-│
-├── providers/
-│   ├── D1SearchProvider.ts         # Cloudflare D1 (SQL LIKE) provider
-│   ├── VectorizeSearchProvider.ts  # Cloudflare Vectorize (vector) provider
-│   ├── MeilisearchSearchProvider.ts # Meilisearch REST provider
-│   ├── TypesenseSearchProvider.ts  # Typesense REST provider
-│   └── ElasticSearchProvider.ts    # ElasticSearch REST provider
-│
-├── ranking/
-│   └── RankingEngine.ts            # Relevance scoring and result ordering
-│
-├── repositories/
-│   └── SearchRepository.ts         # D1 query log and history persistence
-│
-├── routes/
-│   └── SearchRoutes.ts             # Hono router with auth guard mounting
-│
-├── services/
-│   └── SearchService.ts            # Orchestrates permission → cache → provider → rank
-│
-├── tests/
-│   ├── Controller.test.ts          # Vitest: Controller handler tests
-│   ├── Repository.test.ts          # Vitest: Repository log tests
-│   ├── Service.test.ts             # Vitest: Service orchestration tests
-│   ├── Ranking.test.ts             # Vitest: RankingEngine score order tests
-│   ├── Permission.test.ts          # Vitest: PermissionEngine RBAC tests
-│   └── Provider.test.ts            # Vitest: All provider stub tests
-│
-├── types/
-│   └── SearchTypes.ts              # SearchEntityType enum, provider type aliases
-│
-└── README.md                       # This documentation
-```
+> **Sprint 1 & Architecture Improvements** — Enterprise-grade search infrastructure, provider factory, multi-layer cache abstraction, event bus, universal entity adapters, and D1 migration schemas.
 
 ---
 
 ## Architecture Overview
 
-### Request Lifecycle
-
 ```
-HTTP Client
-    │
-    ▼
+                      HTTP / API Request
+                              │
+                              ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SearchRoutes.ts                                          │
-│  (Hono router — auth guard + Zod body validation)        │
+│  (Hono Router — Auth Guard + Zod Validation)             │
 └─────────────────────────┬────────────────────────────────┘
                           │
                           ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SearchController.ts                                      │
-│  Extracts principal, maps body → SearchRequestDTO        │
-│  Calls SearchService.search(principal, dto)              │
+│  Extracts AuthPrincipal & SearchRequestDTO               │
 └─────────────────────────┬────────────────────────────────┘
                           │
                           ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SearchService.ts                                         │
-│  1. Look up SearchCacheManager → return cached if hit    │
-│  2. PermissionEngine.authorizeSearch(principal, entity)  │
-│  3. SearchFilterEngine.buildFilters(filters)             │
-│  4. ISearchProvider.search(query)                        │
-│  5. RankingEngine.rank(results, strategy)                │
-│  6. SearchRepository.logQuery(userId, query, hits)       │
-│  7. SearchCacheManager.set(key, response)                │
-│  8. Return SearchResponseDTO                             │
-└─────────┬───────────────────────────────────┬────────────┘
-          │                                   │
-          ▼                                   ▼
-┌─────────────────┐               ┌───────────────────────┐
-│ SearchRepository│               │ ISearchProvider        │
-│ (D1 logs)       │               │ D1 / Vectorize /      │
-└─────────────────┘               │ Meilisearch / Typesense│
-                                  │ / ElasticSearch        │
-                                  └───────────┬────────────┘
-                                              │
-                                              ▼
-                                  ┌───────────────────────┐
-                                  │ Database / Index       │
-                                  │ D1, Vectorize, REST    │
-                                  └───────────────────────┘
+│  Orchestrates Permission Engine, Cache, & Provider        │
+└────────┬───────────────────┬────────────────────┬────────┘
+         │                   │                    │
+         ▼                   ▼                    ▼
+┌─────────────────┐  ┌───────────────┐   ┌──────────────────────┐
+│CacheManager     │  │PermissionEngine│  │SearchProviderFactory │
+│(KV/Redis/Mem/Edge)││(RBAC Filters) │   │(D1/Vectorize/Typesense│
+└─────────────────┘  └───────────────┘   │/Meili/Elastic/OpenS) │
+                                         └──────────┬───────────┘
+                                                    │
+                                                    ▼
+                                         ┌──────────────────────┐
+                                         │ ISearchProvider      │
+                                         │ Implementation       │
+                                         └──────────────────────┘
 ```
 
-### Communication Summary
+---
 
-| Layer | Responsibility |
-|---|---|
-| **Controller** | Parse HTTP request, validate DTO, call Service |
-| **Service** | Orchestrate permissions, cache, filters, provider, ranking |
-| **Repository** | Persist query logs and history to D1 |
-| **Provider** | Execute actual search against specific backend |
-| **Database** | D1 SQL / Vectorize index / external REST endpoint |
+## Provider Flow
+
+The application never instantiates search providers directly. All provider requests flow through `SearchProviderFactory`.
+
+```
+SearchService ───> SearchProviderFactory.getProvider(config.SEARCH_PROVIDER)
+                           │
+    ┌──────────────────────┼──────────────────────┬──────────────────────┐
+    ▼                      ▼                      ▼                      ▼
+D1SearchProvider  VectorizeProvider     TypesenseProvider      OpenSearchProvider
+ (Cloudflare D1)  (Workers Vectorize)     (REST API)            (AWS/OpenSearch)
+```
+
+Supported Providers:
+1. **Cloudflare D1 (`d1`)**: Default SQL relational & full-text match engine.
+2. **Cloudflare Vectorize (`vectorize`)**: Embedding vector similarity search.
+3. **Typesense (`typesense`)**: Fast REST-based search engine.
+4. **Meilisearch (`meilisearch`)**: Typo-tolerant REST search engine.
+5. **ElasticSearch (`elasticsearch`)**: High-scale enterprise cluster.
+6. **OpenSearch (`opensearch`)**: AWS OpenSearch cluster backend.
 
 ---
 
-## Extension Points
+## Cache Architecture Flow
 
-### Adding a New Provider
+The caching layer decouples business logic from Cloudflare KV via `ICacheProvider`.
 
-1. Create `providers/YourProvider.ts`
-2. Implement `ISearchProvider`:
-   ```typescript
-   export class YourProvider implements ISearchProvider {
-     public name = 'your-provider';
-     public async search(query: ISearchQuery): Promise<ISearchResult[]> { ... }
-     public async suggest(term: string): Promise<ISearchSuggestion[]> { ... }
-     public async indexDocument(...): Promise<void> { ... }
-     public async deleteDocument(...): Promise<void> { ... }
-     public async getIndexInfo(...): Promise<ISearchIndex | null> { ... }
-   }
-   ```
-3. Register in `SearchRoutes.ts` by passing instance to `createSearchRoutes(provider)`.
-
-**Zero changes required** to the Controller, Service, or Repository.
-
-### Registered Providers (Sprint 1 stubs, Sprint 2+ implementation)
-
-| Provider | Class | Backend |
-|---|---|---|
-| `d1` | `D1SearchProvider` | Cloudflare D1 (SQL LIKE) |
-| `vectorize` | `VectorizeSearchProvider` | Cloudflare Vectorize |
-| `meilisearch` | `MeilisearchSearchProvider` | Meilisearch REST API |
-| `typesense` | `TypesenseSearchProvider` | Typesense REST API |
-| `elasticsearch` | `ElasticSearchProvider` | ElasticSearch REST API |
+```
+SearchCacheManager ───> CacheManager ───> ICacheProvider Implementation
+                                                │
+         ┌───────────────────┬──────────────────┼──────────────────┐
+         ▼                   ▼                  ▼                  ▼
+  KVCacheProvider    RedisCacheProvider MemoryCacheProvider EdgeCacheProvider
+  (Cloudflare KV)     (Upstash/Redis)    (In-Memory/Tests)  (HTML Edge Cache)
+```
 
 ---
 
-## Dependencies
+## Event-Driven Indexing Architecture Flow
 
-| Dependency | Version | Purpose |
-|---|---|---|
-| `hono` | `^4.x` | HTTP routing and context |
-| `zod` | `^3.x` | Schema validation |
-| `@cloudflare/workers-types` | `^4.x` | D1Database, KV typings |
-| `vitest` | `^2.x` | Unit testing framework |
+```
+Domain Events (Publish/Update/Delete)
+       │
+       ▼
+SearchEventDispatcher.dispatch(event)
+       │
+       ▼
+ISearchEventSubscriber ───> Adapter.toSearchDocument(entity) ───> Provider.index(doc)
+```
+
+Supported Event Topics (`SearchEventType`):
+- `ContentPublished`
+- `ContentUpdated`
+- `ContentDeleted`
+- `TeacherUpdated`
+- `StudentUpdated`
+- `AssignmentUpdated`
+- `QuizUpdated`
+- `QuestionUpdated`
+- `MagazineUpdated`
+- `CurrentAffairsUpdated`
 
 ---
 
-## Future Roadmap
+## Database Diagram & Schema (D1 Migrations)
 
-### Sprint 2 — Search Implementation
-- Implement D1 SQL LIKE search with tokenized field matching.
-- Implement Cloudflare Vectorize embedding-based semantic search.
-- Implement search analytics persistence to D1.
-- Implement KV-backed cache with configurable TTL.
+### 1. `search_index` (`0016_create_search_index.sql`)
+Primary catalog table storing unified search documents.
 
-### Sprint 3 — Performance & Ranking
-- Implement BM25 scoring engine in `RankingEngine`.
-- Implement per-field weight tuning (title × 3, content × 1).
-- Add Cloudflare Workers AI embedding generation pipeline.
+```
++---------------------+--------------+---------------------------------------+
+| Field               | Type         | Description                           |
++---------------------+--------------+---------------------------------------+
+| id                  | TEXT (PK)    | Unique search document ID             |
+| entity_type         | TEXT         | Domain type (note, quiz, teacher, etc)|
+| entity_id           | TEXT         | Foreign ID in source module           |
+| platform_id         | TEXT         | Tenant/Platform scope                 |
+| title               | TEXT         | Document title                        |
+| description         | TEXT         | Short summary                         |
+| keywords            | TEXT         | Tag keywords                          |
+| searchable_content  | TEXT         | Combined searchable body text         |
+| subject             | TEXT         | Academic subject taxonomy             |
+| branch              | TEXT         | Engineering/Academic branch           |
+| semester            | INTEGER      | Academic semester                     |
+| language            | TEXT         | ISO Language code (default 'en')      |
+| tags                | TEXT         | JSON tags array                       |
+| visibility          | TEXT         | public, private, restricted, internal |
+| status              | TEXT         | active, draft, archived, deleted      |
+| author_id           | TEXT         | Author user ID                        |
+| popularity_score    | REAL         | Rating/View popularity weight         |
+| created_at          | TEXT         | ISO Created timestamp                 |
+| updated_at          | TEXT         | ISO Updated timestamp                 |
+| deleted_at          | TEXT         | Soft delete timestamp                 |
+| search_version      | INTEGER      | Index schema version                  |
+| vector_id           | TEXT         | Vectorize embedding ID placeholder    |
++---------------------+--------------+---------------------------------------+
+```
 
-### Sprint 4 — Enterprise Features
-- Multi-tenant index isolation.
-- RBAC ownership filter enforcement in `PermissionEngine`.
-- Faceted filtering in `SearchFilterEngine` (subject, date range, author).
-- Query spell correction and suggestion ranking.
+Indexes: `idx_search_index_entity`, `idx_search_index_platform`, `idx_search_index_status_visibility`, `idx_search_index_subject_branch`, `idx_search_index_popularity`, `idx_search_index_deleted`.
 
-### Sprint 5 — Observability
-- Integrate with Cloudflare Analytics Engine.
-- Build trending search aggregation job.
-- A/B ranking strategy experiments.
+### 2. `search_query_logs` (`0017_create_search_query_logs.sql`)
+Telemetry table recording query latency, device info, and hit counts for analytics.
+
+### 3. `search_keywords` (`0018_create_search_keywords.sql`)
+Aggregated keywords table backing autocomplete suggestions and trending topics.
+
+---
+
+## Universal Entity Adapter Pattern
+
+To register any domain entity with the search engine, implement `ISearchableEntity`:
+
+```typescript
+import { BaseSearchableEntityAdapter } from './adapters/ISearchableEntity';
+import { SearchDocument } from './models/SearchDocument';
+
+export class CustomEntitySearchAdapter extends BaseSearchableEntityAdapter<MyDomainModel> {
+  public getEntityType(): string {
+    return 'custom_entity';
+  }
+  public getEntityId(entity: MyDomainModel): string {
+    return entity.id;
+  }
+  public toSearchDocument(entity: MyDomainModel): SearchDocument {
+    return {
+      id: `custom_${entity.id}`,
+      entityType: this.getEntityType(),
+      entityId: entity.id,
+      platformId: entity.platformId,
+      title: entity.title,
+      content: entity.body,
+      searchableContent: `${entity.title} ${entity.body}`,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+    };
+  }
+}
+```
+
+Pre-built adapters provided:
+- `NoteSearchAdapter`
+- `AssignmentSearchAdapter`
+- `TeacherSearchAdapter`
+- `StudentSearchAdapter`
+- `CurrentAffairsSearchAdapter`
+- `MagazineSearchAdapter`
+
+---
+
+## Configuration Guide
+
+Environment configuration flags in `wrangler.jsonc` or environment bindings:
+
+```jsonc
+"vars": {
+  "SEARCH_PROVIDER": "d1",           // d1 | vectorize | typesense | meilisearch | elasticsearch | opensearch
+  "SEARCH_CACHE_PROVIDER": "kv",     // kv | redis | memory | edge
+  "SEARCH_ANALYTICS": "true",        // Enable telemetry logging
+  "SEARCH_EVENTS": "true",           // Enable event bus listener
+  "SEARCH_SUGGESTIONS": "true",      // Enable auto-completion
+  "SEARCH_TRENDING": "true",         // Enable trending queries
+  "SEARCH_INDEXING": "true"          // Enable indexing pipeline
+}
+```
+
+---
+
+## Future Vector & AI Search Roadmap
+
+### Vector Search Architecture
+- Embedding generation via Cloudflare Workers AI (`@cf/baai/bge-base-en-v1.5`).
+- Vector storage & ANN lookup via Cloudflare Vectorize.
+- Combined Hybrid Search: BM25 score (D1) + Cosine similarity (Vectorize) via reciprocal rank fusion (RRF).
+
+### Multi-Modal AI Features
+- Automated OCR text extraction for uploaded PDFs & image notes.
+- Voice transcript indexing for audio lectures.
+- Automated AI query expansion & spell correction.
+
+---
+
+## Developer & Extension Guide
+
+### Running Type Checks & Tests
+```bash
+npm run typecheck
+npm run lint
+npx vitest run src/modules/search/tests
+```

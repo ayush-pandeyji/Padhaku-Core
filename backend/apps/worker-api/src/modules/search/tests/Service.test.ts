@@ -4,16 +4,20 @@ import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import { SearchRepository } from '../repositories/SearchRepository';
 import { SearchService } from '../services/SearchService';
 
-/**
- * Unit tests for SearchService.
- *
- * TODO: Add full provider delegation tests in Sprint 2.
- */
 describe('SearchService', () => {
   const mockProvider: ISearchProvider = {
     name: 'mock',
     search: vi.fn().mockResolvedValue([]),
+    index: vi.fn().mockResolvedValue(undefined),
+    update: vi.fn().mockResolvedValue(undefined),
+    delete: vi.fn().mockResolvedValue(undefined),
+    bulkIndex: vi.fn().mockResolvedValue(undefined),
+    bulkDelete: vi.fn().mockResolvedValue(undefined),
     suggest: vi.fn().mockResolvedValue([]),
+    recent: vi.fn().mockResolvedValue([]),
+    trending: vi.fn().mockResolvedValue([]),
+    healthCheck: vi.fn().mockResolvedValue(true),
+    rebuild: vi.fn().mockResolvedValue(undefined),
     indexDocument: vi.fn().mockResolvedValue(undefined),
     deleteDocument: vi.fn().mockResolvedValue(undefined),
     getIndexInfo: vi.fn().mockResolvedValue(null),
@@ -40,6 +44,4 @@ describe('SearchService', () => {
     expect(result.results).toEqual([]);
     expect(result.totalHits).toBe(0);
   });
-
-  // TODO: Add tests for getSuggestions() in Sprint 2
 });

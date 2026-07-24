@@ -9,7 +9,14 @@
   "vars": {
     "API_VERSION": "v1",
     "ENVIRONMENT": "development",
-    "HERMES_API_URL": "http://localhost:8080"
+    "HERMES_API_URL": "http://localhost:8080",
+    "SEARCH_PROVIDER": "d1",
+    "SEARCH_CACHE_PROVIDER": "kv",
+    "SEARCH_ANALYTICS": "true",
+    "SEARCH_EVENTS": "true",
+    "SEARCH_SUGGESTIONS": "true",
+    "SEARCH_TRENDING": "true",
+    "SEARCH_INDEXING": "true"
   },
   "d1_databases": [
     {
@@ -28,6 +35,15 @@
   "kv_namespaces": [
     {
       "binding": "KV",
+      "id": "00000000000000000000000000000000"
+    },
+    {
+      // Enterprise Search Engine Query & Result Cache
+      // Placeholders:
+      // Development: 00000000000000000000000000000000 (Miniflare local emulation)
+      // Preview:     00000000000000000000000000000001 (Staging environment KV ID)
+      // Production:  00000000000000000000000000000002 (Production environment KV ID)
+      "binding": "SEARCH_CACHE",
       "id": "00000000000000000000000000000000"
     }
   ]

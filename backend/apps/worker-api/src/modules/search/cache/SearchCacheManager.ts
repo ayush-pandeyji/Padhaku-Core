@@ -1,21 +1,30 @@
 import type { SearchResponseDTO } from '../dto/SearchResponseDTO';
+import { CacheManager } from './CacheManager';
+import type { ICacheProvider } from './ICacheProvider';
 
 /**
- * Handles caching of query result pages using KV namespaces.
- * 
- * TODO: Hook cache lookups and sets to Cloudflare KV bindings in Sprint 2.
+ * Handles caching of query result pages using the enterprise CacheManager abstraction layer.
  */
 export class SearchCacheManager {
-  public async get(_queryKey: string): Promise<SearchResponseDTO | null> {
-    // TODO: Fetch cached searches from KV namespace
-    return null;
+  private cache: ICacheProvider;
+
+  constructor(cacheProvider?: ICacheProvider | string, kvBinding?: KVNamespace) {
+    if (typeof cacheProvider === 'object' && cacheProvider !== null) {
+      this.cache = cacheProvider;
+    } else {
+      this.cache = new CacheManager(cacheProvider || 'kv', kvBinding);
+    }
+  }
+
+  public async get(queryKey: string): Promise<SearchResponseDTO | null> {
+    return this.cache.get<SearchResponseDTO>(`search:query:${queryKey}`);
   }
 
   public async set(
-    _queryKey: string,
-    _response: SearchResponseDTO,
-    _ttlSeconds = 300,
+    queryKey: string,
+    response: SearchResponseDTO,
+    ttlSeconds = 300,
   ): Promise<void> {
-    // TODO: Write search query response to KV namespace with TTL
+    await this.cache.set(`search:query:${queryKey}`, response, ttlSeconds);
   }
 }

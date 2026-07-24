@@ -3,6 +3,7 @@ import { SearchCacheManager } from '../cache/SearchCacheManager';
 import type { SearchRequestDTO } from '../dto/SearchRequestDTO';
 import { SearchResponseDTO } from '../dto/SearchResponseDTO';
 import { SuggestionDTO } from '../dto/SuggestionDTO';
+import { SearchProviderFactory } from '../factories/SearchProviderFactory';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import { PermissionEngine } from '../permissions/PermissionEngine';
 import { RankingEngine } from '../ranking/RankingEngine';
@@ -10,18 +11,29 @@ import type { SearchRepository } from '../repositories/SearchRepository';
 
 /**
  * Service coordinating permissions verification, query filters, search cache, and result ranking.
- * 
- * TODO: Support search query triggers in Sprint 2.
+ * Uses SearchProviderFactory and CacheManager abstraction layers to remain completely provider-agnostic.
  */
 export class SearchService {
   private readonly permissionEngine = new PermissionEngine();
   private readonly rankingEngine = new RankingEngine();
-  private readonly cacheManager = new SearchCacheManager();
+  private readonly cacheManager: SearchCacheManager;
+  private readonly provider: ISearchProvider;
 
   constructor(
     private readonly searchRepository: SearchRepository,
-    private readonly provider: ISearchProvider,
-  ) {}
+    providerOrName?: ISearchProvider | string,
+    cacheManager?: SearchCacheManager,
+  ) {
+    if (typeof providerOrName === 'string') {
+      this.provider = SearchProviderFactory.getProvider(providerOrName);
+    } else if (providerOrName) {
+      this.provider = providerOrName;
+    } else {
+      this.provider = SearchProviderFactory.getProvider();
+    }
+
+    this.cacheManager = cacheManager || new SearchCacheManager();
+  }
 
   public async search(
     principal: AuthPrincipal,
@@ -34,7 +46,7 @@ export class SearchService {
     const cached = await this.cacheManager.get(cacheKey);
     if (cached) return cached;
 
-    // Execute query delegate on the provider
+    // Execute query delegate on the provider resolved by factory
     const query = {
       term: request.query,
       filters: request.filters,

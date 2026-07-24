@@ -1,41 +1,76 @@
-import type { ISearchIndex } from '../interfaces/ISearchIndex';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import type { ISearchQuery } from '../interfaces/ISearchQuery';
 import type { ISearchResult } from '../interfaces/ISearchResult';
 import type { ISearchSuggestion } from '../interfaces/ISearchSuggestion';
+import type { ISearchIndex } from '../interfaces/ISearchIndex';
+import type { SearchDocument } from '../models/SearchDocument';
+import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
+import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
 
 /**
- * SQLite D1 database search provider implementation using SQL LIKE queries.
- * 
- * TODO: Implement D1 statement queries for fuzzy text search in Sprint 2.
+ * Cloudflare D1 Full-Text & Relational Search Provider implementation stub.
  */
 export class D1SearchProvider implements ISearchProvider {
-  public name = 'd1';
+  public readonly name = 'd1';
 
   public async search(_query: ISearchQuery): Promise<ISearchResult[]> {
-    // TODO: Query D1 database tables
+    // TODO: Implement D1 SQL LIKE / MATCH queries in Sprint 2
     return [];
+  }
+
+  public async index(_document: SearchDocument): Promise<void> {
+    // TODO: Implement D1 search_index INSERT statement in Sprint 2
+  }
+
+  public async update(_id: string, _document: Partial<SearchDocument>): Promise<void> {
+    // TODO: Implement D1 search_index UPDATE statement in Sprint 2
+  }
+
+  public async delete(_id: string): Promise<void> {
+    // TODO: Implement D1 search_index soft/hard delete in Sprint 2
+  }
+
+  public async bulkIndex(_documents: SearchDocument[]): Promise<void> {
+    // TODO: Implement D1 batch INSERT in Sprint 2
+  }
+
+  public async bulkDelete(_ids: string[]): Promise<void> {
+    // TODO: Implement D1 batch DELETE in Sprint 2
   }
 
   public async suggest(_term: string): Promise<ISearchSuggestion[]> {
-    // TODO: Query D1 history log database
+    // TODO: Implement D1 search_keywords autocomplete query in Sprint 2
     return [];
   }
 
-  public async indexDocument(
-    _indexName: string,
-    _documentId: string,
-    _data: Record<string, unknown>,
-  ): Promise<void> {
-    // TODO: Write document metadata to D1
+  public async recent(_userId: string, _limit?: number): Promise<RecentSearchDTO[]> {
+    // TODO: Implement D1 search_query_logs recent user queries query in Sprint 2
+    return [];
+  }
+
+  public async trending(_limit?: number): Promise<TrendingSearchDTO[]> {
+    // TODO: Implement D1 search_keywords trending queries aggregation in Sprint 2
+    return [];
+  }
+
+  public async healthCheck(): Promise<boolean> {
+    // TODO: Implement SELECT 1 D1 query check in Sprint 2
+    return true;
+  }
+
+  public async rebuild(): Promise<void> {
+    // TODO: Implement D1 table re-index procedure in Sprint 2
+  }
+
+  public async indexDocument(_indexName: string, _documentId: string, _data: Record<string, unknown>): Promise<void> {
+    return;
   }
 
   public async deleteDocument(_indexName: string, _documentId: string): Promise<void> {
-    // TODO: Delete document metadata from D1
+    return;
   }
 
   public async getIndexInfo(_indexName: string): Promise<ISearchIndex | null> {
-    // TODO: Fetch index count statistics from D1
     return null;
   }
 }
