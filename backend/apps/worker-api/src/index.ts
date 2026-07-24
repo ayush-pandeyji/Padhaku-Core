@@ -17,6 +17,7 @@ import { content } from './routes/content.routes';
 import { health } from './routes/health.routes';
 import { storage } from './storage/routes/storage.routes';
 import { student } from './student/routes/student.routes';
+import { teacher } from './teacher/routes/teacher.routes';
 import type { CustomVariables, Env } from './types/env.types';
 
 // Create Hono Application Instance
@@ -93,6 +94,7 @@ api.route('/storage', storage);
 api.route('/assessment', assessment);
 api.route('/assignments', assignment);
 api.route('/student', student);
+api.route('/teacher', teacher);
 
 // Mount versioned sub-routers
 app.route('/v1', api);
