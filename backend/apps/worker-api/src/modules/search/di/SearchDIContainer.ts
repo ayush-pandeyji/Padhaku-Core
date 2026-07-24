@@ -4,7 +4,7 @@ import { FilterEngine } from '../filters/FilterEngine';
 import { PermissionEngine } from '../permissions/PermissionEngine';
 import { CacheManager } from '../cache/CacheManager';
 import { SearchCacheManager } from '../cache/SearchCacheManager';
-import { AnalyticsService } from '../analytics/AnalyticsService';
+import { AnalyticsRepository } from '../analytics/AnalyticsRepository';
 import { SearchEventDispatcher } from '../events/SearchEventDispatcher';
 import { ConfigurationService } from '../config/ConfigurationService';
 import { Logger, LoggerService } from '../../../lib/logger/logger.service';
@@ -35,7 +35,8 @@ export class SearchDIContainer {
     const cacheManager = new CacheManager(cacheProviderName, kv);
     const searchCacheManager = new SearchCacheManager(cacheManager);
     
-    const analyticsService = new AnalyticsService();
+    const analyticsRepository = new AnalyticsRepository(db);
+    const analyticsService = new AnalyticsService(analyticsRepository);
     const searchEventDispatcher = new SearchEventDispatcher();
     const logger = Logger;
 

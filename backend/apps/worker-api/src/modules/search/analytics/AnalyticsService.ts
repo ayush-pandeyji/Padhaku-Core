@@ -1,11 +1,16 @@
 import type { ISearchAnalytics } from '../interfaces/ISearchAnalytics';
 import { SearchAnalytics } from './SearchAnalytics';
+import { AnalyticsRepository } from './AnalyticsRepository';
+
 
 /**
  * Service orchestrating search metrics logging and telemetry persistence.
  */
 export class AnalyticsService {
-  constructor(private readonly tracker: SearchAnalytics = new SearchAnalytics()) {}
+  private readonly tracker: SearchAnalytics;
+  constructor(repository?: AnalyticsRepository) {
+    this.tracker = new SearchAnalytics(repository);
+  }
 
   /**
    * Delegates tracking search telemetry directly to SearchAnalytics.
