@@ -301,4 +301,22 @@ export class SearchRepository implements ISearchRepository {
       throw error;
     }
   }
+
+  public async clearRecentSearches(userId: string): Promise<void> {
+    if (!this.db) {
+      Logger.warn('SearchRepository.clearRecentSearches skipped: DB binding missing');
+      return;
+    }
+    try {
+      await this.db
+        .prepare('DELETE FROM search_query_logs WHERE user_id = ?')
+        .bind(userId)
+        .run();
+      Logger.info('SearchRepository.clearRecentSearches completed', { userId });
+    } catch (err) {
+      const error = err as Error;
+      Logger.error('SearchRepository.clearRecentSearches failed', { error: error.message, userId });
+      throw error;
+    }
+  }
 }

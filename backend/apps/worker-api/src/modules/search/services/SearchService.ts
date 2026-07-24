@@ -8,6 +8,9 @@ import { SearchProviderFactory } from '../factories/SearchProviderFactory';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import { PermissionEngine } from '../permissions/PermissionEngine';
 import { RankingEngine } from '../ranking/RankingEngine';
+import { SuggestionRepository } from '../suggestions/SuggestionRepository';
+import { SuggestionService } from '../suggestions/SuggestionService';
+import { SuggestionConfiguration } from '../suggestions/SuggestionConfiguration';
 import { FilterEngine } from '../filters/FilterEngine';
 import { SearchRepository } from '../repositories/SearchRepository';
 import { AnalyticsService } from '../analytics/AnalyticsService';
@@ -419,13 +422,16 @@ export class SearchService {
   public async searchSuggestions(term: string): Promise<SuggestionDTO> {
     try {
       const normalizedTerm = NormalizationUtils.normalizeQuery(term);
-      const suggestions = await this.searchRepository.getSuggestions(normalizedTerm);
-      
+      const suggestRepo = new SuggestionRepository(this.searchRepository);
+      const config = new SuggestionConfiguration(this.configService.getConfig ? this.configService.getConfig() as any : undefined);
+      const service = new SuggestionService(suggestRepo, this.cacheManager, config, this.logger);
+      const result = await service.getSuggestions(normalizedTerm, {});
+
       const dto = new SuggestionDTO();
       dto.term = term;
-      dto.suggestions = suggestions.map((s) => ({
+      dto.suggestions = result.suggestions.map((s) => ({
         text: s.text,
-        score: s.score,
+        score: s.score || 1.0,
         highlightedText: s.highlightedText || s.text,
       }));
 
