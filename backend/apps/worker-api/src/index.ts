@@ -20,6 +20,10 @@ import { storage } from './storage/routes/storage.routes';
 import { student } from './student/routes/student.routes';
 import { teacher } from './teacher/routes/teacher.routes';
 import { admin } from './admin/routes/admin.routes';
+import { recommendationRoutes } from './modules/recommendation/routes/recommendation.routes';
+import { notificationRoutes } from './modules/notification/routes/notification.routes';
+import { observabilityRoutes } from './modules/observability/routes/observability.routes';
+import { betaRoutes } from './modules/beta/routes/beta.routes';
 import type { CustomVariables, Env } from './types/env.types';
 import { createAiRoutes } from './modules/ai/routes/AiRoutes';
 
@@ -99,6 +103,10 @@ api.route('/assignments', assignment);
 api.route('/student', student);
 api.route('/teacher', teacher);
 api.route('/admin', admin);
+api.route('/recommendations', recommendationRoutes);
+api.route('/notifications', notificationRoutes);
+api.route('/observability', observabilityRoutes);
+api.route('/beta', betaRoutes);
 api.route('/search', createSearchRoutes());
 api.route('/ai', createAiRoutes());
 
