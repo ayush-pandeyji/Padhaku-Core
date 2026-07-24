@@ -12,6 +12,7 @@ import { safeJsonParser } from './middleware/parser.middleware';
 import { rateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { requestIdMiddleware } from './middleware/request-id.middleware';
 import { responseTimeMiddleware } from './middleware/response-time.middleware';
+import { createSearchRoutes } from './modules/search/routes/SearchRoutes';
 import { platform } from './platform/routes/platform.routes';
 import { content } from './routes/content.routes';
 import { health } from './routes/health.routes';
@@ -95,6 +96,7 @@ api.route('/assessment', assessment);
 api.route('/assignments', assignment);
 api.route('/student', student);
 api.route('/teacher', teacher);
+api.route('/search', createSearchRoutes());
 
 // Mount versioned sub-routers
 app.route('/v1', api);

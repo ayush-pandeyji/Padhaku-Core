@@ -5,6 +5,7 @@ import type { ISearchResult } from '../interfaces/ISearchResult';
 import type { SearchDocument } from '../models/SearchDocument';
 import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
 import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
+import type { ISearchSuggestion } from '../interfaces/ISearchSuggestion';
 import { SearchProviderFactory } from '../factories/SearchProviderFactory';
 import { Logger } from '../../../lib/logger/logger.service';
 import {
@@ -174,6 +175,16 @@ export class SearchRepository implements ISearchRepository {
     } catch (err) {
       const error = err as Error;
       Logger.error('SearchRepository.getTrendingSearches failed', { error: error.message });
+      throw error;
+    }
+  }
+
+  public async getSuggestions(term: string): Promise<ISearchSuggestion[]> {
+    try {
+      return await this.provider.suggest(term);
+    } catch (err) {
+      const error = err as Error;
+      Logger.error('SearchRepository.getSuggestions failed', { error: error.message, term });
       throw error;
     }
   }

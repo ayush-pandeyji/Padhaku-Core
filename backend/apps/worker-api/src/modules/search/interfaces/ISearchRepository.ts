@@ -3,6 +3,7 @@ import type { ISearchQuery } from './ISearchQuery';
 import type { ISearchResult } from './ISearchResult';
 import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
 import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
+import type { ISearchSuggestion } from './ISearchSuggestion';
 
 /**
  * Pagination metadata output contract.
@@ -93,6 +94,9 @@ export interface ISearchRepository {
 
   /** Retrieve search analytics and telemetry report */
   getAnalyticsData(options?: ISearchAnalyticsOptions): Promise<ISearchAnalyticsData>;
+  
+  /** Fetch autocomplete suggestions for a term */
+  getSuggestions(term: string): Promise<ISearchSuggestion[]>;
 
   /** Check search provider and database health */
   checkHealth(): Promise<boolean>;

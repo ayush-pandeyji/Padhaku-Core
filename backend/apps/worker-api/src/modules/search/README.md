@@ -1,7 +1,7 @@
-# 🔍 Enterprise Search Engine — Repository & Infrastructure Layer
+# 🔍 Enterprise Search Engine — Architecture & Orchestration
 
-> **Sprint 3 — Search Repository & Provider Layer**
-> Production-ready repository layer, provider abstraction, Cloudflare D1 query execution, batching, error exceptions, structured logging, and unit test suites.
+> **Sprint 4 — Enterprise Search Service Layer**
+> Production-ready search orchestration service, dependency injection, normalization layer, standardized responses, caching integration, analytics, event dispatcher, and unit test suites.
 
 ---
 
@@ -9,20 +9,24 @@
 
 ```
                       HTTP / API Request
-                              │
-                              ▼
+                               │
+                               ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SearchController.ts                                      │
 │  (Parses request, maps DTOs, returns HTTP response)      │
 └─────────────────────────┬────────────────────────────────┘
-                          │
-                          ▼
+                           │
+                           ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SearchService.ts                                         │
 │  (Orchestrates Authorization, Filter Building, Ranking)  │
 └─────────────────────────┬────────────────────────────────┘
-                          │
-                          ▼
+                           │ (Injected Engines:
+                           │  - RankingEngine, FilterEngine
+                           │  - PermissionEngine, CacheManager
+                           │  - AnalyticsService, EventDispatcher
+                           │  - ConfigurationService, LoggerService)
+                           ▼
 ┌──────────────────────────────────────────────────────────┐
 │  SearchRepository.ts                                      │
 │  (ISearchRepository — pure data access & provider proxy) │
@@ -44,70 +48,107 @@
 
 ---
 
-## Repository Responsibilities
+## Dependency Graph
 
-`SearchRepository` (`src/modules/search/repositories/SearchRepository.ts`) strictly adheres to the Repository Pattern:
-- **Zero Business Logic**: Contains no authorization rules, score calculation, or API payload mapping.
-- **Provider Abstraction**: Communicates with search backends exclusively through `ISearchProvider`.
-- **D1 Telemetry & Query Logging**: Writes query logs to `search_query_logs` and fetches search analytics.
-- **Index Lifecycle proxy**: Exposes `createIndexEntry`, `updateIndexEntry`, `deleteIndexEntry`, `bulkIndexEntries`, `bulkDeleteEntries`.
+The `SearchService` delegates tasks to specialized, injected engines adhering to **SOLID principles** and **Clean Architecture**:
 
----
-
-## Provider Abstraction & Extension
-
-Every search engine backend implements `ISearchProvider`:
-
-| Provider | Class | Status | Implementation Details |
-|---|---|---|---|
-| **D1 (relational)** | `D1SearchProvider` | **Active** | Cloudflare D1 SQL LIKE / Prepared Statements / Batching |
-| **Vectorize** | `VectorizeSearchProvider` | Placeholder | Throws `SearchProviderNotImplementedError` |
-| **Typesense** | `TypesenseSearchProvider` | Placeholder | Throws `SearchProviderNotImplementedError` |
-| **Meilisearch** | `MeilisearchSearchProvider` | Placeholder | Throws `SearchProviderNotImplementedError` |
-| **ElasticSearch** | `ElasticSearchProvider` | Placeholder | Throws `SearchProviderNotImplementedError` |
-| **OpenSearch** | `OpenSearchProvider` | Placeholder | Throws `SearchProviderNotImplementedError` |
+* **SearchRepository**: Interacts with the active database provider and handles SQL logs.
+* **RankingEngine**: Re-scores and sorts matching search documents.
+* **FilterEngine**: Transforms abstract query arguments into provider filters.
+* **PermissionEngine**: Authorizes searches and post-filters results per principal.
+* **CacheManager**: Handles transient cache storage to avoid redundant DB reads.
+* **AnalyticsService**: Tracks start/completion telemetry and search volume.
+* **SearchEventDispatcher**: Publishes system-wide search and indexing events.
+* **ConfigurationService**: Loads environment bindings and settings.
+* **LoggerService**: Dispatches structured JSON system logs.
 
 ---
 
-## Error Handling Strategy
+## Search Workflow
 
-All repository & provider operations translate database/driver errors into standardized `SearchError` exceptions defined in `src/modules/search/errors/SearchErrors.ts`:
-
-- `SearchDatabaseUnavailableError` (503): Database connection or binding is missing.
-- `SearchProviderUnavailableError` (503): Active search engine provider is unreachable.
-- `SearchRecordNotFoundError` (404): Targeted document record does not exist.
-- `SearchDuplicateDocumentError` (409): Unique index constraint violation.
-- `SearchIndexUnavailableError` (500): Search index catalog corrupted or uninitialized.
-- `SearchMigrationMismatchError` (500): Database migration version mismatch.
-- `SearchTimeoutError` (504): Query execution time exceeded maximum limit.
-- `SearchConfigurationError` (500): Invalid provider configuration.
-- `SearchProviderNotImplementedError` (501): Invoking non-implemented provider method.
+```
+Receive Request 
+      │
+      ▼
+Validate Request (Throws SearchInvalidQueryError if query is empty)
+      │
+      ▼
+Normalize Search Text (Trim, strip accents, unicode normalize, lowercase)
+      │
+      ▼
+Load Configuration (Retrieve active provider and feature toggles)
+      │
+      ▼
+Check Permissions (Verify principal scopes using PermissionEngine)
+      │
+      ▼
+Apply Filters (Assemble provider filters via FilterEngine)
+      │
+      ▼
+Check Cache (Check CacheManager for identical query & filters key)
+      ├─── [Cache Hit] ───────► (Record Analytics, Event -> Return Standardized Response)
+      └─── [Cache Miss] ──────┐
+                              ▼
+                        Call Repository (Execute search query through SearchRepository)
+                              │
+                              ▼
+                        Filter Results (Exclude entries not permitted by PermissionEngine)
+                              │
+                              ▼
+                        Rank Results (Sort and score entries via RankingEngine)
+                              │
+                              ▼
+                        Generate Metadata (Calculate execution latency and pagination)
+                              │
+                              ▼
+                        Record Analytics (Track query latency and result volume)
+                              │
+                              ▼
+                        Dispatch Events (Publish SearchCompleted or SearchFailed)
+                              │
+                              ▼
+                        Return Standardized Response (SearchResponseDTO)
+```
 
 ---
 
-## Performance & Optimization Strategy
+## Standardized Search Response (SearchResponseDTO)
 
-1. **Prepared Statements & SQL Injection Prevention**:
-   All D1 queries use parameterized `?` bindings via `db.prepare(sql).bind(...)`.
-2. **Chunked Batch Operations**:
-   Bulk operations (`bulkIndex`, `bulkDelete`) use `db.batch([...])` chunked in batches of 50 statements to conform to Cloudflare Workers memory and statement limits.
-3. **Database Pagination**:
-   Queries apply `LIMIT ? OFFSET ?` at the SQL level to prevent loading large result sets into memory.
-4. **Soft-Delete Aware Filtering**:
-   Queries automatically append `WHERE deleted_at IS NULL` to exclude deleted documents efficiently.
-5. **Structured JSON Logging**:
-   All operations emit non-sensitive operational telemetry (execution time, result counts, batch size) via `LoggerService`.
+Every response complies with `SearchResponseDTO` structuring the payload:
+
+* **results**: Slice of matched and authorized `ISearchResult` array.
+* **totalHits**: Total matched documents before page pagination.
+* **latencyMs / executionTimeMs**: Round-trip orchestration performance duration.
+* **cached**: Boolean indicating whether results came from CacheManager.
+* **provider**: Active provider string identifier.
+* **pagination**: Page offsets, limits, and indicator if more results exist.
+* **appliedFilters**: Filter fields applied to the database provider.
+* **warnings**: Diagnostic list (e.g. security-filtered content notes).
+* **Future Placeholders**:
+  * `suggestionsPlaceholder` for next-word/semantic suggestions.
+  * `diagnosticsPlaceholder` for query plans and debugging.
+  * `futureSemanticScorePlaceholder` for vector distance scores.
+  * `futureAiRecommendationsPlaceholder` for AI-personalized matches.
 
 ---
 
-## Future Providers Roadmap
+## Business & Orchestration Rules
 
-1. **Sprint 4 — D1 Full-Text Integration**:
-   Complete complex keyword matching and multi-column ranking queries in `D1SearchProvider`.
-2. **Sprint 5 — Vectorize Semantic Search**:
-   Implement vector insertion and nearest-neighbor search in `VectorizeSearchProvider` using Cloudflare Workers AI embeddings (`@cf/baai/bge-base-en-v1.5`).
-3. **Sprint 6 — External Engine Adapters**:
-   Implement HTTP REST clients for `TypesenseSearchProvider`, `MeilisearchSearchProvider`, and `ElasticSearchProvider`.
+1. **Zero SQL in Services**: The Service Layer orchestrates and contains zero SQL statements.
+2. **Strict Auth Post-Filtering**: If the user does not have permission to view a specific document returned by the search provider, the service strips it from the results.
+3. **No Direct Provider Coupling**: `SearchService` communicates solely with `SearchRepository` and never directly touches `ISearchProvider` or D1 bindings.
+
+---
+
+## Future Integrations Roadmap
+
+### 1. Future AI & Recommendation Integration
+* **Recommendation Generator**: Integrates within the search workflow after query completion. Emits the matched result IDs to a recommendation pipeline to suggest similar resources.
+* **AI Search Summaries**: Generates real-time contextual summaries of search result snippets via Gemini API integrations.
+
+### 2. Future Vector / Semantic Search Integration
+* **Embeddings Hook**: Converts normalized query text into dense vector representations (`@cf/baai/bge-base-en-v1.5`) before checking the repository.
+* **Hybrid Search Ranking**: Merges BM25 keyword matching scores with Vector cosine-similarity distance metric scores using Reciprocal Rank Fusion (RRF) inside `RankingEngine`.
 
 ---
 
@@ -115,7 +156,5 @@ All repository & provider operations translate database/driver errors into stand
 
 ### Running Tests
 ```bash
-npm run typecheck
-npm run lint
 npx vitest run src/modules/search/tests
 ```

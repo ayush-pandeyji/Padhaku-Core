@@ -93,3 +93,67 @@ export class SearchProviderNotImplementedError extends SearchError {
     );
   }
 }
+
+/**
+ * Thrown when the search query syntax or format is invalid.
+ */
+export class SearchInvalidQueryError extends SearchError {
+  constructor(message = 'Invalid search query provided', code = 'SEARCH_INVALID_QUERY') {
+    super(message, code, 422);
+  }
+}
+
+/**
+ * Thrown when an unsupported search provider is requested.
+ */
+export class SearchUnsupportedProviderError extends SearchError {
+  constructor(message = 'Unsupported search provider requested', code = 'SEARCH_UNSUPPORTED_PROVIDER') {
+    super(message, code, 400);
+  }
+}
+
+/**
+ * Thrown when the search repository is unreachable or unavailable.
+ */
+export class SearchRepositoryUnavailableError extends SearchError {
+  constructor(message = 'Search repository is unavailable', code = 'SEARCH_REPOSITORY_UNAVAILABLE') {
+    super(message, code, 503);
+  }
+}
+
+/**
+ * Thrown when the search ranking engine fails or is unavailable.
+ */
+export class SearchRankingUnavailableError extends SearchError {
+  constructor(message = 'Search ranking engine is unavailable', code = 'SEARCH_RANKING_UNAVAILABLE') {
+    super(message, code, 500);
+  }
+}
+
+/**
+ * Thrown when the user is denied permission for a search operation.
+ */
+export class SearchPermissionDeniedError extends SearchError {
+  constructor(message = 'Search permission denied', code = 'SEARCH_PERMISSION_DENIED') {
+    super(message, code, 403);
+  }
+}
+
+/**
+ * Thrown when the caching system is offline or unavailable.
+ */
+export class SearchCacheUnavailableError extends SearchError {
+  constructor(message = 'Search cache is unavailable', code = 'SEARCH_CACHE_UNAVAILABLE') {
+    super(message, code, 500);
+  }
+}
+
+/**
+ * Thrown when searching for an unknown or unsupported entity.
+ */
+export class SearchUnknownEntityError extends SearchError {
+  constructor(message = 'Unknown search entity type requested', code = 'SEARCH_UNKNOWN_ENTITY') {
+    super(message, code, 400);
+  }
+}
+

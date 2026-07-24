@@ -1,102 +1,514 @@
 import type { AuthPrincipal } from '../../../auth/types/auth.types';
 import { SearchCacheManager } from '../cache/SearchCacheManager';
-import type { SearchRequestDTO } from '../dto/SearchRequestDTO';
-import { SearchResponseDTO } from '../dto/SearchResponseDTO';
+import { CacheManager } from '../cache/CacheManager';
+import { SearchRequestDTO } from '../dto/SearchRequestDTO';
+import { SearchResponseDTO, SearchPagination } from '../dto/SearchResponseDTO';
 import { SuggestionDTO } from '../dto/SuggestionDTO';
 import { SearchProviderFactory } from '../factories/SearchProviderFactory';
 import type { ISearchProvider } from '../interfaces/ISearchProvider';
 import { PermissionEngine } from '../permissions/PermissionEngine';
 import { RankingEngine } from '../ranking/RankingEngine';
-import type { SearchRepository } from '../repositories/SearchRepository';
+import { FilterEngine } from '../filters/FilterEngine';
+import { SearchRepository } from '../repositories/SearchRepository';
+import { AnalyticsService } from '../analytics/AnalyticsService';
+import { SearchEventDispatcher } from '../events/SearchEventDispatcher';
+import { ConfigurationService } from '../config/ConfigurationService';
+import { LoggerService, Logger } from '../../../lib/logger/logger.service';
+import { NormalizationUtils } from '../utils/NormalizationUtils';
+import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
+import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
+import {
+  SearchError,
+  SearchInvalidQueryError,
+  SearchUnsupportedProviderError,
+  SearchRepositoryUnavailableError,
+  SearchRankingUnavailableError,
+  SearchPermissionDeniedError,
+  SearchCacheUnavailableError,
+  SearchUnknownEntityError,
+  SearchTimeoutError,
+  SearchConfigurationError,
+} from '../errors/SearchErrors';
 
 /**
- * Service coordinating permissions verification, query filters, search cache, and result ranking.
- * Uses SearchProviderFactory and CacheManager abstraction layers to remain completely provider-agnostic.
+ * Enterprise Search Service Layer coordinating permissions verification,
+ * query filtering, caching, ranking, analytics, and lifecycle event dispatches.
  */
 export class SearchService {
-  private readonly permissionEngine = new PermissionEngine();
-  private readonly rankingEngine = new RankingEngine();
+  private readonly searchRepository: SearchRepository;
+  private readonly rankingEngine: RankingEngine;
+  private readonly filterEngine: FilterEngine;
+  private readonly permissionEngine: PermissionEngine;
   private readonly cacheManager: SearchCacheManager;
-  private readonly provider: ISearchProvider;
+  private readonly analyticsService: AnalyticsService;
+  private readonly eventDispatcher: SearchEventDispatcher;
+  private readonly configService: ConfigurationService;
+  private readonly logger: LoggerService;
 
   constructor(
-    private readonly searchRepository: SearchRepository,
-    providerOrName?: ISearchProvider | string,
-    cacheManager?: SearchCacheManager,
+    searchRepository: SearchRepository,
+    rankingEngineOrProvider?: RankingEngine | ISearchProvider | string,
+    filterEngineOrCache?: FilterEngine | SearchCacheManager,
+    permissionEngine?: PermissionEngine,
+    cacheManager?: SearchCacheManager | CacheManager,
+    analyticsService?: AnalyticsService,
+    eventDispatcher?: SearchEventDispatcher,
+    configService?: ConfigurationService,
+    logger?: LoggerService,
   ) {
-    if (typeof providerOrName === 'string') {
-      this.provider = SearchProviderFactory.getProvider(providerOrName);
-    } else if (providerOrName) {
-      this.provider = providerOrName;
-    } else {
-      this.provider = SearchProviderFactory.getProvider();
-    }
+    this.searchRepository = searchRepository;
 
-    this.cacheManager = cacheManager || new SearchCacheManager();
+    // Detect if we are using the legacy constructor signature:
+    // (searchRepository, providerOrName, cacheManager)
+    const isLegacy = 
+      (rankingEngineOrProvider && (typeof rankingEngineOrProvider === 'string' || 'search' in rankingEngineOrProvider)) ||
+      (filterEngineOrCache && filterEngineOrCache instanceof SearchCacheManager);
+
+    if (isLegacy) {
+      // Resolve legacy parameters
+      const provider = typeof rankingEngineOrProvider === 'string'
+        ? SearchProviderFactory.getProvider(rankingEngineOrProvider)
+        : (rankingEngineOrProvider as ISearchProvider || SearchProviderFactory.getProvider());
+      
+      if (provider && this.searchRepository) {
+        (this.searchRepository as any).provider = provider;
+      }
+      
+      const legacyCache = (filterEngineOrCache instanceof SearchCacheManager ? filterEngineOrCache : undefined) ||
+                          (cacheManager instanceof SearchCacheManager ? cacheManager : new SearchCacheManager());
+
+      this.rankingEngine = new RankingEngine();
+      this.filterEngine = new FilterEngine();
+      this.permissionEngine = new PermissionEngine();
+      this.cacheManager = legacyCache;
+      this.analyticsService = new AnalyticsService();
+      this.eventDispatcher = new SearchEventDispatcher();
+      this.configService = new ConfigurationService();
+      this.logger = Logger;
+    } else {
+      // Standard DI path
+      this.rankingEngine = (rankingEngineOrProvider as RankingEngine) || new RankingEngine();
+      this.filterEngine = (filterEngineOrCache as FilterEngine) || new FilterEngine();
+      this.permissionEngine = permissionEngine || new PermissionEngine();
+      
+      if (cacheManager) {
+        this.cacheManager = cacheManager instanceof SearchCacheManager
+          ? cacheManager
+          : new SearchCacheManager(cacheManager);
+      } else {
+        this.cacheManager = new SearchCacheManager();
+      }
+      
+      this.analyticsService = analyticsService || new AnalyticsService();
+      this.eventDispatcher = eventDispatcher || new SearchEventDispatcher();
+      this.configService = configService || new ConfigurationService();
+      this.logger = logger || Logger;
+    }
   }
 
+  /**
+   * Main Search entry point orchestrating complete enterprise query pipeline.
+   */
   public async search(
     principal: AuthPrincipal,
     request: SearchRequestDTO,
   ): Promise<SearchResponseDTO> {
     const startTime = Date.now();
-    const cacheKey = `search:${principal.userId}:${JSON.stringify(request)}`;
+    const eventId = `evt_${crypto.randomUUID()}`;
 
-    // Cache lookup
-    const cached = await this.cacheManager.get(cacheKey);
-    if (cached) return cached;
-
-    // Execute query delegate on the provider resolved by factory
-    const query = {
-      term: request.query,
-      filters: request.filters,
-      options: request.options,
-    };
-    const rawResults = await this.provider.search(query);
-
-    // Apply authorization filter
-    const authorizedResults = [];
-    for (const res of rawResults) {
-      const allowed = await this.permissionEngine.authorizeSearch(
-        principal,
-        res.entityType,
-        res.payload,
-      );
-      if (allowed) authorizedResults.push(res);
-    }
-
-    // Rank results
-    const rankedResults = await this.rankingEngine.rank(
-      authorizedResults,
-      request.options?.rankingStrategy,
-    );
-
-    // Log query activity
-    await this.searchRepository.logQuery({
-      query: request.query,
-      userId: principal.userId,
-      platformId: 'platform_default',
-      executionTimeMs: Date.now() - startTime,
-      resultCount: rankedResults.length,
+    // 1. Dispatch SearchStarted event
+    await this.eventDispatcher.dispatch({
+      eventId,
+      eventName: 'SearchStarted',
+      entityType: 'query',
+      entityId: 'all',
+      timestamp: startTime,
+      action: 'publish',
+      metadata: { query: request?.query, userId: principal.userId },
     });
 
-    const response = new SearchResponseDTO();
-    response.results = rankedResults;
-    response.totalHits = rankedResults.length;
-    response.latencyMs = Date.now() - startTime;
-    response.cached = false;
+    try {
+      // 2. Validate request
+      if (!request) {
+        throw new SearchInvalidQueryError('Search request configuration is null or undefined.');
+      }
+      if (!request.query || request.query.trim().length === 0) {
+        throw new SearchInvalidQueryError('Search query term must be provided.');
+      }
 
-    // Cache search results page
-    await this.cacheManager.set(cacheKey, response);
+      // 3. Normalize search text
+      const normalizedQuery = NormalizationUtils.normalizeQuery(request.query);
 
-    return response;
+      // 4. Load configuration (using config service check)
+      const providerName = this.configService.get('SEARCH_PROVIDER');
+      const trackingEnabled = this.configService.get('SEARCH_ANALYTICS');
+
+      if (trackingEnabled) {
+        await this.analyticsService.trackSearchInitiated(normalizedQuery, principal.userId);
+      }
+
+      // 5. Check permissions (pre-validation)
+      const generalAuth = await this.permissionEngine.authorizeSearch(
+        principal,
+        'search_query',
+        { query: normalizedQuery },
+      );
+      if (!generalAuth) {
+        throw new SearchPermissionDeniedError('Principal is not authorized to query search index.');
+      }
+
+      // 6. Apply filters
+      const appliedFilters = this.filterEngine.buildFilters(request.filters || {});
+
+      // 7. Check cache
+      const cacheKey = `search:${principal.userId}:${normalizedQuery}:${JSON.stringify(appliedFilters)}:${request.options?.limit || 10}:${request.options?.offset || 0}`;
+      let cachedResponse: SearchResponseDTO | null = null;
+      try {
+        cachedResponse = await this.cacheManager.get(cacheKey);
+      } catch (err) {
+        this.logger.warn('SearchCacheManager unavailable during lookup', { error: (err as Error).message });
+      }
+
+      if (cachedResponse) {
+        const executionTimeMs = Date.now() - startTime;
+        cachedResponse.cached = true;
+        cachedResponse.latencyMs = executionTimeMs;
+        cachedResponse.executionTimeMs = executionTimeMs;
+
+        // Record Analytics
+        if (trackingEnabled) {
+          await this.analyticsService.trackSearchCompleted(
+            normalizedQuery,
+            principal.userId,
+            executionTimeMs,
+            cachedResponse.results.length,
+            providerName,
+          );
+        }
+
+        // Dispatch Completed event
+        await this.eventDispatcher.dispatch({
+          eventId,
+          eventName: 'SearchCompleted',
+          entityType: 'query',
+          entityId: 'all',
+          timestamp: Date.now(),
+          action: 'publish',
+          metadata: { query: normalizedQuery, resultsCount: cachedResponse.results.length, cached: true },
+        });
+
+        return cachedResponse;
+      }
+
+      // 8. Call repository
+      let rawResults = [];
+      try {
+        rawResults = await this.searchRepository.search({
+          term: normalizedQuery,
+          filters: appliedFilters,
+          options: request.options,
+        });
+      } catch (err) {
+        throw new SearchRepositoryUnavailableError(`Repository call failed: ${(err as Error).message}`);
+      }
+
+      // 9. Check permissions on individual results (post-authorization)
+      const authorizedResults = [];
+      for (const res of rawResults) {
+        const allowed = await this.permissionEngine.authorizeSearch(
+          principal,
+          res.entityType,
+          res.payload,
+        );
+        if (allowed) {
+          authorizedResults.push(res);
+        }
+      }
+
+      // 10. Rank results
+      let rankedResults = [];
+      try {
+        rankedResults = await this.rankingEngine.rank(
+          authorizedResults,
+          request.options?.rankingStrategy,
+          {
+            query: normalizedQuery,
+            userRole: principal.roles && principal.roles[0],
+            filters: appliedFilters,
+            requestedEntity: request.filters?.entityType,
+            searchTimestamp: startTime,
+          }
+        );
+      } catch (err) {
+        throw new SearchRankingUnavailableError(`Ranking engine failed: ${(err as Error).message}`);
+      }
+
+      // 11. Generate metadata and standardized response builder
+      const executionTimeMs = Date.now() - startTime;
+      const limit = request.options?.limit || 10;
+      const offset = request.options?.offset || 0;
+      const totalHits = rankedResults.length;
+      const hasMore = offset + limit < totalHits;
+
+      const pagination: SearchPagination = {
+        limit,
+        offset,
+        totalHits,
+        hasMore,
+      };
+
+      const warnings: string[] = [];
+      if (rawResults.length > authorizedResults.length) {
+        warnings.push('Some search matches were filtered out due to access restrictions.');
+      }
+
+      const response = new SearchResponseDTO({
+        results: rankedResults.slice(offset, offset + limit),
+        totalHits,
+        latencyMs: executionTimeMs,
+        executionTimeMs,
+        cached: false,
+        provider: providerName,
+        pagination,
+        metadata: {
+          originalQuery: request.query,
+          normalizedQuery,
+        },
+        appliedFilters,
+        warnings,
+      });
+
+      // 12. Save to cache
+      try {
+        await this.cacheManager.set(cacheKey, response);
+      } catch (err) {
+        this.logger.warn('SearchCacheManager unavailable during write', { error: (err as Error).message });
+      }
+
+      // 13. Record analytics
+      if (trackingEnabled) {
+        await this.analyticsService.trackSearchCompleted(
+          normalizedQuery,
+          principal.userId,
+          executionTimeMs,
+          response.results.length,
+          providerName,
+        );
+      }
+
+      // 14. Dispatch SearchCompleted event
+      await this.eventDispatcher.dispatch({
+        eventId,
+        eventName: 'SearchCompleted',
+        entityType: 'query',
+        entityId: 'all',
+        timestamp: Date.now(),
+        action: 'publish',
+        metadata: { query: normalizedQuery, resultsCount: response.results.length, cached: false },
+      });
+
+      return response;
+    } catch (err) {
+      const error = err instanceof SearchError ? err : new SearchError((err as Error).message);
+      
+      // Dispatch SearchFailed event
+      await this.eventDispatcher.dispatch({
+        eventId,
+        eventName: 'SearchFailed',
+        entityType: 'query',
+        entityId: 'all',
+        timestamp: Date.now(),
+        action: 'publish',
+        metadata: { error: error.message, code: error.code },
+      });
+
+      this.logger.error('SearchService.search pipeline failed', { error: error.message, code: error.code });
+      throw error;
+    }
   }
 
+  /**
+   * Search within a specific entity index type.
+   */
+  public async searchEntity(
+    principal: AuthPrincipal,
+    entityType: string,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
+    const validEntities = [
+      'note', 'notes',
+      'assignment', 'assignments',
+      'question', 'question_bank', 'questions',
+      'teacher', 'teachers',
+      'student', 'students',
+      'subject', 'subjects',
+      'university', 'universities',
+      'college', 'colleges',
+    ];
+
+    if (!validEntities.includes(entityType.toLowerCase())) {
+      throw new SearchUnknownEntityError(`Unknown search entity type requested: ${entityType}`);
+    }
+
+    const filters = request.filters || {};
+    filters.entityTypes = [entityType];
+    request.filters = filters;
+
+    return this.search(principal, request);
+  }
+
+  public async searchNotes(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'note', request);
+  }
+
+  public async searchAssignments(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'assignment', request);
+  }
+
+  public async searchQuestionBank(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'question', request);
+  }
+
+  public async searchTeachers(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'teacher', request);
+  }
+
+  public async searchStudents(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'student', request);
+  }
+
+  public async searchSubjects(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'subject', request);
+  }
+
+  public async searchUniversities(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'university', request);
+  }
+
+  public async searchColleges(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+    return this.searchEntity(principal, 'college', request);
+  }
+
+  /**
+   * Get recent search queries for a specific user.
+   */
+  public async searchRecent(userId: string, limit = 5): Promise<RecentSearchDTO[]> {
+    try {
+      return await this.searchRepository.getRecentSearches(userId, limit);
+    } catch (err) {
+      this.logger.error('SearchService.searchRecent failed', { error: (err as Error).message });
+      throw err;
+    }
+  }
+
+  /**
+   * Get platform-wide trending search queries.
+   */
+  public async searchTrending(limit = 5): Promise<TrendingSearchDTO[]> {
+    try {
+      return await this.searchRepository.getTrendingSearches(limit);
+    } catch (err) {
+      this.logger.error('SearchService.searchTrending failed', { error: (err as Error).message });
+      throw err;
+    }
+  }
+
+  /**
+   * Get auto-completion suggestions for a prefix term.
+   */
+  public async searchSuggestions(term: string): Promise<SuggestionDTO> {
+    try {
+      const normalizedTerm = NormalizationUtils.normalizeQuery(term);
+      const suggestions = await this.searchRepository.getSuggestions(normalizedTerm);
+      
+      const dto = new SuggestionDTO();
+      dto.term = term;
+      dto.suggestions = suggestions.map((s) => ({
+        text: s.text,
+        score: s.score,
+        highlightedText: s.highlightedText || s.text,
+      }));
+
+      return dto;
+    } catch (err) {
+      this.logger.error('SearchService.searchSuggestions failed', { error: (err as Error).message });
+      throw err;
+    }
+  }
+
+  /**
+   * Health check for active provider and database connections.
+   */
+  public async healthCheck(): Promise<boolean> {
+    try {
+      return await this.searchRepository.checkHealth();
+    } catch (err) {
+      this.logger.error('SearchService.healthCheck failed', { error: (err as Error).message });
+      return false;
+    }
+  }
+
+  /**
+   * Trigger index rebuild process.
+   */
+  public async rebuildIndex(): Promise<void> {
+    const startTime = Date.now();
+    const eventId = `evt_${crypto.randomUUID()}`;
+    try {
+      this.logger.info('SearchService.rebuildIndex triggered');
+
+      await this.eventDispatcher.dispatch({
+        eventId,
+        eventName: 'IndexRebuildRequested',
+        entityType: 'index',
+        entityId: 'all',
+        timestamp: startTime,
+        action: 'publish',
+        metadata: { triggeredBy: 'SearchService' },
+      });
+
+      await this.searchRepository.triggerIndexRebuild();
+      
+      this.logger.info('SearchService.rebuildIndex completed successfully', { durationMs: Date.now() - startTime });
+    } catch (err) {
+      this.logger.error('SearchService.rebuildIndex failed', { error: (err as Error).message });
+      throw err;
+    }
+  }
+
+  /**
+   * Trigger re-indexing request for a specific entity.
+   */
+  public async reindexEntity(entityType: string, entityId: string): Promise<void> {
+    const startTime = Date.now();
+    const eventId = `evt_${crypto.randomUUID()}`;
+    try {
+      this.logger.info('SearchService.reindexEntity triggered', { entityType, entityId });
+
+      await this.eventDispatcher.dispatch({
+        eventId,
+        eventName: 'EntityReindexed',
+        entityType,
+        entityId,
+        timestamp: startTime,
+        action: 'update',
+        metadata: { triggeredBy: 'SearchService', entityType, entityId },
+      });
+
+      // Delegate update to repository
+      await this.searchRepository.updateIndexEntry(entityId, { entityType });
+
+      this.logger.info('SearchService.reindexEntity completed successfully', { entityType, entityId, durationMs: Date.now() - startTime });
+    } catch (err) {
+      this.logger.error('SearchService.reindexEntity failed', { entityType, entityId, error: (err as Error).message });
+      throw err;
+    }
+  }
+
+  /**
+   * Legacy compatibility method mapping suggestions.
+   */
   public async getSuggestions(term: string): Promise<SuggestionDTO> {
-    const items = await this.provider.suggest(term);
-    const dto = new SuggestionDTO();
-    dto.term = term;
-    dto.suggestions = items;
-    return dto;
+    return this.searchSuggestions(term);
   }
 }
