@@ -18,7 +18,9 @@ import {
   updateNoteSchema,
   updateTeacherProfileSchema,
   updateTeacherSettingsSchema,
+  aiGenerateStudioSchema,
 } from '../validators/teacher.validators';
+import { workspaceHtml } from '../templates/workspace.template';
 
 // Create Teacher Sub-Router
 const teacher = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
@@ -150,5 +152,11 @@ teacher.post(
   ctrl.generateAIQuestions,
 );
 teacher.post('/ai/generate-notes', validate({ body: aiGenerateNotesSchema }), ctrl.generateAINotes);
+teacher.post(
+  '/ai/generate-studio',
+  validate({ body: aiGenerateStudioSchema }),
+  ctrl.generateAIStudioContent,
+);
+teacher.get('/workspace', (c) => c.html(workspaceHtml));
 
 export { teacher };

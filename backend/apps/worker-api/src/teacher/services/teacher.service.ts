@@ -1,4 +1,5 @@
 import { NotFoundError, ValidationError } from '../../types/errors.types';
+import { AIContainer } from '../../modules/ai/di/AIContainer';
 import type { TeacherRepository } from '../repositories/teacher.repository';
 import type {
   CreateClassMappingInput,
@@ -717,6 +718,38 @@ export class TeacherService {
     } catch (err) {
       const error = err as Error;
       throw new Error(`AI generation request failed: ${error.message}`);
+    }
+  }
+
+  public async generateStudioContent(
+    _teacherId: string,
+    options: {
+      format: string;
+      subject: string;
+      promptText?: string;
+    },
+    env?: any,
+  ): Promise<{ content: string }> {
+    const aiDeps = AIContainer.getDependencies(env);
+    const geminiService = aiDeps.geminiService;
+
+    const prompt = `
+You are Padhaku AI Studio, an enterprise pedagogical content authoring assistant.
+Generate educational content for the format: "${options.format}".
+Subject / Topic: "${options.subject}"
+Additional User context instructions: "${options.promptText || 'None'}"
+
+Provide high-quality, professional, and syllabus-aligned educational content matching the format requirement. Use markdown.
+`;
+
+    try {
+      const response = await geminiService.generate(prompt);
+      return { content: response };
+    } catch (err) {
+      aiDeps.logger.error('TeacherService: generateStudioContent failed', { error: err });
+      return {
+        content: `### Generated AI Content Outline for: **${options.subject}** (${options.format})\n\nFailed to invoke live Gemini service: ${err instanceof Error ? err.message : String(err)}.\n\nHere is a fallback outline preview for ${options.format}.`,
+      };
     }
   }
 }

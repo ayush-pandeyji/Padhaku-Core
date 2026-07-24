@@ -24,6 +24,7 @@ import {
   updateStudentProfileSchema,
   upsertProgressSchema,
 } from '../validators/student.validators';
+import { workspaceHtml } from '../templates/workspace.template';
 
 const student = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 
@@ -70,6 +71,7 @@ student.put(
 student.get('/dashboard', authGuard, dashboardCtrl.getDashboard);
 student.get('/library', authGuard, dashboardCtrl.getLibrary);
 student.get('/search', dashboardCtrl.searchUniversal);
+student.get('/workspace', (c) => c.html(workspaceHtml));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. Notes Engine

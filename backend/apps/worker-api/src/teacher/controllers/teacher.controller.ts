@@ -515,4 +515,16 @@ export class TeacherController {
     const note = await service.generateAINotes(teacherId, body, apiKey);
     return sendSuccess(c, { noteOutline: note }, 200);
   };
+
+  public generateAIStudioContent = async (c: Context): Promise<Response> => {
+    const teacherId = this.getTeacherId(c);
+    const body = c.get('body') as {
+      format: string;
+      subject: string;
+      promptText?: string;
+    };
+    const service = this.getService(c);
+    const result = await service.generateStudioContent(teacherId, body, c.env);
+    return sendSuccess(c, result, 200);
+  };
 }

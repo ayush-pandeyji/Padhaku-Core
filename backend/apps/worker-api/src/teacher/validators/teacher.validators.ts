@@ -106,3 +106,9 @@ export const aiGenerateNotesSchema = z.object({
   topicId: z.string().uuid().optional(),
   prompt: z.string().min(5).max(1000).optional(),
 });
+
+export const aiGenerateStudioSchema = z.object({
+  format: z.string().min(1),
+  subject: z.string().min(1),
+  promptText: z.string().optional(),
+});

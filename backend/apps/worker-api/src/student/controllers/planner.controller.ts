@@ -93,7 +93,7 @@ export class PlannerController {
 
   public askAIDoubt = async (c: Context): Promise<Response> => {
     const body = c.get('body');
-    const service = new AIAssistantService();
+    const service = new AIAssistantService(c.env);
     const result = await service.askDoubt(body);
     return sendSuccess(c, { result }, 200);
   };
