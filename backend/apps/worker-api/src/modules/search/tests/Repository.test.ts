@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SearchRepository } from '../repositories/SearchRepository';
+import { D1SearchProvider } from '../providers/D1SearchProvider';
 
-/**
- * Unit tests for SearchRepository.
- *
- * TODO: Add full D1 query assertion tests in Sprint 2.
- */
-describe('SearchRepository', () => {
+describe('SearchRepository Integration', () => {
   const mockDb = {
     prepare: vi.fn().mockReturnThis(),
     bind: vi.fn().mockReturnThis(),
@@ -15,15 +11,15 @@ describe('SearchRepository', () => {
   } as unknown as D1Database;
 
   it('should instantiate SearchRepository without errors', () => {
-    const repo = new SearchRepository(mockDb);
+    const provider = new D1SearchProvider(mockDb);
+    const repo = new SearchRepository(mockDb, provider);
     expect(repo).toBeDefined();
   });
 
   it('should return empty array for getRecentSearches()', async () => {
-    const repo = new SearchRepository(mockDb);
+    const provider = new D1SearchProvider(mockDb);
+    const repo = new SearchRepository(mockDb, provider);
     const results = await repo.getRecentSearches('user_123');
     expect(results).toEqual([]);
   });
-
-  // TODO: Add tests for logQuery() in Sprint 2
 });

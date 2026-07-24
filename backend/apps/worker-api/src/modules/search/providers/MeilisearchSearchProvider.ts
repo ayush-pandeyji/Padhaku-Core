@@ -6,66 +6,64 @@ import type { ISearchIndex } from '../interfaces/ISearchIndex';
 import type { SearchDocument } from '../models/SearchDocument';
 import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
 import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
+import { SearchProviderNotImplementedError } from '../errors/SearchErrors';
 
 /**
- * Meilisearch REST Search Provider implementation stub.
+ * Meilisearch Search Provider Placeholder.
  */
 export class MeilisearchSearchProvider implements ISearchProvider {
   public readonly name = 'meilisearch';
 
   public async search(_query: ISearchQuery): Promise<ISearchResult[]> {
-    // TODO: Implement Meilisearch POST /indexes/{index_uid}/search in Sprint 2
-    return [];
+    throw new SearchProviderNotImplementedError(this.name, 'search');
   }
 
   public async index(_document: SearchDocument): Promise<void> {
-    // TODO: Implement Meilisearch POST /indexes/{index_uid}/documents in Sprint 2
+    throw new SearchProviderNotImplementedError(this.name, 'index');
   }
 
   public async update(_id: string, _document: Partial<SearchDocument>): Promise<void> {
-    // TODO: Implement Meilisearch PUT /indexes/{index_uid}/documents in Sprint 2
+    throw new SearchProviderNotImplementedError(this.name, 'update');
   }
 
   public async delete(_id: string): Promise<void> {
-    // TODO: Implement Meilisearch DELETE /indexes/{index_uid}/documents/{doc_id} in Sprint 2
+    throw new SearchProviderNotImplementedError(this.name, 'delete');
   }
 
   public async bulkIndex(_documents: SearchDocument[]): Promise<void> {
-    // TODO: Implement Meilisearch batch document add in Sprint 2
+    throw new SearchProviderNotImplementedError(this.name, 'bulkIndex');
   }
 
   public async bulkDelete(_ids: string[]): Promise<void> {
-    // TODO: Implement Meilisearch batch document delete in Sprint 2
+    throw new SearchProviderNotImplementedError(this.name, 'bulkDelete');
   }
 
   public async suggest(_term: string): Promise<ISearchSuggestion[]> {
-    // TODO: Implement Meilisearch search suggestion query in Sprint 2
-    return [];
+    throw new SearchProviderNotImplementedError(this.name, 'suggest');
   }
 
   public async recent(_userId: string, _limit?: number): Promise<RecentSearchDTO[]> {
-    return [];
+    throw new SearchProviderNotImplementedError(this.name, 'recent');
   }
 
   public async trending(_limit?: number): Promise<TrendingSearchDTO[]> {
-    return [];
+    throw new SearchProviderNotImplementedError(this.name, 'trending');
   }
 
   public async healthCheck(): Promise<boolean> {
-    // TODO: Implement GET /health check in Sprint 2
-    return true;
+    return false;
   }
 
   public async rebuild(): Promise<void> {
-    // TODO: Implement index drop and recreate in Sprint 2
+    throw new SearchProviderNotImplementedError(this.name, 'rebuild');
   }
 
   public async indexDocument(_indexName: string, _documentId: string, _data: Record<string, unknown>): Promise<void> {
-    return;
+    throw new SearchProviderNotImplementedError(this.name, 'indexDocument');
   }
 
   public async deleteDocument(_indexName: string, _documentId: string): Promise<void> {
-    return;
+    throw new SearchProviderNotImplementedError(this.name, 'deleteDocument');
   }
 
   public async getIndexInfo(_indexName: string): Promise<ISearchIndex | null> {

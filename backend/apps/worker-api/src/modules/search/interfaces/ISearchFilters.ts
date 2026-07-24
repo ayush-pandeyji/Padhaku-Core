@@ -1,10 +1,15 @@
 /**
- * Defines structural search filters (e.g. subject, batch year, file size).
- * 
- * TODO: Implement runtime validation and mapping to target provider query syntax in Sprint 2.
+ * Defines structural search filters (e.g. subject, entityType, branch, status, visibility).
  */
 export interface ISearchFilters {
+  entityType?: string;
   entityTypes?: string[];
+  platformId?: string;
+  subject?: string;
+  branch?: string;
+  semester?: number;
+  status?: string;
+  visibility?: string;
   tags?: string[];
   dateRange?: {
     start?: string;

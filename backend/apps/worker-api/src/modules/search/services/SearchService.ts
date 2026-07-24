@@ -72,7 +72,13 @@ export class SearchService {
     );
 
     // Log query activity
-    await this.searchRepository.logQuery(principal.userId, request.query, rankedResults.length);
+    await this.searchRepository.logQuery({
+      query: request.query,
+      userId: principal.userId,
+      platformId: 'platform_default',
+      executionTimeMs: Date.now() - startTime,
+      resultCount: rankedResults.length,
+    });
 
     const response = new SearchResponseDTO();
     response.results = rankedResults;
