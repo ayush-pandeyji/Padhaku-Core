@@ -18,8 +18,8 @@ export class CacheKeyBuilder {
     userId: string,
     normalizedQuery: string,
     filters: unknown,
-    limit: number = 10,
-    offset: number = 0,
+    limit = 10,
+    offset = 0,
     version?: string,
   ): string {
     const filterHash = JSON.stringify(filters);

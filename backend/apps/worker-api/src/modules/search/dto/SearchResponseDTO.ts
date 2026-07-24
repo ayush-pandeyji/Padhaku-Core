@@ -12,13 +12,13 @@ export interface SearchPagination {
  */
 export class SearchResponseDTO {
   public results: ISearchResult[] = [];
-  public totalHits: number = 0;
-  public latencyMs: number = 0; // Legacy latency mapping
-  public executionTimeMs: number = 0; // Standardized execution time
+  public totalHits = 0;
+  public latencyMs = 0; // Legacy latency mapping
+  public executionTimeMs = 0; // Standardized execution time
   public cached?: boolean = false;
   
   // New standardized enterprise search fields
-  public provider: string = '';
+  public provider = '';
   public pagination!: SearchPagination;
   public metadata: Record<string, unknown> = {};
   public appliedFilters: Record<string, unknown> = {};

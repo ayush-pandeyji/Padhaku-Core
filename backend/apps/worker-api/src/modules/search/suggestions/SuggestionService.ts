@@ -1,10 +1,10 @@
-import { SuggestionRepository } from './SuggestionRepository';
+import type { SuggestionRepository } from './SuggestionRepository';
 import { SearchCacheManager } from '../cache/SearchCacheManager';
 import { SuggestionConfiguration } from './SuggestionConfiguration';
 import { SuggestionEngine } from './SuggestionEngine';
 import type { SuggestionContext } from './SuggestionContext';
 import type { SuggestionResult } from './SuggestionResult';
-import { Logger, LoggerService } from '../../../lib/logger/logger.service';
+import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
 
 /**
  * Service orchestrator for the Suggestion and Autocomplete pipelines.

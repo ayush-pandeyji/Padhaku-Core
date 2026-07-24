@@ -1,11 +1,11 @@
 import type { AuthPrincipal } from '../../../auth/types/auth.types';
 import type { ISearchResult } from '../interfaces/ISearchResult';
 import { PermissionConfiguration } from './PermissionConfiguration';
-import { PermissionEvaluator } from './PermissionEvaluator';
+import type { PermissionEvaluator } from './PermissionEvaluator';
 import { PermissionFactory } from './PermissionFactory';
 import type { PermissionContext } from './PermissionContext';
 import { PermissionDecision } from './PermissionDecision';
-import { Logger, LoggerService } from '../../../lib/logger/logger.service';
+import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
 
 /**
  * Enterprise Search Permission Engine evaluating result visibility.

@@ -1,4 +1,4 @@
-import { RankingWeights, DEFAULT_RANKING_WEIGHTS } from './RankingWeights';
+import { type RankingWeights, DEFAULT_RANKING_WEIGHTS } from './RankingWeights';
 
 /**
  * Service managing score weights loaded from worker bindings or environment config.

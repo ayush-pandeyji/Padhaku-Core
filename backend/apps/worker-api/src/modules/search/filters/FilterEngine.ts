@@ -1,9 +1,9 @@
 import { SearchFilterEngine } from './SearchFilterEngine';
 import { FilterConfiguration } from './FilterConfiguration';
-import { FilterValidator } from './FilterValidator';
-import { FilterContext } from './FilterContext';
+import type { FilterValidator } from './FilterValidator';
+import type { FilterContext } from './FilterContext';
 import { FilterFactory } from './FilterFactory';
-import { Logger, LoggerService } from '../../../lib/logger/logger.service';
+import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
 import type { ISearchFilters } from '../interfaces/ISearchFilters';
 
 /**

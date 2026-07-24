@@ -2,7 +2,7 @@ import type { ISearchResult } from '../interfaces/ISearchResult';
 import type { PermissionContext } from './PermissionContext';
 import { PermissionDecision } from './PermissionDecision';
 import type { PermissionPolicy } from './PermissionPolicy';
-import { PermissionRule, TenantIsolationRule } from './PermissionRule';
+import { type PermissionRule, TenantIsolationRule } from './PermissionRule';
 
 /**
  * Coordinates and executes authorization checks across global security rules and role-specific policies.

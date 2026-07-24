@@ -6,8 +6,8 @@ import { AutocompleteEngine } from '../AutocompleteEngine';
 import { RecentSearchEngine } from '../RecentSearchEngine';
 import { TrendingEngine } from '../TrendingEngine';
 import { PopularKeywordEngine } from '../PopularKeywordEngine';
-import { SearchRepository } from '../../repositories/SearchRepository';
-import { SearchCacheManager } from '../../cache/SearchCacheManager';
+import type { SearchRepository } from '../../repositories/SearchRepository';
+import type { SearchCacheManager } from '../../cache/SearchCacheManager';
 import type { ISearchSuggestion } from '../../interfaces/ISearchSuggestion';
 
 describe('Suggestions & Autocomplete Engine', () => {

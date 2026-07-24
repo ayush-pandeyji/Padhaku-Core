@@ -1,4 +1,4 @@
-import { FilterOperator } from './FilterOperator';
+import type { FilterOperator } from './FilterOperator';
 
 /**
  * Represents a single comparison clause in a filter search query.

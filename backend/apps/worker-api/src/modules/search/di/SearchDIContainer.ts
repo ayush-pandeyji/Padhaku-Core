@@ -39,8 +39,9 @@ export class SearchDIContainer {
     
     const analyticsRepository = new AnalyticsRepository(db);
     const analyticsQueue = new AnalyticsQueue(env?.SEARCH_ANALYTICS_QUEUE as Queue<string>);
-    const asyncEnabled = configService.get('SEARCH_ANALYTICS_ASYNC') === 'true';
-    const analyticsService = new AnalyticsService(analyticsRepository, analyticsQueue, asyncEnabled);
+    const asyncEnabledRaw = configService.get('SEARCH_ANALYTICS'); // unknown type
+    const asyncEnabledFlag = typeof asyncEnabledRaw === 'boolean' ? asyncEnabledRaw : false;
+    const analyticsService = new AnalyticsService(analyticsRepository, analyticsQueue, asyncEnabledFlag);
     const searchEventDispatcher = new SearchEventDispatcher();
     const logger = Logger;
 

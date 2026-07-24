@@ -5,7 +5,7 @@ import { sendSuccess } from '../../../utils/response.utils';
 import { SearchRequestDTO } from '../dto/SearchRequestDTO';
 import { SearchService } from '../services/SearchService';
 import { SearchDIContainer } from '../di/SearchDIContainer';
-import { Logger, LoggerService } from '../../../lib/logger/logger.service';
+import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
 
 /**
  * Controller exposing standard REST actions for query, auto-completion, and indexing.
@@ -66,8 +66,8 @@ export class SearchController {
     const body = (c.get('body') || {}) as any;
 
     const query = body.query || c.req.query('q') || '';
-    const limit = body.options?.limit || (c.req.query('limit') ? parseInt(c.req.query('limit')!, 10) : 10);
-    const offset = body.options?.offset || (c.req.query('offset') ? parseInt(c.req.query('offset')!, 10) : 0);
+    const limit = body.options?.limit || (c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 10);
+    const offset = body.options?.offset || (c.req.query('offset') ? Number.parseInt(c.req.query('offset')!, 10) : 0);
 
     const service = this.getSearchService(c);
 
@@ -89,8 +89,8 @@ export class SearchController {
     const entity = c.req.param('entity') || '';
 
     const query = c.req.query('q') || '';
-    const limit = c.req.query('limit') ? parseInt(c.req.query('limit')!, 10) : 10;
-    const offset = c.req.query('offset') ? parseInt(c.req.query('offset')!, 10) : 0;
+    const limit = c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 10;
+    const offset = c.req.query('offset') ? Number.parseInt(c.req.query('offset')!, 10) : 0;
 
     const service = this.getSearchService(c);
 
@@ -111,7 +111,7 @@ export class SearchController {
   };
 
   public trending = async (c: Context): Promise<Response> => {
-    const limit = c.req.query('limit') ? parseInt(c.req.query('limit')!, 10) : 5;
+    const limit = c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 5;
     const service = this.getSearchService(c);
     const trending = await service.searchTrending(limit);
     return sendSuccess(c, trending, 200);
@@ -119,7 +119,7 @@ export class SearchController {
 
   public recent = async (c: Context): Promise<Response> => {
     const principal = this.getPrincipal(c);
-    const limit = c.req.query('limit') ? parseInt(c.req.query('limit')!, 10) : 5;
+    const limit = c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 5;
     const service = this.getSearchService(c);
     const recent = await service.searchRecent(principal.userId, limit);
     return sendSuccess(c, recent, 200);

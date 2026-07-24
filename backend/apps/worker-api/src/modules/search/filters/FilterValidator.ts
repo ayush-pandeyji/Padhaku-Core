@@ -1,4 +1,4 @@
-import { FilterDefinition } from './FilterDefinition';
+import type { FilterDefinition } from './FilterDefinition';
 import { FilterOperator } from './FilterOperator';
 import type { FilterContext } from './FilterContext';
 import { SUPPORTED_FILTER_RULES } from './FilterRule';

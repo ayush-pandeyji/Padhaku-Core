@@ -1,5 +1,5 @@
-import { FilterDefinition, FilterClause } from './FilterDefinition';
-import { FilterOperator } from './FilterOperator';
+import type { FilterDefinition, FilterClause } from './FilterDefinition';
+import type { FilterOperator } from './FilterOperator';
 import { SUPPORTED_FILTER_RULES } from './FilterRule';
 
 /**

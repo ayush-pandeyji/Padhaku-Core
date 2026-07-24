@@ -1,7 +1,7 @@
 import type { ISearchAnalytics } from '../interfaces/ISearchAnalytics';
 import { SearchAnalytics } from './SearchAnalytics';
-import { AnalyticsRepository } from './AnalyticsRepository';
-import { AnalyticsQueue } from './AnalyticsQueue';
+import type { AnalyticsRepository } from './AnalyticsRepository';
+import type { AnalyticsQueue } from './AnalyticsQueue';
 
 
 /**

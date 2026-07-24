@@ -1,5 +1,5 @@
 // src/modules/search/analytics/AnalyticsEngine.ts
-import { AnalyticsRepository } from './AnalyticsRepository';
+import type { AnalyticsRepository } from './AnalyticsRepository';
 import type { SearchAnalyticsEvent } from './AnalyticsTypes';
 import { Logger } from '../../../lib/logger/logger.service';
 

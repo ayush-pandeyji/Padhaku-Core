@@ -1,4 +1,4 @@
-import { FilterDefinition } from './FilterDefinition';
+import type { FilterDefinition } from './FilterDefinition';
 
 /**
  * Output of the Filter Engine pipeline containing standardized, validated filter criteria.

@@ -1,7 +1,7 @@
 // src/modules/search/performance/PerformanceMonitor.ts
 
 import type { PerformanceMetrics } from './PerformanceMetrics';
-import type { LoggerService } from '../../../../../../lib/logger/logger.service';
+import type { LoggerService } from '../../../lib/logger/logger.service';
 
 /**
  * Collects performance metrics for a single request and emits them via the logger.
@@ -11,7 +11,7 @@ import type { LoggerService } from '../../../../../../lib/logger/logger.service'
  */
 export class PerformanceMonitor {
   private readonly logger: LoggerService;
-  private startTimeMs: number = 0;
+  private startTimeMs = 0;
   private metrics: PerformanceMetrics = {
     cacheHit: false,
     cacheMiss: false,

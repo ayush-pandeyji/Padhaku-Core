@@ -4,7 +4,7 @@ import type { RankingStrategy } from './RankingStrategy';
 import { DefaultRankingStrategy } from './DefaultRankingStrategy';
 import { RankingConfiguration } from './RankingConfiguration';
 import type { RankingContext } from './RankingContext';
-import { Logger, LoggerService } from '../../../lib/logger/logger.service';
+import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
 
 /**
  * Enterprise Ranking Engine responsible for scoring and ordering candidate search results.

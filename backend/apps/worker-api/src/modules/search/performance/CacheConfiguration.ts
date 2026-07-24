@@ -1,7 +1,7 @@
 // src/modules/search/performance/CacheConfiguration.ts
 
 import type { PerformanceConfiguration } from './PerformanceConfiguration';
-import { ConfigurationService } from '../../config/ConfigurationService';
+import type { ConfigurationService } from '../config/ConfigurationService';
 
 /**
  * Loads cache‑related configuration values from the environment via ConfigurationService.
@@ -12,13 +12,13 @@ export class CacheConfiguration {
 
   constructor(private readonly configService: ConfigurationService) {
     this.config = {
-      ENABLE_CACHE: this.parseBool(this.configService.get('ENABLE_CACHE')),
-      ENABLE_EDGE_CACHE: this.parseBool(this.configService.get('ENABLE_EDGE_CACHE')),
-      ENABLE_REQUEST_DEDUPLICATION: this.parseBool(this.configService.get('ENABLE_REQUEST_DEDUPLICATION')),
-      ENABLE_KV_CACHE: this.parseBool(this.configService.get('ENABLE_KV_CACHE')),
-      CACHE_DEFAULT_TTL: this.parseInt(this.configService.get('CACHE_DEFAULT_TTL'), 300),
-      CACHE_MAX_SIZE: this.parseInt(this.configService.get('CACHE_MAX_SIZE'), undefined),
-      CACHE_NAMESPACE: this.configService.get('CACHE_NAMESPACE') || 'search',
+      ENABLE_CACHE: this.parseBool(this.configService.get('ENABLE_CACHE') as string | undefined),
+      ENABLE_EDGE_CACHE: this.parseBool(this.configService.get('ENABLE_EDGE_CACHE') as string | undefined),
+      ENABLE_REQUEST_DEDUPLICATION: this.parseBool(this.configService.get('ENABLE_REQUEST_DEDUPLICATION') as string | undefined),
+      ENABLE_KV_CACHE: this.parseBool(this.configService.get('ENABLE_KV_CACHE') as string | undefined),
+      CACHE_DEFAULT_TTL: this.parseInt(this.configService.get('CACHE_DEFAULT_TTL') as string | undefined, 300),
+      CACHE_MAX_SIZE: this.parseInt(this.configService.get('CACHE_MAX_SIZE') as string | undefined, undefined),
+      CACHE_NAMESPACE: (this.configService.get('CACHE_NAMESPACE') as string) || 'search',
     } as PerformanceConfiguration;
   }
 
@@ -27,7 +27,7 @@ export class CacheConfiguration {
   }
 
   private parseInt(value: string | undefined, fallback?: number): number {
-    const parsed = value ? parseInt(value, 10) : NaN;
+    const parsed = value ? Number.parseInt(value, 10) : Number.NaN;
     return isNaN(parsed) ? (fallback ?? 0) : parsed;
   }
 }

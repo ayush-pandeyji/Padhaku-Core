@@ -20,6 +20,7 @@ export interface Env {
   SEARCH_EVENTS?: string;
   SEARCH_SUGGESTIONS?: string;
   SEARCH_TRENDING?: string;
+  SEARCH_ANALYTICS_QUEUE?: Queue<string>;
   SEARCH_INDEXING?: string;
 
   // Secret Variables (defined in wrangler secrets or .dev.vars)
