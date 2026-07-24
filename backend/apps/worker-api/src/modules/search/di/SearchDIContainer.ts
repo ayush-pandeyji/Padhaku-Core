@@ -4,9 +4,11 @@ import { FilterEngine } from '../filters/FilterEngine';
 import { PermissionEngine } from '../permissions/PermissionEngine';
 import { CacheManager } from '../cache/CacheManager';
 import { SearchCacheManager } from '../cache/SearchCacheManager';
-import { AnalyticsRepository } from '../analytics/AnalyticsRepository';
-import { SearchEventDispatcher } from '../events/SearchEventDispatcher';
 import { ConfigurationService } from '../config/ConfigurationService';
+import { AnalyticsRepository } from '../analytics/AnalyticsRepository';
+import { AnalyticsService } from '../analytics/AnalyticsService';
+import { AnalyticsQueue } from '../analytics/AnalyticsQueue';
+import { SearchEventDispatcher } from '../events/SearchEventDispatcher';
 import { Logger, LoggerService } from '../../../lib/logger/logger.service';
 import type { Env } from '../../../types/env.types';
 
@@ -36,7 +38,9 @@ export class SearchDIContainer {
     const searchCacheManager = new SearchCacheManager(cacheManager);
     
     const analyticsRepository = new AnalyticsRepository(db);
-    const analyticsService = new AnalyticsService(analyticsRepository);
+    const analyticsQueue = new AnalyticsQueue(env?.SEARCH_ANALYTICS_QUEUE as Queue<string>);
+    const asyncEnabled = configService.get('SEARCH_ANALYTICS_ASYNC') === 'true';
+    const analyticsService = new AnalyticsService(analyticsRepository, analyticsQueue, asyncEnabled);
     const searchEventDispatcher = new SearchEventDispatcher();
     const logger = Logger;
 

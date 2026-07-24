@@ -17,6 +17,8 @@ import { AnalyticsService } from '../analytics/AnalyticsService';
 import { SearchEventDispatcher } from '../events/SearchEventDispatcher';
 import { ConfigurationService } from '../config/ConfigurationService';
 import { LoggerService, Logger } from '../../../lib/logger/logger.service';
+import { PerformanceMonitor } from '../performance/PerformanceMonitor';
+import { RequestDeduplicator } from '../performance/RequestDeduplicator';
 import { NormalizationUtils } from '../utils/NormalizationUtils';
 import type { RecentSearchDTO } from '../dto/RecentSearchDTO';
 import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
@@ -47,6 +49,8 @@ export class SearchService {
   private readonly eventDispatcher: SearchEventDispatcher;
   private readonly configService: ConfigurationService;
   private readonly logger: LoggerService;
+  private readonly performanceMonitor: PerformanceMonitor;
+  private readonly requestDeduplicator: RequestDeduplicator;
 
   constructor(
     searchRepository: SearchRepository,
@@ -58,6 +62,8 @@ export class SearchService {
     eventDispatcher?: SearchEventDispatcher,
     configService?: ConfigurationService,
     logger?: LoggerService,
+    performanceMonitor?: PerformanceMonitor,
+    requestDeduplicator?: RequestDeduplicator,
   ) {
     this.searchRepository = searchRepository;
 
@@ -84,10 +90,12 @@ export class SearchService {
       this.filterEngine = new FilterEngine();
       this.permissionEngine = new PermissionEngine();
       this.cacheManager = legacyCache;
-      this.analyticsService = new AnalyticsService();
-      this.eventDispatcher = new SearchEventDispatcher();
-      this.configService = new ConfigurationService();
-      this.logger = Logger;
+      this.analyticsService = analyticsService || new AnalyticsService();
+      this.eventDispatcher = eventDispatcher || new SearchEventDispatcher();
+      this.configService = configService || new ConfigurationService();
+      this.logger = logger || Logger;
+      this.performanceMonitor = performanceMonitor || new PerformanceMonitor(Logger);
+      this.requestDeduplicator = requestDeduplicator || new RequestDeduplicator();
     } else {
       // Standard DI path
       this.rankingEngine = (rankingEngineOrProvider as RankingEngine) || new RankingEngine();
@@ -106,6 +114,8 @@ export class SearchService {
       this.eventDispatcher = eventDispatcher || new SearchEventDispatcher();
       this.configService = configService || new ConfigurationService();
       this.logger = logger || Logger;
+      this.performanceMonitor = performanceMonitor || new PerformanceMonitor(Logger);
+      this.requestDeduplicator = requestDeduplicator || new RequestDeduplicator();
     }
   }
 
@@ -117,6 +127,7 @@ export class SearchService {
     request: SearchRequestDTO,
   ): Promise<SearchResponseDTO> {
     const startTime = Date.now();
+    this.performanceMonitor.start();
     const eventId = `evt_${crypto.randomUUID()}`;
 
     // 1. Dispatch SearchStarted event
@@ -168,6 +179,7 @@ export class SearchService {
       let cachedResponse: SearchResponseDTO | null = null;
       try {
         cachedResponse = await this.cacheManager.get(cacheKey);
+        this.performanceMonitor.setCacheHit(!!cachedResponse);
       } catch (err) {
         this.logger.warn('SearchCacheManager unavailable during lookup', { error: (err as Error).message });
       }
@@ -200,19 +212,22 @@ export class SearchService {
           metadata: { query: normalizedQuery, resultsCount: cachedResponse.results.length, cached: true },
         });
 
+        this.performanceMonitor.finish();
         return cachedResponse;
       }
 
       // 8. Call repository
-      let rawResults = [];
+      let rawResults;
       try {
-        rawResults = await this.searchRepository.search({
-          term: normalizedQuery,
-          filters: appliedFilters,
-          options: request.options,
+        rawResults = await this.requestDeduplicator.run(cacheKey, async () => {
+          return await this.searchRepository.search({
+            term: normalizedQuery,
+            filters: appliedFilters,
+            options: request.options,
+          });
         });
       } catch (err) {
-        throw new SearchRepositoryUnavailableError(`Repository call failed: ${(err as Error).message}`);
+        throw new SearchRepositoryUnavailableError(`Repository search failed: ${(err as Error).message}`);
       }
 
       // 9. Check permissions on individual results (post-authorization)
@@ -310,7 +325,8 @@ export class SearchService {
         metadata: { query: normalizedQuery, resultsCount: response.results.length, cached: false },
       });
 
-      return response;
+      this.performanceMonitor.finish();
+return response;
     } catch (err) {
       const error = err instanceof SearchError ? err : new SearchError((err as Error).message);
       

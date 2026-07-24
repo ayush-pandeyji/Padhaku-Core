@@ -1,6 +1,7 @@
 import type { ISearchAnalytics } from '../interfaces/ISearchAnalytics';
 import { SearchAnalytics } from './SearchAnalytics';
 import { AnalyticsRepository } from './AnalyticsRepository';
+import { AnalyticsQueue } from './AnalyticsQueue';
 
 
 /**
@@ -8,15 +9,31 @@ import { AnalyticsRepository } from './AnalyticsRepository';
  */
 export class AnalyticsService {
   private readonly tracker: SearchAnalytics;
-  constructor(repository?: AnalyticsRepository) {
+  private readonly queue?: AnalyticsQueue;
+  private readonly asyncEnabled: boolean;
+  constructor(repository?: AnalyticsRepository, queue?: AnalyticsQueue, asyncEnabled = false) {
     this.tracker = new SearchAnalytics(repository);
+    this.queue = queue;
+    this.asyncEnabled = asyncEnabled;
   }
 
   /**
    * Delegates tracking search telemetry directly to SearchAnalytics.
    */
   public async trackSearch(telemetry: ISearchAnalytics): Promise<void> {
-    await this.tracker.trackSearch(telemetry);
+    if (this.asyncEnabled && this.queue) {
+      await this.queue.enqueue({
+        id: telemetry.id ?? crypto.randomUUID(),
+        timestamp: Date.now(),
+        eventType: 'SEARCH_COMPLETED',
+        userId: telemetry.userId,
+        query: telemetry.query,
+        latencyMs: telemetry.latencyMs,
+        success: true,
+      } as any);
+    } else {
+      await this.tracker.trackSearch(telemetry);
+    }
   }
 
   /**
