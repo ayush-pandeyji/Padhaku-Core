@@ -19,6 +19,7 @@ import { health } from './routes/health.routes';
 import { storage } from './storage/routes/storage.routes';
 import { student } from './student/routes/student.routes';
 import { teacher } from './teacher/routes/teacher.routes';
+import { admin } from './admin/routes/admin.routes';
 import type { CustomVariables, Env } from './types/env.types';
 import { createAiRoutes } from './modules/ai/routes/AiRoutes';
 
@@ -97,6 +98,7 @@ api.route('/assessment', assessment);
 api.route('/assignments', assignment);
 api.route('/student', student);
 api.route('/teacher', teacher);
+api.route('/admin', admin);
 api.route('/search', createSearchRoutes());
 api.route('/ai', createAiRoutes());
 
