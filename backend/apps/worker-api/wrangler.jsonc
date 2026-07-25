@@ -68,12 +68,12 @@
       { "queue": "padhaku-analytics-dev", "max_batch_size": 10, "max_batch_timeout": 30 }
     ]
   },
-  "analytics_engine_datasets": [
-    {
-      "binding": "ANALYTICS_SYSTEM",
-      "dataset": "padhaku_analytics_dev"
-    }
-  ],
+  // "analytics_engine_datasets": [
+  //   {
+  //     "binding": "ANALYTICS_SYSTEM",
+  //     "dataset": "padhaku_analytics_dev"
+  //   }
+  // ],
   "services": [
     { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-dev" },
     { "binding": "SEARCH_SERVICE", "service": "search-worker-dev" },
@@ -154,12 +154,12 @@
           { "queue": "padhaku-analytics-staging", "max_batch_size": 10, "max_batch_timeout": 30 }
         ]
       },
-      "analytics_engine_datasets": [
-        {
-          "binding": "ANALYTICS_SYSTEM",
-          "dataset": "padhaku_analytics_staging"
-        }
-      ],
+      // "analytics_engine_datasets": [
+      //   {
+      //     "binding": "ANALYTICS_SYSTEM",
+      //     "dataset": "padhaku_analytics_staging"
+      //   }
+      // ],
       "services": [
         { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-staging" },
         { "binding": "SEARCH_SERVICE", "service": "search-worker-staging" },
@@ -228,12 +228,12 @@
           { "queue": "padhaku-analytics-prod", "max_batch_size": 10, "max_batch_timeout": 30 }
         ]
       },
-      "analytics_engine_datasets": [
-        {
-          "binding": "ANALYTICS_SYSTEM",
-          "dataset": "padhaku_analytics_production"
-        }
-      ],
+      // "analytics_engine_datasets": [
+      //   {
+      //     "binding": "ANALYTICS_SYSTEM",
+      //     "dataset": "padhaku_analytics_production"
+      //   }
+      // ],
       "services": [
         { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-production" },
         { "binding": "SEARCH_SERVICE", "service": "search-worker-production" },
