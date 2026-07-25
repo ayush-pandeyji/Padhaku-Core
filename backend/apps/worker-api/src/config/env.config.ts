@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Env } from '../types/env.types';
 
 export const envSchema = z.object({
-  // Bindings (verified dynamically at request time)
+  // Core Bindings (always required - application cannot function without these)
   DB: z.any().refine((val) => val !== undefined, {
     message: 'D1 database binding (DB) is missing or misconfigured.',
   }),
@@ -18,9 +18,12 @@ export const envSchema = z.object({
   ENVIRONMENT: z.enum(['development', 'staging', 'production', 'test']),
   HERMES_API_URL: z.string().url('HERMES_API_URL must be a valid URL.'),
 
-  // Secrets
+  // Secrets (required for production features, optional in standalone mode)
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters long.'),
-  GEMINI_API_KEY: z.string().min(1, 'GEMINI_API_KEY is required.'),
+  // GEMINI_API_KEY is optional in standalone mode.
+  // When missing, AI routes return 503 via LocalHermesAdapter.
+  // Set this when HERMES_SERVICE binding is absent but direct Gemini access is desired.
+  GEMINI_API_KEY: z.string().min(1).optional(),
   JWT_REFRESH_SECRET: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
@@ -33,6 +36,7 @@ export const envSchema = z.object({
   ENCRYPTION_KEY: z.string().optional(),
   SESSION_SECRET: z.string().optional(),
 });
+
 
 /**
  * Validates the raw environment bindings object passed from Cloudflare.

@@ -76,3 +76,77 @@ npm run test:schemas
 3. **Documentation First**: Any modifications to APIs, schemas, or agent behaviors must be documented *before* code updates are merged.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions.
+
+---
+
+## 6. Standalone Mode
+
+### Why It Exists
+
+The **Padhaku-Core API Gateway** is deployed independently before its downstream Worker services are available (Hermes AI, Search, CMS, Notification, Recommendation). The API Gateway uses **Cloudflare Service Bindings** to communicate with those Workers — but bindings fail to resolve at startup if the target Worker has not been deployed yet.
+
+**Standalone Mode** allows the API Gateway to:
+- Start and respond to requests (`wrangler dev`, `wrangler deploy`) without any downstream Workers
+- Return graceful fallback responses for unavailable features
+- Continue development of Quiz, PYQ, Notes, Dashboard, Auth, and CMS features uninterrupted
+
+### How It Works
+
+A central [`ServiceFactory`](backend/apps/worker-api/src/lib/service-factory.ts) resolves the correct adapter at request time:
+
+```
+Service Binding present  →  RemoteXxxServiceAdapter   (Worker-to-Worker call)
+Service Binding absent   →  LocalXxxAdapter            (in-process fallback)
+```
+
+| Service | Standalone Behavior |
+|---------|---------------------|
+| **AI / Hermes** | Returns `503 AI Service Unavailable`. If `GEMINI_API_KEY` is set, calls Gemini directly. |
+| **Search** | Routes directly to D1 database. Full search functionality preserved. |
+| **CMS** | Writes directly to D1. Full content management preserved. |
+| **Notifications** | Enqueues jobs via `NOTIFICATIONS_QUEUE`. Falls back to acknowledged no-op if queue unavailable. |
+| **Recommendations** | Returns empty arrays. No errors. |
+
+### How to Enable (Current State)
+
+Standalone Mode is **active by default** — service bindings are commented out in `wrangler.jsonc`. Run:
+
+```bash
+cd backend/apps/worker-api
+
+# Start local development server
+wrangler dev
+
+# Deploy to staging
+wrangler deploy --env staging
+
+# Deploy to production
+wrangler deploy --env production
+```
+
+You need a `.dev.vars` file with at minimum:
+```env
+JWT_SECRET=your-jwt-secret-min-16-chars
+GEMINI_API_KEY=your-key      # Optional: if absent, AI routes return 503
+```
+
+### How to Switch Back to Distributed Mode
+
+When a downstream Worker is deployed, re-enable its binding with **zero business logic changes**:
+
+1. Open [`backend/apps/worker-api/wrangler.jsonc`](backend/apps/worker-api/wrangler.jsonc)
+2. Locate the `SERVICE BINDINGS` comment block for your environment
+3. Uncomment the relevant binding(s):
+
+```jsonc
+// SERVICE BINDINGS
+// Temporarily disabled until downstream Workers are deployed.
+"services": [
+  { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-dev" }
+  // Add more as each Worker is deployed...
+]
+```
+
+4. Redeploy — `ServiceFactory` automatically routes to the remote adapter.
+
+No changes to interfaces, controllers, repositories, or business logic.

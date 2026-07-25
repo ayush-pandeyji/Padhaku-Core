@@ -21,7 +21,7 @@ interface Env {
 	SEARCH_TRENDING: "true";
 	SEARCH_INDEXING: "true";
 	JWT_SECRET: string;
-	GEMINI_API_KEY: string;
+	GEMINI_API_KEY?: string;
 	BUCKET: R2Bucket;
 	DB: D1Database;
 	HERMES_SERVICE?: Fetcher;

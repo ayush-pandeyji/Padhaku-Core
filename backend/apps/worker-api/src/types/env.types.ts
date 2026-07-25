@@ -51,7 +51,9 @@ export interface Env {
 
   // Secret Variables (defined in wrangler secrets or .dev.vars)
   JWT_SECRET: string;
-  GEMINI_API_KEY: string;
+  // Optional in standalone mode: AI routes return 503 via LocalHermesAdapter when absent.
+  // Provide this key when HERMES_SERVICE binding is absent but direct Gemini API access is desired.
+  GEMINI_API_KEY?: string;
   JWT_REFRESH_SECRET?: string;
   RESEND_API_KEY?: string;
   OPENAI_API_KEY?: string;

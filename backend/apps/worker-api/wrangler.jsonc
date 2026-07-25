@@ -74,6 +74,9 @@
   //     "dataset": "padhaku_analytics_dev"
   //   }
   // ],
+  // SERVICE BINDINGS
+  // Temporarily disabled until downstream Workers are deployed.
+  // To re-enable: uncomment the binding(s) below. Zero business logic changes required.
   // "services": [
   //   { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-dev" },
   //   { "binding": "SEARCH_SERVICE", "service": "search-worker-dev" },
@@ -160,6 +163,9 @@
       //     "dataset": "padhaku_analytics_staging"
       //   }
       // ],
+      // SERVICE BINDINGS
+      // Temporarily disabled until downstream Workers are deployed.
+      // To re-enable: uncomment the binding(s) below. Zero business logic changes required.
       // "services": [
       //   { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-staging" },
       //   { "binding": "SEARCH_SERVICE", "service": "search-worker-staging" },
@@ -234,6 +240,9 @@
       //     "dataset": "padhaku_analytics_production"
       //   }
       // ],
+      // SERVICE BINDINGS
+      // Temporarily disabled until downstream Workers are deployed.
+      // To re-enable: uncomment the binding(s) below. Zero business logic changes required.
       // "services": [
       //   { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-production" },
       //   { "binding": "SEARCH_SERVICE", "service": "search-worker-production" },
