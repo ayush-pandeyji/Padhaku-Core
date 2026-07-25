@@ -11,7 +11,7 @@ jobs:
     name: Validate Repository Structure
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check required directories exist
         run: |
@@ -49,7 +49,7 @@ jobs:
     name: Lint Markdown
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Markdown Linting
         uses: davidanson/markdownlint-cli2-action@v16
@@ -64,7 +64,7 @@ jobs:
     name: Check Markdown Links
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Link Checker
         uses: lycheeverse/lychee-action@v1.9.0
@@ -77,7 +77,7 @@ jobs:
     name: Spell Checking
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Spell Check Markdown
         uses: streetsidesoftware/cspell-action@v2
@@ -89,7 +89,7 @@ jobs:
     name: Lint YAML Configurations
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate YAML
         run: |
           python3 -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('**/*.yml', recursive=True) + glob.glob('**/*.yaml', recursive=True)]"
