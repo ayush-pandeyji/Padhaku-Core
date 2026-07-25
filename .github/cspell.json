@@ -62,7 +62,11 @@
     "Runbook",
     "Backmerge",
     "whitespaces",
-    "thresholding"
+    "thresholding",
+    "quickstart",
+    "Quickstart",
+    "ayush",
+    "pandeyji"
   ],
   "ignorePaths": [
     "node_modules/**",
