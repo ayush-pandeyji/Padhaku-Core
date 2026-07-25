@@ -52,10 +52,10 @@ CREATE TABLE IF NOT EXISTS student_progress (
   mastery_score INTEGER NOT NULL DEFAULT 0,     -- 0–100 mastery percentage
   last_studied_at TEXT,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL,
-  UNIQUE(student_id, resource_type, COALESCE(subject_id,''), COALESCE(topic_id,''))
+  updated_at TEXT NOT NULL
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_progress_student_unique ON student_progress(student_id, resource_type, COALESCE(subject_id,''), COALESCE(topic_id,''));
 CREATE INDEX IF NOT EXISTS idx_progress_student ON student_progress(student_id, resource_type);
 CREATE INDEX IF NOT EXISTS idx_progress_mastery ON student_progress(student_id, mastery_score);
 

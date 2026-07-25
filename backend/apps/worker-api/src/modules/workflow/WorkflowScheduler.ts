@@ -37,8 +37,8 @@ export class WorkflowScheduler {
       return false;
     }
 
-    // 3. Basic Cron evaluator (matches hour/minute patterns)
-    // Supports standard strings like '0 1 * * *' (daily 1 AM), '* * * * *' (every minute)
+    // 3. Robust Cron evaluator (matches minute, hour, dayOfMonth, month, dayOfWeek patterns)
+    // Supports: '*', '*/N', list (e.g., '1,2,3'), range (e.g., '1-5'), and exact numbers.
     try {
       const parts = cronExpression.split(' ');
       if (parts.length !== 5) return false;
@@ -46,12 +46,40 @@ export class WorkflowScheduler {
       const [min, hour, dayOfMonth, month, dayOfWeek] = parts;
       const tMin = targetDate.getMinutes();
       const tHour = targetDate.getHours();
+      const tDayOfMonth = targetDate.getDate();
+      const tMonth = targetDate.getMonth() + 1; // JS getMonth() is 0-indexed
+      const tDayOfWeek = targetDate.getDay();   // JS getDay() is 0-6 (Sunday is 0)
 
-      const minMatch = min === '*' || Number(min) === tMin;
-      const hourMatch = hour === '*' || Number(hour) === tHour;
-      
-      // If hour and minute match, trigger the execution
-      return minMatch && hourMatch;
+      const matchPart = (pattern: string, value: number): boolean => {
+        if (pattern === '*') return true;
+
+        // Step patterns like */15 or */30
+        if (pattern.startsWith('*/')) {
+          const step = Number(pattern.substring(2));
+          return !isNaN(step) && value % step === 0;
+        }
+
+        // Comma-separated lists like 1,2,3
+        if (pattern.includes(',')) {
+          return pattern.split(',').some((p) => matchPart(p, value));
+        }
+
+        // Ranges like 1-5
+        if (pattern.includes('-')) {
+          const [start, end] = pattern.split('-').map(Number);
+          return !isNaN(start) && !isNaN(end) && value >= start && value <= end;
+        }
+
+        return Number(pattern) === value;
+      };
+
+      return (
+        matchPart(min, tMin) &&
+        matchPart(hour, tHour) &&
+        matchPart(dayOfMonth, tDayOfMonth) &&
+        matchPart(month, tMonth) &&
+        matchPart(dayOfWeek, tDayOfWeek)
+      );
     } catch (err) {
       this.logger.error('WorkflowScheduler: Failed to parse cron pattern', { cronExpression, error: err });
       return false;

@@ -26,6 +26,8 @@ import { observabilityRoutes } from './modules/observability/routes/observabilit
 import { betaRoutes } from './modules/beta/routes/beta.routes';
 import type { CustomVariables, Env } from './types/env.types';
 import { createAiRoutes } from './modules/ai/routes/AiRoutes';
+import { QueueConsumer } from './modules/queue/QueueConsumer';
+import { CronScheduler } from './modules/queue/CronScheduler';
 
 // Create Hono Application Instance
 const app = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
@@ -118,4 +120,13 @@ app.route('/api/v1', api);
 app.onError(globalErrorHandler);
 app.notFound(notFoundHandler);
 
-export default app;
+export default {
+  fetch: app.fetch,
+  // biome-ignore lint/suspicious/noExplicitAny: dynamic queue message payload
+  async queue(batch: MessageBatch<any>, env: Env, ctx: ExecutionContext): Promise<void> {
+    await QueueConsumer.consume(batch, env, ctx);
+  },
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    await CronScheduler.handleScheduled(event, env, ctx);
+  }
+};

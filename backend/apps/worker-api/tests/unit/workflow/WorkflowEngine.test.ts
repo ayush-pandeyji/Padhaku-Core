@@ -46,6 +46,28 @@ describe('Workflow & Automation Engine Unit Tests', () => {
     expect(shouldRunNormally).toBe(true);
   });
 
+  it('should evaluate complex cron patterns in WorkflowScheduler correctly', () => {
+    const scheduler = new WorkflowScheduler();
+
+    // 1. Step patterns (e.g. every 15 mins)
+    const timeMatch15 = new Date('2026-08-14T10:15:00Z');
+    const timeNoMatch15 = new Date('2026-08-14T10:17:00Z');
+    expect(scheduler.shouldExecute('*/15 * * * *', 'UTC', false, timeMatch15)).toBe(true);
+    expect(scheduler.shouldExecute('*/15 * * * *', 'UTC', false, timeNoMatch15)).toBe(false);
+
+    // 2. Comma lists (e.g. minutes 0, 15, 30)
+    const timeMatchList = new Date('2026-08-14T10:30:00Z');
+    const timeNoMatchList = new Date('2026-08-14T10:20:00Z');
+    expect(scheduler.shouldExecute('0,15,30 * * * *', 'UTC', false, timeMatchList)).toBe(true);
+    expect(scheduler.shouldExecute('0,15,30 * * * *', 'UTC', false, timeNoMatchList)).toBe(false);
+
+    // 3. Ranges (e.g. hours 9-17)
+    const timeMatchRange = new Date('2026-08-14T12:00:00Z');
+    const timeNoMatchRange = new Date('2026-08-14T18:00:00Z');
+    expect(scheduler.shouldExecute('0 9-17 * * *', 'UTC', false, timeMatchRange)).toBe(true);
+    expect(scheduler.shouldExecute('0 9-17 * * *', 'UTC', false, timeNoMatchRange)).toBe(false);
+  });
+
   it('should queue actions with QueueManager', async () => {
     const mockQueue = {
       send: vi.fn().mockResolvedValue(undefined)

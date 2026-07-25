@@ -21,6 +21,17 @@ export const envSchema = z.object({
   // Secrets
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters long.'),
   GEMINI_API_KEY: z.string().min(1, 'GEMINI_API_KEY is required.'),
+  JWT_REFRESH_SECRET: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  OPENAI_API_KEY: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_APPLICATION_CREDENTIALS: z.string().optional(),
+  SEARCH_API_KEY: z.string().optional(),
+  ADMIN_API_KEY: z.string().optional(),
+  WEBHOOK_SECRET: z.string().optional(),
+  ENCRYPTION_KEY: z.string().optional(),
+  SESSION_SECRET: z.string().optional(),
 });
 
 /**

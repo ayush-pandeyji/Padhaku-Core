@@ -6,6 +6,13 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "placement": {
+    "mode": "smart"
+  },
+  
+  // ===========================================================================
+  // DEFAULT ENVIRONMENT (Local Development)
+  // ===========================================================================
   "vars": {
     "API_VERSION": "v1",
     "ENVIRONMENT": "development",
@@ -22,7 +29,7 @@
     {
       "binding": "DB",
       "database_name": "padhaku-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "ed9a9d88-3569-4f6d-8dc4-7dab851c7f3b",
       "migrations_dir": "../../../migrations"
     }
   ],
@@ -33,18 +40,207 @@
     }
   ],
   "kv_namespaces": [
+    { "binding": "KV", "id": "2eea0518cdf7419095b3a84ef52bfcdf" },
+    { "binding": "SEARCH_CACHE", "id": "e478ce813fa14a1f8a55ea48c495aad9" },
+    { "binding": "AI_CACHE", "id": "529f2d1233c3471bbe8cb440ad96a810" },
+    { "binding": "SESSION_CACHE", "id": "3986f07d29e64da495ee907ac35366c4" },
+    { "binding": "CONTENT_CACHE", "id": "ca3a1c9e95fc489886827a46350cc9d2" },
+    { "binding": "PROMPT_CACHE", "id": "a573a59a24e845d593e73309f4f6ed41" },
+    { "binding": "WORKFLOW_CACHE", "id": "cadb9ec7748149159e8d67125873cb9a" },
+    { "binding": "NOTIFICATION_CACHE", "id": "060adcd87cf54b758a605fdcf8e11e2d" },
+    { "binding": "SETTINGS_CACHE", "id": "302ffdaa2f39492883792f81e950fdf5" }
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "AI_GENERATION_QUEUE", "queue": "padhaku-ai-generation-dev" },
+      { "binding": "CMS_PUBLISHING_QUEUE", "queue": "padhaku-cms-publishing-dev" },
+      { "binding": "PDF_PROCESSING_QUEUE", "queue": "padhaku-pdf-processing-dev" },
+      { "binding": "SEARCH_INDEXING_QUEUE", "queue": "padhaku-search-indexing-dev" },
+      { "binding": "NOTIFICATIONS_QUEUE", "queue": "padhaku-notifications-dev" },
+      { "binding": "SEARCH_ANALYTICS_QUEUE", "queue": "padhaku-analytics-dev" }
+    ],
+    "consumers": [
+      { "queue": "padhaku-ai-generation-dev", "max_batch_size": 10, "max_batch_timeout": 30 },
+      { "queue": "padhaku-cms-publishing-dev", "max_batch_size": 10, "max_batch_timeout": 30 },
+      { "queue": "padhaku-pdf-processing-dev", "max_batch_size": 10, "max_batch_timeout": 30 },
+      { "queue": "padhaku-search-indexing-dev", "max_batch_size": 10, "max_batch_timeout": 30 },
+      { "queue": "padhaku-notifications-dev", "max_batch_size": 10, "max_batch_timeout": 30 },
+      { "queue": "padhaku-analytics-dev", "max_batch_size": 10, "max_batch_timeout": 30 }
+    ]
+  },
+  "analytics_engine_datasets": [
     {
-      "binding": "KV",
-      "id": "00000000000000000000000000000000"
-    },
-    {
-      // Enterprise Search Engine Query & Result Cache
-      // Placeholders:
-      // Development: 00000000000000000000000000000000 (Miniflare local emulation)
-      // Preview:     00000000000000000000000000000001 (Staging environment KV ID)
-      // Production:  00000000000000000000000000000002 (Production environment KV ID)
-      "binding": "SEARCH_CACHE",
-      "id": "00000000000000000000000000000000"
+      "binding": "ANALYTICS_SYSTEM",
+      "dataset": "padhaku_analytics_dev"
     }
-  ]
+  ],
+  "services": [
+    { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-dev" },
+    { "binding": "SEARCH_SERVICE", "service": "search-worker-dev" },
+    { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-dev" },
+    { "binding": "CMS_SERVICE", "service": "cms-worker-dev" },
+    { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-dev" }
+  ],
+  "triggers": {
+    "crons": [
+      "*/30 * * * *",
+      "0 0 * * *",
+      "0 2 * * *",
+      "*/15 * * * *"
+    ]
+  },
+
+  // ===========================================================================
+  // MULTI-ENVIRONMENT SEPARATION
+  // ===========================================================================
+  "env": {
+    // -------------------------------------------------------------------------
+    // STAGING ENVIRONMENT
+    // -------------------------------------------------------------------------
+    "staging": {
+      "name": "padhaku-core-api-staging",
+      "vars": {
+        "API_VERSION": "v1",
+        "ENVIRONMENT": "staging",
+        "HERMES_API_URL": "https://staging-hermes.padhakuportal.in",
+        "SEARCH_PROVIDER": "d1",
+        "SEARCH_CACHE_PROVIDER": "kv",
+        "SEARCH_ANALYTICS": "true",
+        "SEARCH_EVENTS": "true",
+        "SEARCH_SUGGESTIONS": "true",
+        "SEARCH_TRENDING": "true",
+        "SEARCH_INDEXING": "true"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "padhaku-db-staging",
+          "database_id": "31a46810-ffbf-4ca5-8cd9-c9ae3f4c36f6",
+          "migrations_dir": "../../../migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "padhaku-bucket-staging"
+        }
+      ],
+      "kv_namespaces": [
+        { "binding": "KV", "id": "80268a62ab0c47e39b8b6f5885d2a14f" },
+        { "binding": "SEARCH_CACHE", "id": "e850508de45141189a5670f913f85db4" },
+        { "binding": "AI_CACHE", "id": "55035e3cc80b4e7b839f359f1a362f1f" },
+        { "binding": "SESSION_CACHE", "id": "4fdd8dd10cb542b599f307499c8d2cfb" },
+        { "binding": "CONTENT_CACHE", "id": "91328fe222cb455aa30019783d7faaf5" },
+        { "binding": "PROMPT_CACHE", "id": "276f90e5eba148b58aeb0792be1340cc" },
+        { "binding": "WORKFLOW_CACHE", "id": "6b58881734bc44269a12e638827f023c" },
+        { "binding": "NOTIFICATION_CACHE", "id": "7504fb094e21408eb07d3dc1349a0ed6" },
+        { "binding": "SETTINGS_CACHE", "id": "5de189ad8da24d46b3a64fed6cc9ed96" }
+      ],
+      "queues": {
+        "producers": [
+          { "binding": "AI_GENERATION_QUEUE", "queue": "padhaku-ai-generation-staging" },
+          { "binding": "CMS_PUBLISHING_QUEUE", "queue": "padhaku-cms-publishing-staging" },
+          { "binding": "PDF_PROCESSING_QUEUE", "queue": "padhaku-pdf-processing-staging" },
+          { "binding": "SEARCH_INDEXING_QUEUE", "queue": "padhaku-search-indexing-staging" },
+          { "binding": "NOTIFICATIONS_QUEUE", "queue": "padhaku-notifications-staging" },
+          { "binding": "SEARCH_ANALYTICS_QUEUE", "queue": "padhaku-analytics-staging" }
+        ],
+        "consumers": [
+          { "queue": "padhaku-ai-generation-staging", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-cms-publishing-staging", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-pdf-processing-staging", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-search-indexing-staging", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-notifications-staging", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-analytics-staging", "max_batch_size": 10, "max_batch_timeout": 30 }
+        ]
+      },
+      "analytics_engine_datasets": [
+        {
+          "binding": "ANALYTICS_SYSTEM",
+          "dataset": "padhaku_analytics_staging"
+        }
+      ],
+      "services": [
+        { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-staging" },
+        { "binding": "SEARCH_SERVICE", "service": "search-worker-staging" },
+        { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-staging" },
+        { "binding": "CMS_SERVICE", "service": "cms-worker-staging" },
+        { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-staging" }
+      ]
+    },
+    // -------------------------------------------------------------------------
+    // PRODUCTION ENVIRONMENT
+    // -------------------------------------------------------------------------
+    "production": {
+      "name": "padhaku-core-api-production",
+      "vars": {
+        "API_VERSION": "v1",
+        "ENVIRONMENT": "production",
+        "HERMES_API_URL": "https://hermes.padhakuportal.in",
+        "SEARCH_PROVIDER": "d1",
+        "SEARCH_CACHE_PROVIDER": "kv",
+        "SEARCH_ANALYTICS": "true",
+        "SEARCH_EVENTS": "true",
+        "SEARCH_SUGGESTIONS": "true",
+        "SEARCH_TRENDING": "true",
+        "SEARCH_INDEXING": "true"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "padhaku-db-production",
+          "database_id": "b7d5f12d-1004-487a-be01-b04953797a15",
+          "migrations_dir": "../../../migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "padhaku-bucket-production"
+        }
+      ],
+      "kv_namespaces": [
+        { "binding": "KV", "id": "8770136e123540449094904aba163b5f" },
+        { "binding": "SEARCH_CACHE", "id": "7ece7e10ff174ac0b45e3b2e22f3b1db" },
+        { "binding": "AI_CACHE", "id": "c26dee093f3b49e4ba64e8db0e5f8b56" },
+        { "binding": "SESSION_CACHE", "id": "460f3f18bb5343ef8befa209e07102de" },
+        { "binding": "CONTENT_CACHE", "id": "cc0a4770ae6741d2ac85525c76ad3edf" },
+        { "binding": "PROMPT_CACHE", "id": "ba7c48bf25bb42bcb2e9fc68d75cc351" },
+        { "binding": "WORKFLOW_CACHE", "id": "d3d3423f59f742ca84a89026de63e41d" },
+        { "binding": "NOTIFICATION_CACHE", "id": "f3d6131c61964e5da52b93fcb19125b6" },
+        { "binding": "SETTINGS_CACHE", "id": "511f36fa35af43c6b67e6e695c11fe8a" }
+      ],
+      "queues": {
+        "producers": [
+          { "binding": "AI_GENERATION_QUEUE", "queue": "padhaku-ai-generation-prod" },
+          { "binding": "CMS_PUBLISHING_QUEUE", "queue": "padhaku-cms-publishing-prod" },
+          { "binding": "PDF_PROCESSING_QUEUE", "queue": "padhaku-pdf-processing-prod" },
+          { "binding": "SEARCH_INDEXING_QUEUE", "queue": "padhaku-search-indexing-prod" },
+          { "binding": "NOTIFICATIONS_QUEUE", "queue": "padhaku-notifications-prod" },
+          { "binding": "SEARCH_ANALYTICS_QUEUE", "queue": "padhaku-analytics-prod" }
+        ],
+        "consumers": [
+          { "queue": "padhaku-ai-generation-prod", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-cms-publishing-prod", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-pdf-processing-prod", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-search-indexing-prod", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-notifications-prod", "max_batch_size": 10, "max_batch_timeout": 30 },
+          { "queue": "padhaku-analytics-prod", "max_batch_size": 10, "max_batch_timeout": 30 }
+        ]
+      },
+      "analytics_engine_datasets": [
+        {
+          "binding": "ANALYTICS_SYSTEM",
+          "dataset": "padhaku_analytics_production"
+        }
+      ],
+      "services": [
+        { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-production" },
+        { "binding": "SEARCH_SERVICE", "service": "search-worker-production" },
+        { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-production" },
+        { "binding": "CMS_SERVICE", "service": "cms-worker-production" },
+        { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-production" }
+      ]
+    }
+  }
 }
