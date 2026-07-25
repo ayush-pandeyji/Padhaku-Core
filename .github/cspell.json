@@ -52,7 +52,14 @@
     "Backblaze",
     "Autogen",
     "CrewAI",
-    "OpenAPI"
+    "OpenAPI",
+    "OWASP",
+    "HSTS",
+    "Glassmorphic",
+    "roadmaps",
+    "Pseudocode",
+    "Analyse",
+    "Runbook"
   ],
   "ignorePaths": [
     "node_modules/**",

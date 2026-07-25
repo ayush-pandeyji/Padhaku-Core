@@ -57,6 +57,7 @@ web_modules/
 .cache-loader
 .tsbuildinfo
 package-lock.json
+!backend/apps/worker-api/package-lock.json
 yarn.lock
 pnpm-lock.yaml
 npm-debug.log*
@@ -114,7 +115,8 @@ Desktop.ini
 # Build & Operations Output
 # --------------------------------------------------------
 out/
-logs/
+logs/*
+!logs/README.md
 *.bak
 *.tmp
 *.temp
