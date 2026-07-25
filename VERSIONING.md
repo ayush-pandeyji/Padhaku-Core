@@ -52,7 +52,7 @@ To facilitate staging validation and verification:
 ## 3. Release Workflow
 
 ```text
-[develop] ──> Create release branch [release/vX.Y.Z] ──> QA/Staging ──> Merge [main] & [develop]
+[develop] ──> [release/vX.Y.Z] ──> QA/Staging ──> Merge [main] & [develop]
 ```
 
 1. **Prepare Release**: Create a branch `release/vX.Y.Z` from `develop`.

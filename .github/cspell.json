@@ -59,7 +59,10 @@
     "roadmaps",
     "Pseudocode",
     "Analyse",
-    "Runbook"
+    "Runbook",
+    "Backmerge",
+    "whitespaces",
+    "thresholding"
   ],
   "ignorePaths": [
     "node_modules/**",
