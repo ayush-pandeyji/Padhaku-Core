@@ -9,7 +9,9 @@ import type {
   ContentWithDetails,
 } from '../types/cms.types';
 
-export class CmsService {
+import { ICmsService } from './ICmsService';
+
+export class CmsService implements ICmsService {
   constructor(
     private contentRepository: ContentRepository,
     private versionRepository: ContentVersionRepository,

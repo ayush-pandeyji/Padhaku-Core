@@ -1,11 +1,13 @@
 // src/modules/ai/gateway/GeminiService.ts
 import { LoggerService } from '../../../lib/logger/logger.service';
 
+import { IHermesService } from '../services/IHermesService';
+
 /**
  * GeminiService provides direct communication with Google's Gemini API
  * using standard native fetch, compatible with Cloudflare Workers.
  */
-export class GeminiService {
+export class GeminiService implements IHermesService {
   constructor(
     private readonly apiKey: string,
     private readonly logger: LoggerService,

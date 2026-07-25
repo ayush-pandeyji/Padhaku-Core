@@ -8,7 +8,9 @@ import type {
   AdminRecommendation
 } from './types/recommendation.types';
 
-export class RecommendationEngine {
+import { IRecommendationService } from './services/IRecommendationService';
+
+export class RecommendationEngine implements IRecommendationService {
   private readonly logger = Logger;
 
   constructor(private readonly env?: any) {}
@@ -90,10 +92,10 @@ export class RecommendationEngine {
   /**
    * Generates recommendations for Teachers
    */
-  public getTeacherRecommendations(
+  public async getTeacherRecommendations(
     weakStudentTopics: string[],
     subjectName: string
-  ): TeacherRecommendation[] {
+  ): Promise<TeacherRecommendation[]> {
     return weakStudentTopics.map(topic => ({
       topicName: topic,
       demandLevel: 'high',
@@ -105,7 +107,7 @@ export class RecommendationEngine {
   /**
    * Generates cost and storage recommendations for Admins
    */
-  public getAdminRecommendations(): AdminRecommendation[] {
+  public async getAdminRecommendations(): Promise<AdminRecommendation[]> {
     return [
       {
         type: 'cost',

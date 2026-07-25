@@ -25,6 +25,8 @@ import { StubLanguageProcessor } from '../currentaffairs/ILanguageProcessor';
 import { CurrentAffairsEngine } from '../currentaffairs/CurrentAffairsEngine';
 import { R2StorageService } from '../../../storage/services/r2.service';
 
+import { RemoteHermesServiceAdapter } from '../adapters/RemoteHermesServiceAdapter';
+
 /**
  * Manual Dependency Injection Container for the AI Module.
  * Wire up all engines, repositories, and services without using external DI frameworks.
@@ -38,7 +40,9 @@ export class AIContainer {
 
     const logger = Logger;
     const configService = new ConfigurationService(env);
-    const geminiService = new GeminiService(apiKey, logger);
+    const geminiService = env?.HERMES_SERVICE
+      ? new RemoteHermesServiceAdapter(env.HERMES_SERVICE)
+      : new GeminiService(apiKey, logger);
     const promptManager = new PromptManager(logger);
 
     // Resolve search dependencies for ContentContextBuilder

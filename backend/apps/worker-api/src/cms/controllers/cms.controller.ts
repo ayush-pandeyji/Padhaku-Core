@@ -4,10 +4,15 @@ import { sendPaginated, sendSuccess } from '../../utils/response.utils';
 import { ContentVersionRepository } from '../repositories/content-version.repository';
 import { ContentRepository } from '../repositories/content.repository';
 import { CmsService } from '../services/cms.service';
+import { ICmsService } from '../services/ICmsService';
+import { RemoteCmsServiceAdapter } from '../adapters/RemoteCmsServiceAdapter';
 import type { ContentQueryFilters, ContentType } from '../types/cms.types';
 
 export class CmsController {
-  private getCmsService(c: Context): CmsService {
+  private getCmsService(c: Context): ICmsService {
+    if (c.env?.CMS_SERVICE) {
+      return new RemoteCmsServiceAdapter(c.env.CMS_SERVICE);
+    }
     const contentRepo = new ContentRepository(c.env.DB);
     const versionRepo = new ContentVersionRepository(c.env.DB);
     return new CmsService(contentRepo, versionRepo);

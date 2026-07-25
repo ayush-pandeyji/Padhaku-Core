@@ -8,7 +8,9 @@ import type {
   NotificationDeliveryLog 
 } from './types/notification.types';
 
-export class NotificationEngine {
+import { INotificationService } from './services/INotificationService';
+
+export class NotificationEngine implements INotificationService {
   private readonly logger = Logger;
   private readonly publisher = new CommunicationPublisher();
 

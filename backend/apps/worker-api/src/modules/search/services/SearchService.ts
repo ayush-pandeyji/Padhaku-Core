@@ -35,11 +35,13 @@ import {
   SearchConfigurationError,
 } from '../errors/SearchErrors';
 
+import { ISearchService } from './ISearchService';
+
 /**
  * Enterprise Search Service Layer coordinating permissions verification,
  * query filtering, caching, ranking, analytics, and lifecycle event dispatches.
  */
-export class SearchService {
+export class SearchService implements ISearchService {
   private readonly searchRepository: SearchRepository;
   private readonly rankingEngine: RankingEngine;
   private readonly filterEngine: FilterEngine;

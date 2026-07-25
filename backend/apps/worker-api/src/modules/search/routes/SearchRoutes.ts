@@ -9,6 +9,8 @@ import { SearchDIContainer } from '../di/SearchDIContainer';
 import { searchRequestSchema } from '../validators/SearchRequestValidator';
 import { searchRouter } from './search.routes';
 import { SearchService } from '../services/SearchService';
+import { ISearchService } from '../services/ISearchService';
+import { RemoteSearchServiceAdapter } from '../adapters/RemoteSearchServiceAdapter';
 
 /**
  * Exposes Search HTTP routes secured by auth guards.
@@ -22,7 +24,10 @@ export function createSearchRoutes(
       ? SearchProviderFactory.getProvider(providerOrName)
       : providerOrName;
 
-    const getSearchService = (c: any) => {
+    const getSearchService = (c: any): ISearchService => {
+      if (c.env?.SEARCH_SERVICE) {
+        return new RemoteSearchServiceAdapter(c.env.SEARCH_SERVICE);
+      }
       const deps = SearchDIContainer.getDependencies(c.env);
       const service = new SearchService(
         deps.searchRepository,

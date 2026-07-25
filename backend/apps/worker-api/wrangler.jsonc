@@ -74,13 +74,13 @@
   //     "dataset": "padhaku_analytics_dev"
   //   }
   // ],
-  "services": [
-    { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-dev" },
-    { "binding": "SEARCH_SERVICE", "service": "search-worker-dev" },
-    { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-dev" },
-    { "binding": "CMS_SERVICE", "service": "cms-worker-dev" },
-    { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-dev" }
-  ],
+  // "services": [
+  //   { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-dev" },
+  //   { "binding": "SEARCH_SERVICE", "service": "search-worker-dev" },
+  //   { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-dev" },
+  //   { "binding": "CMS_SERVICE", "service": "cms-worker-dev" },
+  //   { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-dev" }
+  // ],
   "triggers": {
     "crons": [
       "*/30 * * * *",
@@ -160,13 +160,13 @@
       //     "dataset": "padhaku_analytics_staging"
       //   }
       // ],
-      "services": [
-        { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-staging" },
-        { "binding": "SEARCH_SERVICE", "service": "search-worker-staging" },
-        { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-staging" },
-        { "binding": "CMS_SERVICE", "service": "cms-worker-staging" },
-        { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-staging" }
-      ]
+      // "services": [
+      //   { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-staging" },
+      //   { "binding": "SEARCH_SERVICE", "service": "search-worker-staging" },
+      //   { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-staging" },
+      //   { "binding": "CMS_SERVICE", "service": "cms-worker-staging" },
+      //   { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-staging" }
+      // ]
     },
     // -------------------------------------------------------------------------
     // PRODUCTION ENVIRONMENT
@@ -234,13 +234,13 @@
       //     "dataset": "padhaku_analytics_production"
       //   }
       // ],
-      "services": [
-        { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-production" },
-        { "binding": "SEARCH_SERVICE", "service": "search-worker-production" },
-        { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-production" },
-        { "binding": "CMS_SERVICE", "service": "cms-worker-production" },
-        { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-production" }
-      ]
+      // "services": [
+      //   { "binding": "HERMES_SERVICE", "service": "hermes-ai-worker-production" },
+      //   { "binding": "SEARCH_SERVICE", "service": "search-worker-production" },
+      //   { "binding": "NOTIFICATION_SERVICE", "service": "notification-worker-production" },
+      //   { "binding": "CMS_SERVICE", "service": "cms-worker-production" },
+      //   { "binding": "RECOMMENDATION_SERVICE", "service": "recommendation-worker-production" }
+      // ]
     }
   }
 }

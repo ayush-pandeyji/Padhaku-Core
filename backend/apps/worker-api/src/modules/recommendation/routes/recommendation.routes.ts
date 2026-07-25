@@ -3,15 +3,24 @@ import { Hono } from 'hono';
 import { sendSuccess } from '../../../utils/response.utils';
 import { RecommendationEngine } from '../RecommendationEngine';
 import { StudyPlanner } from '../StudyPlanner';
+import { IRecommendationService } from '../services/IRecommendationService';
+import { RemoteRecommendationServiceAdapter } from '../adapters/RemoteRecommendationServiceAdapter';
 import type { StudentProfile } from '../types/recommendation.types';
 
 const recommendationRoutes = new Hono();
 
+const getRecommendationService = (c: any): IRecommendationService => {
+  if (c.env?.RECOMMENDATION_SERVICE) {
+    return new RemoteRecommendationServiceAdapter(c.env.RECOMMENDATION_SERVICE);
+  }
+  return new RecommendationEngine(c.env);
+};
+
 // Generate student personalized recommendations
 recommendationRoutes.post('/student', async (c) => {
   const profile = await c.req.json() as StudentProfile;
-  const engine = new RecommendationEngine(c.env);
-  const recs = await engine.getStudentRecommendations(profile);
+  const service = getRecommendationService(c);
+  const recs = await service.getStudentRecommendations(profile);
   return sendSuccess(c, { recommendations: recs }, 200);
 });
 
@@ -23,9 +32,9 @@ recommendationRoutes.post('/planner', async (c) => {
 });
 
 // Retrieve Admin/Teacher reports stubs
-recommendationRoutes.get('/admin', (c) => {
-  const engine = new RecommendationEngine(c.env);
-  const recs = engine.getAdminRecommendations();
+recommendationRoutes.get('/admin', async (c) => {
+  const service = getRecommendationService(c);
+  const recs = await service.getAdminRecommendations();
   return sendSuccess(c, { recommendations: recs }, 200);
 });
 

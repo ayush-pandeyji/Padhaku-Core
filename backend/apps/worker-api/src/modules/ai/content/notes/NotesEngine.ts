@@ -8,7 +8,7 @@ import { IContentPublisher } from '../publisher/IContentPublisher';
 import { LoggerService } from '../../../../lib/logger/logger.service';
 import { ConfigurationService } from '../../../search/config/ConfigurationService';
 import { PromptManager } from '../../prompt/PromptManager';
-import { GeminiService } from '../../gateway/GeminiService';
+import { IHermesService } from '../../services/IHermesService';
 import { INotesEngine } from './INotesEngine';
 
 /**
@@ -18,7 +18,7 @@ import { INotesEngine } from './INotesEngine';
 export class NotesEngine implements INotesEngine {
   constructor(
     private readonly logger: LoggerService,
-    private readonly geminiService: GeminiService,
+    private readonly geminiService: IHermesService,
     private readonly promptManager: PromptManager,
     private readonly contextBuilder: ContentContextBuilder,
     private readonly qualityChecker: BasicContentQualityChecker,

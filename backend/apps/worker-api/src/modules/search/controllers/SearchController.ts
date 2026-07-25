@@ -4,6 +4,8 @@ import { AuthenticationError } from '../../../types/errors.types';
 import { sendSuccess } from '../../../utils/response.utils';
 import { SearchRequestDTO } from '../dto/SearchRequestDTO';
 import { SearchService } from '../services/SearchService';
+import { ISearchService } from '../services/ISearchService';
+import { RemoteSearchServiceAdapter } from '../adapters/RemoteSearchServiceAdapter';
 import { SearchDIContainer } from '../di/SearchDIContainer';
 import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
 
@@ -11,7 +13,7 @@ import { Logger, type LoggerService } from '../../../lib/logger/logger.service';
  * Controller exposing standard REST actions for query, auto-completion, and indexing.
  */
 export class SearchController {
-  private readonly getSearchService: (c: Context) => SearchService;
+  private readonly getSearchService: (c: Context) => ISearchService;
 
   constructor(
     serviceOrProvider?: any,
@@ -22,6 +24,9 @@ export class SearchController {
     } else if (serviceOrProvider) {
       // Backwards compatibility with legacy provider constructors
       this.getSearchService = (c: Context) => {
+        if (c.env?.SEARCH_SERVICE) {
+          return new RemoteSearchServiceAdapter(c.env.SEARCH_SERVICE);
+        }
         const deps = SearchDIContainer.getDependencies(c.env);
         const service = new SearchService(
           deps.searchRepository,
@@ -39,6 +44,9 @@ export class SearchController {
       };
     } else {
       this.getSearchService = (c: Context) => {
+        if (c.env?.SEARCH_SERVICE) {
+          return new RemoteSearchServiceAdapter(c.env.SEARCH_SERVICE);
+        }
         const deps = SearchDIContainer.getDependencies(c.env);
         return new SearchService(
           deps.searchRepository,
