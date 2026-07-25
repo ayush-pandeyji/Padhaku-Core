@@ -1,21 +1,13 @@
 import type { Context } from 'hono';
 import type { AuthPrincipal } from '../../auth/types/auth.types';
 import { sendPaginated, sendSuccess } from '../../utils/response.utils';
-import { ContentVersionRepository } from '../repositories/content-version.repository';
-import { ContentRepository } from '../repositories/content.repository';
-import { CmsService } from '../services/cms.service';
-import { ICmsService } from '../services/ICmsService';
-import { RemoteCmsServiceAdapter } from '../adapters/RemoteCmsServiceAdapter';
+import { ServiceFactory } from '../../lib/service-factory';
+import type { ICmsService } from '../services/ICmsService';
 import type { ContentQueryFilters, ContentType } from '../types/cms.types';
 
 export class CmsController {
   private getCmsService(c: Context): ICmsService {
-    if (c.env?.CMS_SERVICE) {
-      return new RemoteCmsServiceAdapter(c.env.CMS_SERVICE);
-    }
-    const contentRepo = new ContentRepository(c.env.DB);
-    const versionRepo = new ContentVersionRepository(c.env.DB);
-    return new CmsService(contentRepo, versionRepo);
+    return ServiceFactory.getCmsService(c.env);
   }
 
   public createContent = async (c: Context): Promise<Response> => {

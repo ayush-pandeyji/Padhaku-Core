@@ -25,7 +25,7 @@ import { StubLanguageProcessor } from '../currentaffairs/ILanguageProcessor';
 import { CurrentAffairsEngine } from '../currentaffairs/CurrentAffairsEngine';
 import { R2StorageService } from '../../../storage/services/r2.service';
 
-import { RemoteHermesServiceAdapter } from '../adapters/RemoteHermesServiceAdapter';
+import { ServiceFactory } from '../../../lib/service-factory';
 
 /**
  * Manual Dependency Injection Container for the AI Module.
@@ -36,14 +36,15 @@ export class AIContainer {
     const db = env?.DB;
     const kv = env?.KV;
     const bucket = env?.BUCKET;
-    const apiKey = env?.GEMINI_API_KEY ?? '';
 
     const logger = Logger;
     const configService = new ConfigurationService(env);
-    const geminiService = env?.HERMES_SERVICE
-      ? new RemoteHermesServiceAdapter(env.HERMES_SERVICE)
-      : new GeminiService(apiKey, logger);
+    // ServiceFactory resolves: HERMES_SERVICE binding → RemoteHermesServiceAdapter
+    //                          GEMINI_API_KEY present → GeminiService
+    //                          Neither                → LocalHermesAdapter (503 stub)
+    const geminiService = ServiceFactory.getHermesService(env);
     const promptManager = new PromptManager(logger);
+
 
     // Resolve search dependencies for ContentContextBuilder
     const searchDeps = SearchDIContainer.getDependencies(env);
