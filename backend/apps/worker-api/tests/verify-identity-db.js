@@ -275,10 +275,19 @@ console.log('');
 // 6. Rollback testing
 console.log('--- Category 6: Complete Migration Teardown and Re-apply ---');
 const teardownSQL = `
+  DROP TABLE IF EXISTS stream_sessions;
+  DROP TABLE IF EXISTS system_alerts;
+  DROP TABLE IF EXISTS health_snapshots;
+  DROP TABLE IF EXISTS error_logs;
+  DROP TABLE IF EXISTS worker_logs;
+  DROP TABLE IF EXISTS analytics_monthly;
+  DROP TABLE IF EXISTS analytics_weekly;
+  DROP TABLE IF EXISTS analytics_daily;
+  DROP TABLE IF EXISTS analytics_events;
+  DROP TABLE IF EXISTS email_logs;
+  DROP TABLE IF EXISTS notification_preferences;
+  DROP TABLE IF EXISTS notifications;
   DROP TABLE IF EXISTS teacher_class_analytics;
-  DROP TABLE IF EXISTS engagement_leaderboards;
-  DROP TABLE IF EXISTS weekly_reports;
-  DROP TABLE IF EXISTS realtime_notifications;
   DROP TABLE IF EXISTS student_badges;
   DROP TABLE IF EXISTS student_achievements;
   DROP TABLE IF EXISTS student_gamification_profiles;

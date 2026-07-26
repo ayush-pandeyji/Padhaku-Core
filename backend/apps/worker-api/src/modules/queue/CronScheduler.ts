@@ -1,6 +1,9 @@
 // src/modules/queue/CronScheduler.ts
 import { Logger } from '../../lib/logger/logger.service';
 import type { Env } from '../../types/env.types';
+import { RealtimeRepository } from '../realtime/repositories/RealtimeRepository';
+import { EngagementAnalytics } from '../realtime/services/EngagementAnalytics';
+import { HealthMonitor } from '../realtime/services/HealthMonitor';
 
 export class CronScheduler {
   private static readonly logger = Logger;
@@ -70,6 +73,10 @@ export class CronScheduler {
 
   private static async dailyAnalyticsAggregation(env: Env): Promise<void> {
     this.logger.info('CronScheduler: [Daily Analytics] Aggregating core metrics to long-term storage...');
+    const repo = new RealtimeRepository(this.logger, env.DB);
+    const analytics = new EngagementAnalytics(this.logger, repo);
+    const todayStr = new Date().toISOString().substring(0, 10);
+    await analytics.compileDailySummary(todayStr);
   }
 
   private static async cacheCleanup(env: Env): Promise<void> {
@@ -94,5 +101,8 @@ export class CronScheduler {
 
   private static async healthMonitoringCheck(env: Env): Promise<void> {
     this.logger.info('CronScheduler: [Health Check] Pinging backend services and logging dependency status...');
+    const repo = new RealtimeRepository(this.logger, env.DB);
+    const monitor = new HealthMonitor(this.logger, repo);
+    await monitor.evaluateHealth(env);
   }
 }

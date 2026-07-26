@@ -7,6 +7,9 @@ import type { RealtimeNotificationService } from '../services/RealtimeNotificati
 import type { WeeklyDigestService } from '../services/WeeklyDigestService';
 import type { GamificationService } from '../services/GamificationService';
 import type { TeacherDashboardService } from '../services/TeacherDashboardService';
+import type { EmailService } from '../services/EmailService';
+import type { EngagementAnalytics } from '../services/EngagementAnalytics';
+import type { HealthMonitor } from '../services/HealthMonitor';
 import type { RealtimeRepository } from '../repositories/RealtimeRepository';
 
 export class RealtimeController {
@@ -17,6 +20,9 @@ export class RealtimeController {
     private readonly digestService: WeeklyDigestService,
     private readonly gamification: GamificationService,
     private readonly teacherDashboard: TeacherDashboardService,
+    private readonly emailService: EmailService,
+    private readonly analytics: EngagementAnalytics,
+    private readonly health: HealthMonitor,
     private readonly repository: RealtimeRepository,
   ) {}
 
@@ -28,7 +34,6 @@ export class RealtimeController {
     const writer = writable.getWriter();
     const encoder = new TextEncoder();
 
-    // Consume generator asynchronously
     (async () => {
       try {
         for await (const chunk of generator) {
@@ -55,33 +60,78 @@ export class RealtimeController {
 
   async streamChat(c: Context): Promise<Response> {
     const body = await c.req.json();
+    const studentId = body.studentId || 'system-student';
     const signal = c.req.raw.signal;
-    const generator = this.streamService.streamExplanation(body.message || body.query, 'Chat Context', signal);
+    const generator = this.streamService.streamExplanation(studentId, body.message || body.query, 'Chat Context', 'chat', signal);
     return this.sseResponse(generator, signal);
   }
 
   async streamTutor(c: Context): Promise<Response> {
     const body = await c.req.json();
+    const studentId = body.studentId || 'system-student';
     const signal = c.req.raw.signal;
-    const generator = this.streamService.streamExplanation(body.query, `Tutor Context: Subject=${body.subject || 'General'}`, signal);
+    const generator = this.streamService.streamExplanation(studentId, body.query, `Tutor: Subject=${body.subject || 'General'}`, 'tutor', signal);
     return this.sseResponse(generator, signal);
   }
 
   async streamExplain(c: Context): Promise<Response> {
     const body = await c.req.json();
+    const studentId = body.studentId || 'system-student';
     const signal = c.req.raw.signal;
-    const generator = this.streamService.streamExplanation(body.query, 'Explain Context', signal);
+    const generator = this.streamService.streamExplanation(studentId, body.query, 'Explanation Detail', 'tutor', signal);
     return this.sseResponse(generator, signal);
   }
 
   async streamSolve(c: Context): Promise<Response> {
     const body = await c.req.json();
+    const studentId = body.studentId || 'system-student';
     const signal = c.req.raw.signal;
-    const generator = this.streamService.streamExplanation(body.query, 'Solve Formula Context', signal);
+    const generator = this.streamService.streamExplanation(studentId, body.query, 'Numerical Solve step-by-step', 'doubt', signal);
     return this.sseResponse(generator, signal);
   }
 
-  // --- Multiplayer Quiz ---
+  // --- Notification Preferences ---
+
+  async updateNotificationPreferences(c: Context): Promise<Response> {
+    const body = await c.req.json();
+    const studentId = body.studentId || 'system-student';
+    await this.repository.createNotificationPreference(studentId, body.notificationType, body.priority, body.digestMode ? 1 : 0);
+    return c.json({ success: true });
+  }
+
+  async getNotificationPreferences(c: Context): Promise<Response> {
+    const studentId = c.req.query('studentId') || 'system-student';
+    const prefs = await this.repository.getNotificationPreferences(studentId);
+    return c.json({ preferences: prefs });
+  }
+
+  // --- Email Platform ---
+
+  async sendEmail(c: Context): Promise<Response> {
+    const body = await c.req.json();
+    const logId = await this.emailService.sendEmail(
+      body.studentId || null,
+      body.recipient,
+      body.emailType || 'welcome',
+      body.subject || 'Welcome to Padhaku Portal',
+      body.templateData || {},
+    );
+    return c.json({ logId, status: 'queued' });
+  }
+
+  // --- Observability & Monitoring ---
+
+  async checkHealth(c: Context): Promise<Response> {
+    const healthResult = await this.health.evaluateHealth(c.env);
+    const status = healthResult.overallStatus === 'healthy' ? 200 : 500;
+    return c.json(healthResult, status);
+  }
+
+  async liveness(c: Context): Promise<Response> {
+    return c.text('OK');
+  }
+
+  // --- Retained Multiplayer & Streak ---
 
   async createRoom(c: Context): Promise<Response> {
     const body = await c.req.json();
@@ -109,15 +159,11 @@ export class RealtimeController {
     return c.json(result);
   }
 
-  // --- Gamification ---
-
   async recordDailyActivity(c: Context): Promise<Response> {
     const body = await c.req.json();
     const profile = await this.gamification.recordDailyActivity(body.studentId || 'stud_123');
     return c.json({ profile });
   }
-
-  // --- Student Dashboard ---
 
   async getDashboard(c: Context): Promise<Response> {
     const studentId = c.req.query('studentId') || 'stud_123';
@@ -131,12 +177,9 @@ export class RealtimeController {
     });
   }
 
-  // --- Teacher Dashboard ---
-
   async compileClassAnalytics(c: Context): Promise<Response> {
     const teacherId = c.req.query('teacherId') || 'teach_123';
     const classId = c.req.query('classId') || 'class_1';
-
     const analytics = await this.teacherDashboard.compileClassAnalytics(teacherId, classId);
     return c.json({ analytics });
   }

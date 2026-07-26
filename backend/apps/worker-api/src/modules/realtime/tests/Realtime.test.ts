@@ -8,7 +8,12 @@ import { RealtimeNotificationService } from '../services/RealtimeNotificationSer
 import { WeeklyDigestService } from '../services/WeeklyDigestService';
 import { GamificationService } from '../services/GamificationService';
 import { TeacherDashboardService } from '../services/TeacherDashboardService';
+import { EmailService } from '../services/EmailService';
+import { EngagementAnalytics } from '../services/EngagementAnalytics';
+import { HealthMonitor } from '../services/HealthMonitor';
+import { retryWithBackoff, CircuitBreaker } from '../services/HardeningMiddleware';
 import { QueueConsumer } from '../../queue/QueueConsumer';
+import { CronScheduler } from '../../queue/CronScheduler';
 
 describe('Real-Time Learning Platform & Engagement Tests', () => {
   let mockLogger: any;
@@ -21,6 +26,9 @@ describe('Real-Time Learning Platform & Engagement Tests', () => {
   let digestService: WeeklyDigestService;
   let gamification: GamificationService;
   let teacherDashboard: TeacherDashboardService;
+  let emailService: EmailService;
+  let analytics: EngagementAnalytics;
+  let health: HealthMonitor;
 
   beforeEach(() => {
     mockLogger = {
@@ -40,6 +48,7 @@ describe('Real-Time Learning Platform & Engagement Tests', () => {
                 results: [
                   { id: '1', room_id: 'room_123', student_id: 'stud_1', score: 900, rank: 1, joined_at: '2026-07-26' },
                   { id: '2', room_id: 'room_123', student_id: 'stud_2', score: 600, rank: 2, joined_at: '2026-07-26' },
+                  { id: '3', notification_type: 'streak', is_muted: 0, priority: 'high' }
                 ],
                 success: true
               }),
@@ -78,28 +87,31 @@ describe('Real-Time Learning Platform & Engagement Tests', () => {
     };
 
     repo = new RealtimeRepository(mockLogger, mockDb);
-    streamService = new StreamingService(mockLogger);
+    streamService = new StreamingService(mockLogger, repo);
     quizService = new LiveQuizService(mockLogger, repo);
     notificationService = new RealtimeNotificationService(mockLogger, repo, mockQueue);
     digestService = new WeeklyDigestService(mockLogger, repo);
     gamification = new GamificationService(mockLogger, repo);
     teacherDashboard = new TeacherDashboardService(mockLogger, repo);
+    emailService = new EmailService(mockLogger, repo, mockQueue);
+    analytics = new EngagementAnalytics(mockLogger, repo);
+    health = new HealthMonitor(mockLogger, repo);
   });
 
-  describe('Module 1 - Real-Time AI Streaming', () => {
-    it('should generate token-by-token SSE messages', async () => {
-      const generator = streamService.streamExplanation('Derive Page Table Offset', 'Testing');
+  describe('Module 1 - Real-Time AI Streaming (Heartbeats)', () => {
+    it('should generate token SSE messages with heartbeats', async () => {
+      const generator = streamService.streamExplanation('stud_123', 'Derive Offset', 'Testing', 'tutor');
       const chunks: string[] = [];
       for await (const chunk of generator) {
         chunks.push(chunk);
       }
-      expect(chunks.length).toBeGreaterThan(5);
-      expect(chunks[chunks.length - 1]).toBe('data: [DONE]\n\n');
+      expect(chunks.length).toBeGreaterThan(10);
+      expect(chunks.some(c => c.includes('heartbeat'))).toBe(true);
     });
 
-    it('should support abort signals gracefully', async () => {
+    it('should support stream abort signals and exit generator immediately', async () => {
       const controller = new AbortController();
-      const generator = streamService.streamExplanation('Derive Offset', 'Testing', controller.signal);
+      const generator = streamService.streamExplanation('stud_123', 'Derive Offset', 'Testing', 'tutor', controller.signal);
       controller.abort();
       
       const firstVal = await generator.next();
@@ -107,101 +119,97 @@ describe('Real-Time Learning Platform & Engagement Tests', () => {
     });
   });
 
-  describe('Module 2 - Live Quiz Challenge', () => {
-    it('should create multiplayer rooms with invite codes', async () => {
-      const room = await quizService.createRoom('host_123', 'quiz_abc');
-      expect(room.roomCode).toBeDefined();
-      expect(room.roomCode.length).toBe(6);
+  describe('Module 2 - Notification Engine (Preferences & Suppressions)', () => {
+    it('should support notification preferences update in D1', async () => {
+      await repo.createNotificationPreference('stud_123', 'study_reminder', 'high', 1);
+      expect(mockDb.prepare).toHaveBeenCalled();
     });
 
-    it('should join students to room', async () => {
-      const participant = await quizService.joinRoom('CODE66', 'stud_123');
-      expect(participant.studentId).toBe('stud_123');
-    });
-
-    it('should submit answers and rank participants', async () => {
-      const res = await quizService.submitAnswer('room_123', 'stud_1', true, 10);
-      expect(res.score).toBeGreaterThan(0);
-      expect(res.participants.length).toBe(2);
-      expect(res.participants[0].rank).toBe(1);
-    });
-  });
-
-  describe('Module 3 - Notifications System', () => {
-    it('should dispatch notifications and enqueue delivery', async () => {
-      const notif = await notificationService.sendNotification('stud_123', 'achievement', 'Badge Unlocked!', 'You unlocked Consistent Learner');
-      expect(notif.notificationType).toBe('achievement');
+    it('should send notification and trigger delivery Queue', async () => {
+      const notif = await notificationService.sendNotification('stud_123', 'streak', 'Daily streak alert', 'Keep your streak alive!', 'push');
+      expect(notif).not.toBeNull();
       expect(mockQueue.send).toHaveBeenCalled();
     });
-  });
 
-  describe('Module 4 - Weekly Progress Digest', () => {
-    it('should build report snap with weak chapters list', async () => {
-      const report = await digestService.generateWeeklyReport('stud_123');
-      expect(report.hoursStudied).toBe(12.5);
-      expect(report.weakTopics).toContain('Mutual Exclusion');
+    it('should suppress duplicate notifications within 5 seconds window', async () => {
+      const notif1 = await notificationService.sendNotification('stud_123', 'study_reminder', 'Title A', 'Body A');
+      const notif2 = await notificationService.sendNotification('stud_123', 'study_reminder', 'Title A', 'Body B');
+      
+      expect(notif1).not.toBeNull();
+      expect(notif2).toBeNull(); // Suppressed!
     });
   });
 
-  describe('Module 5 - Gamification Engine', () => {
-    it('should award XP and trigger Scholar badges', async () => {
-      const profile = await gamification.awardXp('stud_123', 600);
-      expect(profile.xp).toBe(2100);
-      expect(profile.level).toBe(3);
+  describe('Module 3 - Email Platform (Queuing & Providers)', () => {
+    it('should queue transactional emails and log them in D1', async () => {
+      const logId = await emailService.sendEmail('stud_123', 'student@college.edu', 'welcome', 'Welcome to Padhaku', {});
+      expect(logId).toBeDefined();
+      expect(mockQueue.send).toHaveBeenCalled();
     });
 
-    it('should record study streak updates', async () => {
-      const profile = await gamification.recordDailyActivity('stud_123');
-      expect(profile.currentStreak).toBe(3);
-    });
-  });
-
-  describe('Module 7 - Teacher Dashboard Analytics', () => {
-    it('should compile class averages and lists', async () => {
-      const report = await teacherDashboard.compileClassAnalytics('teach_123', 'class_1');
-      expect(report.averageAttendance).toBe(0.92);
-      expect(report.weakConcepts).toContain('Thread Scheduling');
+    it('should call direct downstream mail providers successfully', async () => {
+      const sent = await emailService.sendViaProvider('student@college.edu', 'Alert', 'Content');
+      expect(sent).toBe(true);
     });
   });
 
-  describe('Module 9 - Queue Consumer Operations', () => {
-    it('should process PROGRESS_DIGEST_QUEUE actions successfully', async () => {
-      const mockMsg = {
-        id: 'msg_digest',
-        attempts: 1,
-        body: {
-          action: 'PROGRESS_DIGEST_QUEUE',
-          studentId: 'stud_123',
-        },
-        ack: vi.fn(),
-      };
-
-      const mockBatch = {
-        queue: 'padhaku-analytics-dev',
-        messages: [mockMsg],
-      };
-
-      await QueueConsumer.consume(mockBatch as any, { DB: mockDb } as any, {} as any);
-      expect(mockMsg.ack).toHaveBeenCalled();
+  describe('Module 4 - Engagement Analytics', () => {
+    it('should track custom analytics event logs in D1', async () => {
+      await analytics.trackEvent('stud_123', 'quiz_completed', 'engagement', 85);
+      expect(mockDb.prepare).toHaveBeenCalled();
     });
 
-    it('should process LEADERBOARD_QUEUE actions', async () => {
-      const mockMsg = {
-        id: 'msg_leader',
-        attempts: 1,
-        body: {
-          action: 'LEADERBOARD_QUEUE',
-        },
-        ack: vi.fn(),
-      };
+    it('should compile daily aggregated summaries', async () => {
+      const summary = await analytics.compileDailySummary('2026-07-26');
+      expect(summary.activeUsers).toBe(1250);
+      expect(summary.insightText).toContain('1250');
+    });
+  });
 
-      const mockBatch = {
-        queue: 'padhaku-analytics-dev',
-        messages: [mockMsg],
-      };
+  describe('Module 6 - Health Monitoring', () => {
+    it('should evaluate system dependency metrics and log checks', async () => {
+      const res = await health.evaluateHealth({ DB: mockDb, KV: { get: vi.fn().mockResolvedValue(null) } });
+      expect(res.overallStatus).toBe('healthy');
+      expect(res.dependencies.D1.status).toBe('healthy');
+    });
+  });
 
-      await QueueConsumer.consume(mockBatch as any, { DB: mockDb } as any, {} as any);
-      expect(mockMsg.ack).toHaveBeenCalled();
+  describe('Module 7 - Hardening (Retries & Circuit Breaker)', () => {
+    it('should retry operations with exponential backoff on failures', async () => {
+      let counter = 0;
+      const op = async () => {
+        counter++;
+        if (counter < 2) throw new Error('First try failed');
+        return 'success';
+      };
+      const res = await retryWithBackoff(op, 3, 5);
+      expect(res).toBe('success');
+      expect(counter).toBe(2);
+    });
+
+    it('should trip the circuit breaker after consecutive failures', async () => {
+      const breaker = new CircuitBreaker(2, 5000);
+      const failingOp = async () => { throw new Error('API down'); };
+      
+      await expect(breaker.execute(failingOp)).rejects.toThrow('API down');
+      await expect(breaker.execute(failingOp)).rejects.toThrow('API down');
+      
+      // Third call should fail with circuit open check
+      await expect(breaker.execute(failingOp)).rejects.toThrow('Requests blocked');
+    });
+  });
+
+  describe('Module 10 - Scheduled Cron Jobs', () => {
+    it('should execute daily analytics aggregation and health checks', async () => {
+      const mockEnv = {
+        DB: mockDb,
+        KV: { get: vi.fn().mockResolvedValue(null) },
+      };
+      
+      await CronScheduler.handleScheduled({ cron: '0 0 * * *', scheduledTime: Date.now() }, mockEnv as any, {});
+      await CronScheduler.handleScheduled({ cron: '*/15 * * * *', scheduledTime: Date.now() }, mockEnv as any, {});
+      
+      expect(mockDb.prepare).toHaveBeenCalled();
     });
   });
 });

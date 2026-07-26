@@ -196,12 +196,12 @@ export class RealtimeRepository {
 
   // --- Notifications ---
 
-  async createNotification(notif: Omit<RealtimeNotification, 'id' | 'createdAt' | 'isRead'>): Promise<RealtimeNotification> {
+  async createNotification(notif: Omit<RealtimeNotification, 'id' | 'createdAt' | 'isRead' | 'archived'>): Promise<RealtimeNotification> {
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
     const query = `
-      INSERT INTO realtime_notifications (id, student_id, notification_type, title, body, is_read, delivered_via, created_at)
-      VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+      INSERT INTO notifications (id, student_id, notification_type, title, body, is_read, archived, delivered_via, created_at)
+      VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?)
     `;
     await this.db
       .prepare(query)
@@ -212,13 +212,14 @@ export class RealtimeRepository {
       id,
       ...notif,
       isRead: false,
+      archived: false,
       createdAt: now,
     };
   }
 
   async getNotifications(studentId: string): Promise<RealtimeNotification[]> {
     const { results } = await this.db
-      .prepare('SELECT * FROM realtime_notifications WHERE student_id = ? ORDER BY created_at DESC')
+      .prepare('SELECT * FROM notifications WHERE student_id = ? ORDER BY created_at DESC')
       .bind(studentId)
       .all();
     return (results || []).map((r: any) => ({
@@ -228,6 +229,7 @@ export class RealtimeRepository {
       title: r.title,
       body: r.body,
       isRead: r.is_read === 1,
+      archived: r.archived === 1,
       deliveredVia: r.delivered_via,
       createdAt: r.created_at,
     }));
@@ -293,5 +295,124 @@ export class RealtimeRepository {
       ...analytics,
       updatedAt: now,
     };
+  }
+
+  // --- NEW PRODUCTION METHODS ---
+
+  async createNotificationPreference(studentId: string, type: string, priority = 'medium', digest = 0): Promise<void> {
+    const query = `
+      INSERT INTO notification_preferences (id, student_id, notification_type, priority, digest_mode, is_muted)
+      VALUES (?, ?, ?, ?, ?, 0)
+      ON CONFLICT(student_id, notification_type) DO UPDATE SET
+        priority = excluded.priority,
+        digest_mode = excluded.digest_mode
+    `;
+    await this.db.prepare(query).bind(crypto.randomUUID(), studentId, type, priority, digest).run();
+  }
+
+  async getNotificationPreferences(studentId: string): Promise<any[]> {
+    const { results } = await this.db
+      .prepare('SELECT * FROM notification_preferences WHERE student_id = ?')
+      .bind(studentId)
+      .all();
+    return results || [];
+  }
+
+  async logEmail(studentId: string | null, type: string, recipient: string, status = 'queued'): Promise<string> {
+    const id = crypto.randomUUID();
+    const query = `
+      INSERT INTO email_logs (id, student_id, email_type, recipient, status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `;
+    await this.db.prepare(query).bind(id, studentId, type, recipient, status, new Date().toISOString()).run();
+    return id;
+  }
+
+  async logAnalyticsEvent(studentId: string | null, type: string, category: string, textVal?: string, numVal?: number): Promise<void> {
+    const query = `
+      INSERT INTO analytics_events (id, student_id, event_type, category, value_text, value_numeric, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+    await this.db.prepare(query).bind(crypto.randomUUID(), studentId, type, category, textVal ?? null, numVal ?? null, new Date().toISOString()).run();
+  }
+
+  async aggregateDaily(dayDate: string, studyHours: number, activeUsers: number, aiReqs: number, errors: number): Promise<void> {
+    const query = `
+      INSERT INTO analytics_daily (id, day_date, study_hours, active_users_count, ai_requests_count, error_count)
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(day_date) DO UPDATE SET
+        study_hours = excluded.study_hours,
+        active_users_count = excluded.active_users_count,
+        ai_requests_count = excluded.ai_requests_count,
+        error_count = excluded.error_count
+    `;
+    await this.db.prepare(query).bind(crypto.randomUUID(), dayDate, studyHours, activeUsers, aiReqs, errors).run();
+  }
+
+  async logWorkerEvent(log: any): Promise<void> {
+    const query = `
+      INSERT INTO worker_logs (
+        id, request_id, user_id, log_level, worker_name, module_name,
+        latency_ms, status_code, ip, country, ai_provider, prompt_tokens, completion_tokens, cache_hit_ratio, message, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    await this.db
+      .prepare(query)
+      .bind(
+        crypto.randomUUID(),
+        log.requestId ?? null,
+        log.userId ?? null,
+        log.logLevel,
+        log.workerName,
+        log.moduleName,
+        log.latencyMs ?? 0,
+        log.statusCode ?? null,
+        log.ip ?? null,
+        log.country ?? null,
+        log.aiProvider ?? null,
+        log.promptTokens ?? 0,
+        log.completionTokens ?? 0,
+        log.cacheHitRatio ?? 0.0,
+        log.message,
+        new Date().toISOString(),
+      )
+      .run();
+  }
+
+  async logErrorEvent(err: any): Promise<void> {
+    const query = `
+      INSERT INTO error_logs (id, request_id, user_id, error_type, message, stack_trace, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+    await this.db
+      .prepare(query)
+      .bind(crypto.randomUUID(), err.requestId ?? null, err.userId ?? null, err.errorType, err.message, err.stackTrace ?? null, new Date().toISOString())
+      .run();
+  }
+
+  async recordHealth(component: string, status: string, latency: number, errMsg?: string): Promise<void> {
+    const query = `
+      INSERT INTO health_snapshots (id, component_name, status, latency_ms, error_message, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `;
+    await this.db.prepare(query).bind(crypto.randomUUID(), component, status, latency, errMsg ?? null, new Date().toISOString()).run();
+  }
+
+  async raiseAlert(level: string, message: string): Promise<void> {
+    const query = `
+      INSERT INTO system_alerts (id, alert_level, message, resolved, created_at)
+      VALUES (?, ?, ?, 0, ?)
+    `;
+    await this.db.prepare(query).bind(crypto.randomUUID(), level, message, new Date().toISOString()).run();
+  }
+
+  async createStream(studentId: string, type: string): Promise<string> {
+    const id = crypto.randomUUID();
+    const query = `
+      INSERT INTO stream_sessions (id, student_id, session_type, token_count, created_at)
+      VALUES (?, ?, ?, 0, ?)
+    `;
+    await this.db.prepare(query).bind(id, studentId, type, new Date().toISOString()).run();
+    return id;
   }
 }

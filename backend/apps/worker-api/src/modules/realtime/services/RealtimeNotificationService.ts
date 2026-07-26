@@ -5,6 +5,8 @@ import type { RealtimeRepository } from '../repositories/RealtimeRepository';
 import type { RealtimeNotification } from '../types/realtime.types';
 
 export class RealtimeNotificationService {
+  private deduplicationCache = new Map<string, number>();
+
   constructor(
     private readonly logger: LoggerService,
     private readonly repository: RealtimeRepository,
@@ -12,7 +14,7 @@ export class RealtimeNotificationService {
   ) {}
 
   /**
-   * Dispatches a notification, persisting in D1 and queueing asynchronous delivery.
+   * Dispatches a notification, checking deduplication, priorities, and preferences.
    */
   async sendNotification(
     studentId: string,
@@ -20,9 +22,28 @@ export class RealtimeNotificationService {
     title: string,
     body: string,
     via: RealtimeNotification['deliveredVia'] = 'in-app',
-  ): Promise<RealtimeNotification> {
-    this.logger.info('RealtimeNotificationService: sending notification', { studentId, type });
+  ): Promise<RealtimeNotification | null> {
+    this.logger.info('RealtimeNotificationService: initiating send flow', { studentId, type });
 
+    // 1. Deduplication Check (throttle same notification type/title within last 5 seconds)
+    const dupKey = `${studentId}:${type}:${title}`;
+    const nowTimestamp = Date.now();
+    const lastSent = this.deduplicationCache.get(dupKey);
+    if (lastSent && nowTimestamp - lastSent < 5000) {
+      this.logger.warn('RealtimeNotificationService: Suppressing duplicate notification request', { dupKey });
+      return null;
+    }
+    this.deduplicationCache.set(dupKey, nowTimestamp);
+
+    // 2. Fetch User Preferences
+    const prefs = await this.repository.getNotificationPreferences(studentId);
+    const specificPref = prefs.find(p => p.notification_type === type);
+    if (specificPref?.is_muted === 1) {
+      this.logger.info('RealtimeNotificationService: Notification delivery muted by user preferences', { studentId, type });
+      return null;
+    }
+
+    // 3. Persist in D1
     const notif = await this.repository.createNotification({
       studentId,
       notificationType: type,
@@ -31,12 +52,13 @@ export class RealtimeNotificationService {
       deliveredVia: via,
     });
 
-    // Enqueue if queue binding is present
+    // 4. Enqueue to delivery queue if active
     if (this.notificationQueue) {
       await this.notificationQueue.send({
         action: 'NOTIFICATION_QUEUE',
         notificationId: notif.id,
         studentId,
+        priority: specificPref?.priority || 'medium',
       });
     }
 
