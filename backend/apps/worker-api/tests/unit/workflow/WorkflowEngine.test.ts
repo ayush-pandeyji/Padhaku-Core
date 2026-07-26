@@ -6,19 +6,14 @@ import { QueueManager } from '../../../src/modules/workflow/QueueManager';
 import { WorkflowDefinition } from '../../../src/modules/workflow/types/workflow.types';
 
 describe('Workflow & Automation Engine Unit Tests', () => {
-  
   it('should evaluate trigger conditions successfully', async () => {
     const engine = new WorkflowEngine();
     const wf: WorkflowDefinition = {
       id: 'wf_test',
       name: 'Test Branch Filter',
       trigger: 'manual',
-      conditions: [
-        { field: 'branch', operator: 'equals', value: 'CSE' }
-      ],
-      actions: [
-        { type: 'publish_cms' }
-      ]
+      conditions: [{ field: 'branch', operator: 'equals', value: 'CSE' }],
+      actions: [{ type: 'publish_cms' }],
     };
 
     // Case A: Condition matches
@@ -34,7 +29,7 @@ describe('Workflow & Automation Engine Unit Tests', () => {
 
   it('should respect holiday skip policies in WorkflowScheduler', () => {
     const scheduler = new WorkflowScheduler();
-    
+
     // Day matches a public holiday: Independence Day 2026-08-15
     const holidayDate = new Date('2026-08-15T10:00:00Z');
     const shouldRunOnHoliday = scheduler.shouldExecute('0 10 * * *', 'UTC', true, holidayDate);
@@ -70,7 +65,7 @@ describe('Workflow & Automation Engine Unit Tests', () => {
 
   it('should queue actions with QueueManager', async () => {
     const mockQueue = {
-      send: vi.fn().mockResolvedValue(undefined)
+      send: vi.fn().mockResolvedValue(undefined),
     };
     const manager = new QueueManager(mockQueue);
 

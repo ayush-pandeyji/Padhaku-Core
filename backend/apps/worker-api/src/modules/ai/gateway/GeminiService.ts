@@ -48,11 +48,14 @@ export class GeminiService implements IHermesService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        this.logger.error('Gemini API returned error response', { status: response.status, errorText });
+        this.logger.error('Gemini API returned error response', {
+          status: response.status,
+          errorText,
+        });
         throw new Error(`Gemini API Error (HTTP ${response.status}): ${errorText}`);
       }
 
-      const data = await response.json() as any;
+      const data = (await response.json()) as any;
       const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
       if (!generatedText) {
@@ -62,7 +65,9 @@ export class GeminiService implements IHermesService {
 
       return generatedText;
     } catch (error) {
-      this.logger.error('Failed to communicate with Gemini API', { error: error instanceof Error ? error.message : String(error) });
+      this.logger.error('Failed to communicate with Gemini API', {
+        error: error instanceof Error ? error.message : String(error),
+      });
       throw error;
     }
   }

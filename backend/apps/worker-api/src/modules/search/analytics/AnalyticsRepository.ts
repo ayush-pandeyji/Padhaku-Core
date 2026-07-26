@@ -38,7 +38,7 @@ export class AnalyticsRepository {
           `INSERT INTO search_query_logs (
             id, query, user_id, platform_id, search_time,
             execution_time_ms, result_count, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           event.id,
@@ -48,7 +48,7 @@ export class AnalyticsRepository {
           event.timestamp,
           event.latencyMs ?? 0,
           resultCount,
-          createdAt
+          createdAt,
         )
         .run();
     } catch (err) {
@@ -74,7 +74,7 @@ export class AnalyticsRepository {
             COUNT(*) as total_searches,
             AVG(execution_time_ms) as avg_latency
            FROM search_query_logs 
-           WHERE search_time >= ?`
+           WHERE search_time >= ?`,
         )
         .bind(sinceTimestamp)
         .first<{ total_searches: number; avg_latency: number | null }>();
@@ -86,7 +86,7 @@ export class AnalyticsRepository {
            WHERE search_time >= ?
            GROUP BY query 
            ORDER BY count DESC 
-           LIMIT 5`
+           LIMIT 5`,
         )
         .bind(sinceTimestamp)
         .all<{ query: string; count: number }>();

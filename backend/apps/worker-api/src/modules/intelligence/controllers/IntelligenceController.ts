@@ -26,7 +26,11 @@ export class IntelligenceController {
 
     const file = body.file;
     if (!file || !(file instanceof File)) {
-      throw new ValidationError('A valid multipart "file" form field is required.', undefined, 'MISSING_UPLOAD_FILE');
+      throw new ValidationError(
+        'A valid multipart "file" form field is required.',
+        undefined,
+        'MISSING_UPLOAD_FILE',
+      );
     }
 
     const validatedOptions = uploadOptionsSchema.parse(body);
@@ -40,7 +44,7 @@ export class IntelligenceController {
         buffer,
       },
       validatedOptions,
-      principal.userId
+      principal.userId,
     );
 
     return sendSuccess(c, result, 202);

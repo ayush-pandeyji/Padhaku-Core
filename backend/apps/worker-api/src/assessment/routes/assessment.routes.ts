@@ -69,6 +69,7 @@ assessment.post(
   quizCtrl.createQuiz,
 );
 assessment.get('/quizzes', quizCtrl.listQuizzes);
+assessment.get('/quizzes/:id', authGuard, validate({ param: idParamSchema }), quizCtrl.getQuiz);
 assessment.post('/daily-challenge', authGuard, quizCtrl.getDailyChallenge);
 assessment.post('/mock-test', authGuard, requireRole('teacher', 'admin'), quizCtrl.createMockTest);
 

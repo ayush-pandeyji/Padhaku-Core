@@ -3,7 +3,12 @@ import { HTTPException } from 'hono/http-exception';
 import type { StatusCode } from 'hono/utils/http-status';
 import { Logger } from '../lib/logger/logger.service';
 import type { CustomVariables, Env } from '../types/env.types';
-import { BaseError, ConfigurationError, RateLimitError, ValidationError } from '../types/errors.types';
+import {
+  BaseError,
+  ConfigurationError,
+  RateLimitError,
+  ValidationError,
+} from '../types/errors.types';
 
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 

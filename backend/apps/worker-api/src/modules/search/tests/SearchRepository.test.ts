@@ -6,7 +6,11 @@ import type { SearchDocument } from '../models/SearchDocument';
 describe('SearchRepository Layer', () => {
   const mockProvider: ISearchProvider = {
     name: 'mock',
-    search: vi.fn().mockResolvedValue([{ id: 'res_1', entityType: 'note', title: 'Test Note', score: 1.0, payload: {} }]),
+    search: vi
+      .fn()
+      .mockResolvedValue([
+        { id: 'res_1', entityType: 'note', title: 'Test Note', score: 1.0, payload: {} },
+      ]),
     index: vi.fn().mockResolvedValue(undefined),
     update: vi.fn().mockResolvedValue(undefined),
     delete: vi.fn().mockResolvedValue(undefined),

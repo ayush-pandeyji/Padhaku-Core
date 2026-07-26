@@ -53,4 +53,32 @@ export class QuizController {
     );
     return sendSuccess(c, { quiz }, 201);
   };
+
+  public getQuiz = async (c: Context): Promise<Response> => {
+    const id = c.req.param('id') || '';
+    const service = this.getService(c);
+    const quiz = await service.getQuizById(id);
+
+    const questions = await c.env.DB.prepare(`
+      SELECT * FROM quiz_questions WHERE quiz_id = ?
+    `)
+      .bind(id)
+      .all();
+
+    const mappedQuestions = [];
+    for (const q of questions.results as any[]) {
+      const options = await c.env.DB.prepare(`
+        SELECT id, option_text, is_correct, explanation FROM question_options WHERE question_id = ?
+      `)
+        .bind(q.id)
+        .all();
+
+      mappedQuestions.push({
+        ...q,
+        options: options.results,
+      });
+    }
+
+    return sendSuccess(c, { quiz: { ...quiz, questions: mappedQuestions } }, 200);
+  };
 }

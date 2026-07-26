@@ -12,7 +12,6 @@ import { SearchService } from '../services/SearchService';
 import { ServiceFactory } from '../../../lib/service-factory';
 import { searchSanitizationMiddleware } from '../middlewares/SearchMiddleware';
 
-
 /**
  * Exposes Search HTTP routes secured by auth guards.
  * Supports legacy mock provider injection for test harness compatibility.
@@ -21,9 +20,10 @@ export function createSearchRoutes(
   providerOrName?: any,
 ): Hono<{ Bindings: Env; Variables: CustomVariables }> {
   if (providerOrName) {
-    const provider = typeof providerOrName === 'string'
-      ? SearchProviderFactory.getProvider(providerOrName)
-      : providerOrName;
+    const provider =
+      typeof providerOrName === 'string'
+        ? SearchProviderFactory.getProvider(providerOrName)
+        : providerOrName;
 
     const getSearchService = (c: any): any => {
       if (c.env?.SEARCH_SERVICE) {
@@ -52,7 +52,12 @@ export function createSearchRoutes(
 
     router.use('*', authGuard);
     router.get('/', searchSanitizationMiddleware, ctrl.search);
-    router.post('/', validate({ body: searchRequestSchema }), searchSanitizationMiddleware, ctrl.search);
+    router.post(
+      '/',
+      validate({ body: searchRequestSchema }),
+      searchSanitizationMiddleware,
+      ctrl.search,
+    );
     router.get('/entity/:entity', ctrl.searchEntity);
     router.get('/suggestions', ctrl.suggestions);
     router.get('/trending', ctrl.trending);

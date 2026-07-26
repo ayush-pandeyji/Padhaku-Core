@@ -25,7 +25,9 @@ export interface ISearchableEntity<TDomainModel = Record<string, unknown>> {
 /**
  * Abstract Base Adapter for Searchable Entities.
  */
-export abstract class BaseSearchableEntityAdapter<TDomainModel> implements ISearchableEntity<TDomainModel> {
+export abstract class BaseSearchableEntityAdapter<TDomainModel>
+  implements ISearchableEntity<TDomainModel>
+{
   abstract toSearchDocument(entity: TDomainModel): SearchDocument;
   abstract getEntityId(entity: TDomainModel): string;
   abstract getEntityType(): string;

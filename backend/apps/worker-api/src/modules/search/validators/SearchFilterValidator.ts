@@ -13,9 +13,11 @@ export const searchFilterSchema = z.object({
   status: z.string().optional(),
   visibility: z.string().optional(),
   tags: z.array(z.string()).optional(),
-  dateRange: z.object({
-    start: z.string().optional(),
-    end: z.string().optional(),
-  }).optional(),
+  dateRange: z
+    .object({
+      start: z.string().optional(),
+      end: z.string().optional(),
+    })
+    .optional(),
   customFilters: z.record(z.unknown()).optional(),
 });

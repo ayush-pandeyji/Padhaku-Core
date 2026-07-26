@@ -19,11 +19,15 @@ describe('CurrentAffairsEngine', () => {
     };
 
     mockContentGenerator = {
-      generate: vi.fn().mockResolvedValue({ content: 'Mocked daily current affairs digest content' }),
+      generate: vi
+        .fn()
+        .mockResolvedValue({ content: 'Mocked daily current affairs digest content' }),
     };
 
     mockLanguageProcessor = {
-      translate: vi.fn().mockImplementation(async (text, lang) => `[Translated to ${lang}] ${text}`),
+      translate: vi
+        .fn()
+        .mockImplementation(async (text, lang) => `[Translated to ${lang}] ${text}`),
     };
 
     mockQuizEngine = {

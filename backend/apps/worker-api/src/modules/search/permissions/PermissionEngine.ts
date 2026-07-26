@@ -55,10 +55,7 @@ export class PermissionEngine {
    * Evaluates if a search result document is visible to the authenticated principal.
    * Compiles principal fields to PermissionContext and delegates checks to policies.
    */
-  public async authorizeResult(
-    result: ISearchResult,
-    principal: AuthPrincipal,
-  ): Promise<boolean> {
+  public async authorizeResult(result: ISearchResult, principal: AuthPrincipal): Promise<boolean> {
     if (!principal) return false;
 
     // 1. Resolve role (default to 'guest')

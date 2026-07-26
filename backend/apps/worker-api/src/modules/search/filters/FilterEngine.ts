@@ -78,7 +78,7 @@ export class FilterEngine extends SearchFilterEngine {
     const validationResult = this.validator.validate(definition, context);
     if (!validationResult.isValid) {
       this.logger.error('Filter validation failed', { errors: validationResult.errors });
-      
+
       // Filter out invalid clauses to make it robust and prevent pipeline crashes
       const validClauses = definition.clauses.filter((clause) => {
         const subDef = { clauses: [clause] };

@@ -32,7 +32,9 @@ export class D1SearchProvider implements ISearchProvider {
       const params: unknown[] = [];
 
       if (query.term && query.term.trim().length > 0) {
-        sqlParts.push('(title LIKE ? OR description LIKE ? OR searchable_content LIKE ? OR keywords LIKE ?)');
+        sqlParts.push(
+          '(title LIKE ? OR description LIKE ? OR searchable_content LIKE ? OR keywords LIKE ?)',
+        );
         const searchPattern = `%${query.term.trim()}%`;
         params.push(searchPattern, searchPattern, searchPattern, searchPattern);
       }
@@ -213,7 +215,10 @@ export class D1SearchProvider implements ISearchProvider {
       params.push(id);
 
       const sql = `UPDATE search_index SET ${updates.join(', ')} WHERE id = ?`;
-      await this.database.prepare(sql).bind(...params).run();
+      await this.database
+        .prepare(sql)
+        .bind(...params)
+        .run();
 
       Logger.info('D1SearchProvider.update completed', {
         provider: this.name,
@@ -265,30 +270,32 @@ export class D1SearchProvider implements ISearchProvider {
       for (let i = 0; i < documents.length; i += batchSize) {
         const chunk = documents.slice(i, i + batchSize);
         const statements = chunk.map((doc) =>
-          this.database.prepare(sql).bind(
-            doc.id,
-            doc.entityType,
-            doc.entityId,
-            doc.platformId,
-            doc.title,
-            doc.summary || doc.description || null,
-            doc.keywords ? doc.keywords.join(' ') : null,
-            doc.searchableContent || `${doc.title} ${doc.content}`,
-            doc.subject || null,
-            doc.branch || null,
-            doc.semester || null,
-            doc.language || 'en',
-            doc.tags ? JSON.stringify(doc.tags) : null,
-            doc.visibility || 'public',
-            doc.status || 'active',
-            doc.authorId || null,
-            doc.popularityScore || 0.0,
-            doc.createdAt,
-            doc.updatedAt,
-            doc.deletedAt || null,
-            doc.searchVersion || 1,
-            doc.vectorId || null,
-          ),
+          this.database
+            .prepare(sql)
+            .bind(
+              doc.id,
+              doc.entityType,
+              doc.entityId,
+              doc.platformId,
+              doc.title,
+              doc.summary || doc.description || null,
+              doc.keywords ? doc.keywords.join(' ') : null,
+              doc.searchableContent || `${doc.title} ${doc.content}`,
+              doc.subject || null,
+              doc.branch || null,
+              doc.semester || null,
+              doc.language || 'en',
+              doc.tags ? JSON.stringify(doc.tags) : null,
+              doc.visibility || 'public',
+              doc.status || 'active',
+              doc.authorId || null,
+              doc.popularityScore || 0.0,
+              doc.createdAt,
+              doc.updatedAt,
+              doc.deletedAt || null,
+              doc.searchVersion || 1,
+              doc.vectorId || null,
+            ),
         );
 
         await this.database.batch(statements);
@@ -338,7 +345,8 @@ export class D1SearchProvider implements ISearchProvider {
   public async suggest(term: string): Promise<ISearchSuggestion[]> {
     const startTime = Date.now();
     try {
-      const sql = 'SELECT keyword, search_count FROM search_keywords WHERE keyword LIKE ? ORDER BY search_count DESC LIMIT 10';
+      const sql =
+        'SELECT keyword, search_count FROM search_keywords WHERE keyword LIKE ? ORDER BY search_count DESC LIMIT 10';
       const stmt = this.database.prepare(sql).bind(`%${term.trim().toLowerCase()}%`);
       const { results } = await stmt.all<Record<string, unknown>>();
 
@@ -365,8 +373,12 @@ export class D1SearchProvider implements ISearchProvider {
 
   public async recent(userId: string, limit = 5): Promise<RecentSearchDTO[]> {
     try {
-      const sql = 'SELECT DISTINCT query, MAX(created_at) as created_at FROM search_query_logs WHERE user_id = ? GROUP BY query ORDER BY created_at DESC LIMIT ?';
-      const { results } = await this.database.prepare(sql).bind(userId, limit).all<Record<string, unknown>>();
+      const sql =
+        'SELECT DISTINCT query, MAX(created_at) as created_at FROM search_query_logs WHERE user_id = ? GROUP BY query ORDER BY created_at DESC LIMIT ?';
+      const { results } = await this.database
+        .prepare(sql)
+        .bind(userId, limit)
+        .all<Record<string, unknown>>();
 
       if (!results) return [];
 
@@ -384,8 +396,12 @@ export class D1SearchProvider implements ISearchProvider {
 
   public async trending(limit = 5): Promise<TrendingSearchDTO[]> {
     try {
-      const sql = 'SELECT keyword, search_count, daily_count FROM search_keywords ORDER BY daily_count DESC, search_count DESC LIMIT ?';
-      const { results } = await this.database.prepare(sql).bind(limit).all<Record<string, unknown>>();
+      const sql =
+        'SELECT keyword, search_count, daily_count FROM search_keywords ORDER BY daily_count DESC, search_count DESC LIMIT ?';
+      const { results } = await this.database
+        .prepare(sql)
+        .bind(limit)
+        .all<Record<string, unknown>>();
 
       if (!results) return [];
 
@@ -422,7 +438,11 @@ export class D1SearchProvider implements ISearchProvider {
     }
   }
 
-  public async indexDocument(indexName: string, documentId: string, data: Record<string, unknown>): Promise<void> {
+  public async indexDocument(
+    indexName: string,
+    documentId: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
     const doc: SearchDocument = {
       id: documentId,
       entityType: indexName,
@@ -444,7 +464,9 @@ export class D1SearchProvider implements ISearchProvider {
   public async getIndexInfo(indexName: string): Promise<ISearchIndex | null> {
     try {
       const { results } = await this.database
-        .prepare('SELECT COUNT(*) as document_count FROM search_index WHERE entity_type = ? AND deleted_at IS NULL')
+        .prepare(
+          'SELECT COUNT(*) as document_count FROM search_index WHERE entity_type = ? AND deleted_at IS NULL',
+        )
         .bind(indexName)
         .all<{ document_count: number }>();
 

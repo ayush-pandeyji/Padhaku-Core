@@ -1,11 +1,11 @@
 // src/modules/workflow/WorkflowEngine.ts
 import { Logger } from '../../lib/logger/logger.service';
 import { AIContainer } from '../ai/di/AIContainer';
-import type { 
-  WorkflowDefinition, 
-  WorkflowCondition, 
-  WorkflowAction, 
-  WorkflowExecutionLog 
+import type {
+  WorkflowDefinition,
+  WorkflowCondition,
+  WorkflowAction,
+  WorkflowExecutionLog,
 } from './types/workflow.types';
 
 /**
@@ -23,7 +23,7 @@ export class WorkflowEngine {
    */
   public async execute(
     workflow: WorkflowDefinition,
-    context: Record<string, any> = {}
+    context: Record<string, any> = {},
   ): Promise<WorkflowExecutionLog> {
     const executionId = `exec-${crypto.randomUUID()}`;
     const logEntry: WorkflowExecutionLog = {
@@ -36,7 +36,10 @@ export class WorkflowEngine {
       costEstimate: 0,
     };
 
-    this.logger.info('WorkflowEngine: Initiated pipeline execution', { workflowId: workflow.id, executionId });
+    this.logger.info('WorkflowEngine: Initiated pipeline execution', {
+      workflowId: workflow.id,
+      executionId,
+    });
     logEntry.logs.push(`Started execution ${executionId} for workflow: ${workflow.name}`);
 
     // 1. Evaluate Conditions
@@ -45,7 +48,9 @@ export class WorkflowEngine {
       logEntry.status = 'completed';
       logEntry.completedAt = new Date().toISOString();
       logEntry.logs.push('Conditions not met. Skipping workflow actions.');
-      this.logger.info('WorkflowEngine: Conditions not met, workflow execution skipped', { workflowId: workflow.id });
+      this.logger.info('WorkflowEngine: Conditions not met, workflow execution skipped', {
+        workflowId: workflow.id,
+      });
       return logEntry;
     }
 
@@ -62,7 +67,10 @@ export class WorkflowEngine {
       logEntry.status = 'failed';
       logEntry.error = error.message;
       logEntry.logs.push(`Action execution failed: ${error.message}`);
-      this.logger.error('WorkflowEngine: Pipeline action execution failed', { workflowId: workflow.id, error });
+      this.logger.error('WorkflowEngine: Pipeline action execution failed', {
+        workflowId: workflow.id,
+        error,
+      });
     }
 
     logEntry.completedAt = new Date().toISOString();
@@ -75,7 +83,7 @@ export class WorkflowEngine {
   private evaluateConditions(
     conditions: WorkflowCondition[],
     context: Record<string, any>,
-    logEntry: WorkflowExecutionLog
+    logEntry: WorkflowExecutionLog,
   ): boolean {
     for (const cond of conditions) {
       const actualVal = context[cond.field];
@@ -90,7 +98,9 @@ export class WorkflowEngine {
       }
 
       if (cond.operator === 'contains' && !String(actualVal).includes(String(cond.value))) {
-        logEntry.logs.push(`Condition failed: ${cond.field} (${actualVal}) does not contain ${cond.value}`);
+        logEntry.logs.push(
+          `Condition failed: ${cond.field} (${actualVal}) does not contain ${cond.value}`,
+        );
         return false;
       }
     }
@@ -103,7 +113,7 @@ export class WorkflowEngine {
   private async runAction(
     action: WorkflowAction,
     context: Record<string, any>,
-    logEntry: WorkflowExecutionLog
+    logEntry: WorkflowExecutionLog,
   ): Promise<void> {
     const aiDeps = AIContainer.getDependencies(this.env);
 
@@ -111,13 +121,13 @@ export class WorkflowEngine {
       case 'generate_notes': {
         const subject = action.params?.subject || context.subject || 'General Engineering';
         const noteType = action.params?.noteType || 'chapter';
-        
+
         logEntry.logs.push(`Invoking NotesEngine for subject: "${subject}", type: "${noteType}"`);
         const result = await aiDeps.notesEngine.generate({
           type: 'NOTES' as any,
           subject,
           noteType: noteType as any,
-          options: { formatter: 'markdown' }
+          options: { formatter: 'markdown' },
         });
         logEntry.costEstimate += 0.02; // Est cost for note generation
         logEntry.logs.push(`Notes generated successfully. Length: ${result.content.length} chars.`);
@@ -131,7 +141,7 @@ export class WorkflowEngine {
         logEntry.logs.push(`Invoking QuizEngine for subject: "${subject}", count: ${count}`);
         const result = await aiDeps.quizEngine.generateQuiz({
           subject,
-          numQuestions: count
+          numQuestions: count,
         });
         logEntry.costEstimate += 0.03; // Est cost for quiz generation
         logEntry.logs.push(`Quiz generated. Title: "${result.quiz.title}", ID: ${result.quiz.id}`);
@@ -145,10 +155,12 @@ export class WorkflowEngine {
         logEntry.logs.push(`Invoking CurrentAffairsEngine for category: "${category}"`);
         const result = await aiDeps.currentAffairsEngine.generateDigest({
           category,
-          numStories
+          numStories,
         });
         logEntry.costEstimate += 0.015;
-        logEntry.logs.push(`News digest generated. Content preview: ${result.digest.content.substring(0, 100)}...`);
+        logEntry.logs.push(
+          `News digest generated. Content preview: ${result.digest.content.substring(0, 100)}...`,
+        );
         break;
       }
 
@@ -160,7 +172,9 @@ export class WorkflowEngine {
       case 'notify_users': {
         const channel = action.params?.channel || 'telegram';
         const msg = action.params?.message || 'New content published on Padhaku AI!';
-        logEntry.logs.push(`[Notification Channel: ${channel.toUpperCase()}] sent message: "${msg}"`);
+        logEntry.logs.push(
+          `[Notification Channel: ${channel.toUpperCase()}] sent message: "${msg}"`,
+        );
         break;
       }
 

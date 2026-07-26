@@ -23,7 +23,15 @@ describe('Suggestions & Autocomplete Engine', () => {
 
   const mockTrending = [
     { query: 'Physics Electromagnetism', platformId: 'padhaku_default', score: 2.0 },
-    { query: 'Chemistry Organic', platformId: 'padhaku_default', score: 1.5, frequency: 10, successCount: 8, failedCount: 2, timestamp: Date.now() - 100000 },
+    {
+      query: 'Chemistry Organic',
+      platformId: 'padhaku_default',
+      score: 1.5,
+      frequency: 10,
+      successCount: 8,
+      failedCount: 2,
+      timestamp: Date.now() - 100000,
+    },
   ];
 
   const mockSearchRepo = {

@@ -71,22 +71,25 @@ export class SearchService implements ISearchService {
 
     // Detect if we are using the legacy constructor signature:
     // (searchRepository, providerOrName, cacheManager)
-    const isLegacy = 
-      (rankingEngineOrProvider && (typeof rankingEngineOrProvider === 'string' || 'search' in rankingEngineOrProvider)) ||
+    const isLegacy =
+      (rankingEngineOrProvider &&
+        (typeof rankingEngineOrProvider === 'string' || 'search' in rankingEngineOrProvider)) ||
       (filterEngineOrCache && filterEngineOrCache instanceof SearchCacheManager);
 
     if (isLegacy) {
       // Resolve legacy parameters
-      const provider = typeof rankingEngineOrProvider === 'string'
-        ? SearchProviderFactory.getProvider(rankingEngineOrProvider)
-        : (rankingEngineOrProvider as ISearchProvider || SearchProviderFactory.getProvider());
-      
+      const provider =
+        typeof rankingEngineOrProvider === 'string'
+          ? SearchProviderFactory.getProvider(rankingEngineOrProvider)
+          : (rankingEngineOrProvider as ISearchProvider) || SearchProviderFactory.getProvider();
+
       if (provider && this.searchRepository) {
         (this.searchRepository as any).provider = provider;
       }
-      
-      const legacyCache = (filterEngineOrCache instanceof SearchCacheManager ? filterEngineOrCache : undefined) ||
-                          (cacheManager instanceof SearchCacheManager ? cacheManager : new SearchCacheManager());
+
+      const legacyCache =
+        (filterEngineOrCache instanceof SearchCacheManager ? filterEngineOrCache : undefined) ||
+        (cacheManager instanceof SearchCacheManager ? cacheManager : new SearchCacheManager());
 
       this.rankingEngine = new RankingEngine();
       this.filterEngine = new FilterEngine();
@@ -103,15 +106,16 @@ export class SearchService implements ISearchService {
       this.rankingEngine = (rankingEngineOrProvider as RankingEngine) || new RankingEngine();
       this.filterEngine = (filterEngineOrCache as FilterEngine) || new FilterEngine();
       this.permissionEngine = permissionEngine || new PermissionEngine();
-      
+
       if (cacheManager) {
-        this.cacheManager = cacheManager instanceof SearchCacheManager
-          ? cacheManager
-          : new SearchCacheManager(cacheManager);
+        this.cacheManager =
+          cacheManager instanceof SearchCacheManager
+            ? cacheManager
+            : new SearchCacheManager(cacheManager);
       } else {
         this.cacheManager = new SearchCacheManager();
       }
-      
+
       this.analyticsService = analyticsService || new AnalyticsService();
       this.eventDispatcher = eventDispatcher || new SearchEventDispatcher();
       this.configService = configService || new ConfigurationService();
@@ -164,11 +168,9 @@ export class SearchService implements ISearchService {
       }
 
       // 5. Check permissions (pre-validation)
-      const generalAuth = await this.permissionEngine.authorizeSearch(
-        principal,
-        'search_query',
-        { query: normalizedQuery },
-      );
+      const generalAuth = await this.permissionEngine.authorizeSearch(principal, 'search_query', {
+        query: normalizedQuery,
+      });
       if (!generalAuth) {
         throw new SearchPermissionDeniedError('Principal is not authorized to query search index.');
       }
@@ -197,7 +199,9 @@ export class SearchService implements ISearchService {
         cachedResponse = await this.cacheManager.get(cacheKey);
         this.performanceMonitor.setCacheHit(!!cachedResponse);
       } catch (err) {
-        this.logger.warn('SearchCacheManager unavailable during lookup', { error: (err as Error).message });
+        this.logger.warn('SearchCacheManager unavailable during lookup', {
+          error: (err as Error).message,
+        });
       }
 
       if (cachedResponse) {
@@ -225,7 +229,11 @@ export class SearchService implements ISearchService {
           entityId: 'all',
           timestamp: Date.now(),
           action: 'publish',
-          metadata: { query: normalizedQuery, resultsCount: cachedResponse.results.length, cached: true },
+          metadata: {
+            query: normalizedQuery,
+            resultsCount: cachedResponse.results.length,
+            cached: true,
+          },
         });
 
         this.performanceMonitor.finish();
@@ -243,7 +251,9 @@ export class SearchService implements ISearchService {
           });
         });
       } catch (err) {
-        throw new SearchRepositoryUnavailableError(`Repository search failed: ${(err as Error).message}`);
+        throw new SearchRepositoryUnavailableError(
+          `Repository search failed: ${(err as Error).message}`,
+        );
       }
 
       // 9. Check permissions on individual results (post-authorization)
@@ -271,7 +281,7 @@ export class SearchService implements ISearchService {
             filters: appliedFilters,
             requestedEntity: request.filters?.entityType,
             searchTimestamp: startTime,
-          }
+          },
         );
       } catch (err) {
         throw new SearchRankingUnavailableError(`Ranking engine failed: ${(err as Error).message}`);
@@ -323,7 +333,9 @@ export class SearchService implements ISearchService {
       try {
         await this.cacheManager.set(cacheKey, response);
       } catch (err) {
-        this.logger.warn('SearchCacheManager unavailable during write', { error: (err as Error).message });
+        this.logger.warn('SearchCacheManager unavailable during write', {
+          error: (err as Error).message,
+        });
       }
 
       // 13. Record analytics
@@ -349,10 +361,10 @@ export class SearchService implements ISearchService {
       });
 
       this.performanceMonitor.finish();
-return response;
+      return response;
     } catch (err) {
       const error = err instanceof SearchError ? err : new SearchError((err as Error).message);
-      
+
       // Dispatch SearchFailed event
       await this.eventDispatcher.dispatch({
         eventId,
@@ -364,7 +376,10 @@ return response;
         metadata: { error: error.message, code: error.code },
       });
 
-      this.logger.error('SearchService.search pipeline failed', { error: error.message, code: error.code });
+      this.logger.error('SearchService.search pipeline failed', {
+        error: error.message,
+        code: error.code,
+      });
       throw error;
     }
   }
@@ -378,14 +393,23 @@ return response;
     request: SearchRequestDTO,
   ): Promise<SearchResponseDTO> {
     const validEntities = [
-      'note', 'notes',
-      'assignment', 'assignments',
-      'question', 'question_bank', 'questions',
-      'teacher', 'teachers',
-      'student', 'students',
-      'subject', 'subjects',
-      'university', 'universities',
-      'college', 'colleges',
+      'note',
+      'notes',
+      'assignment',
+      'assignments',
+      'question',
+      'question_bank',
+      'questions',
+      'teacher',
+      'teachers',
+      'student',
+      'students',
+      'subject',
+      'subjects',
+      'university',
+      'universities',
+      'college',
+      'colleges',
     ];
 
     if (!validEntities.includes(entityType.toLowerCase())) {
@@ -399,35 +423,59 @@ return response;
     return this.search(principal, request);
   }
 
-  public async searchNotes(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchNotes(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'note', request);
   }
 
-  public async searchAssignments(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchAssignments(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'assignment', request);
   }
 
-  public async searchQuestionBank(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchQuestionBank(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'question', request);
   }
 
-  public async searchTeachers(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchTeachers(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'teacher', request);
   }
 
-  public async searchStudents(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchStudents(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'student', request);
   }
 
-  public async searchSubjects(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchSubjects(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'subject', request);
   }
 
-  public async searchUniversities(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchUniversities(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'university', request);
   }
 
-  public async searchColleges(principal: AuthPrincipal, request: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchColleges(
+    principal: AuthPrincipal,
+    request: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.searchEntity(principal, 'college', request);
   }
 
@@ -462,7 +510,9 @@ return response;
     try {
       const normalizedTerm = NormalizationUtils.normalizeQuery(term);
       const suggestRepo = new SuggestionRepository(this.searchRepository);
-      const config = new SuggestionConfiguration(this.configService.getConfig ? this.configService.getConfig() as any : undefined);
+      const config = new SuggestionConfiguration(
+        this.configService.getConfig ? (this.configService.getConfig() as any) : undefined,
+      );
       const service = new SuggestionService(suggestRepo, this.cacheManager, config, this.logger);
       const result = await service.getSuggestions(normalizedTerm, {});
 
@@ -476,7 +526,9 @@ return response;
 
       return dto;
     } catch (err) {
-      this.logger.error('SearchService.searchSuggestions failed', { error: (err as Error).message });
+      this.logger.error('SearchService.searchSuggestions failed', {
+        error: (err as Error).message,
+      });
       throw err;
     }
   }
@@ -513,8 +565,10 @@ return response;
       });
 
       await this.searchRepository.triggerIndexRebuild();
-      
-      this.logger.info('SearchService.rebuildIndex completed successfully', { durationMs: Date.now() - startTime });
+
+      this.logger.info('SearchService.rebuildIndex completed successfully', {
+        durationMs: Date.now() - startTime,
+      });
     } catch (err) {
       this.logger.error('SearchService.rebuildIndex failed', { error: (err as Error).message });
       throw err;
@@ -543,9 +597,17 @@ return response;
       // Delegate update to repository
       await this.searchRepository.updateIndexEntry(entityId, { entityType });
 
-      this.logger.info('SearchService.reindexEntity completed successfully', { entityType, entityId, durationMs: Date.now() - startTime });
+      this.logger.info('SearchService.reindexEntity completed successfully', {
+        entityType,
+        entityId,
+        durationMs: Date.now() - startTime,
+      });
     } catch (err) {
-      this.logger.error('SearchService.reindexEntity failed', { entityType, entityId, error: (err as Error).message });
+      this.logger.error('SearchService.reindexEntity failed', {
+        entityType,
+        entityId,
+        error: (err as Error).message,
+      });
       throw err;
     }
   }

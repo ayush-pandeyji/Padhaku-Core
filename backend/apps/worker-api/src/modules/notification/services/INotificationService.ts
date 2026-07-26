@@ -1,7 +1,7 @@
 import type {
   NotificationChannel,
   UserNotificationPreferences,
-  NotificationDeliveryLog
+  NotificationDeliveryLog,
 } from '../types/notification.types';
 
 export interface INotificationService {
@@ -11,11 +11,11 @@ export interface INotificationService {
     templateSlug: string,
     variables: Record<string, string>,
     category: 'studyReminders' | 'assignments' | 'currentAffairs' | 'examAlerts',
-    userPrefs?: UserNotificationPreferences
+    userPrefs?: UserNotificationPreferences,
   ): Promise<{ success: boolean; log?: NotificationDeliveryLog; reason?: string }>;
 
   predictEngagement(
     channel: NotificationChannel,
-    hourOfDay: number
+    hourOfDay: number,
   ): { successProbability: number; recommendChannel: NotificationChannel };
 }

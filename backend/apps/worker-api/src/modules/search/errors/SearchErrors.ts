@@ -58,7 +58,10 @@ export class SearchIndexUnavailableError extends SearchError {
  * Thrown when database migration version mismatches required search schema.
  */
 export class SearchMigrationMismatchError extends SearchError {
-  constructor(message = 'Search database migration version mismatch', code = 'SEARCH_MIGRATION_MISMATCH') {
+  constructor(
+    message = 'Search database migration version mismatch',
+    code = 'SEARCH_MIGRATION_MISMATCH',
+  ) {
     super(message, code, 500);
   }
 }
@@ -107,7 +110,10 @@ export class SearchInvalidQueryError extends SearchError {
  * Thrown when an unsupported search provider is requested.
  */
 export class SearchUnsupportedProviderError extends SearchError {
-  constructor(message = 'Unsupported search provider requested', code = 'SEARCH_UNSUPPORTED_PROVIDER') {
+  constructor(
+    message = 'Unsupported search provider requested',
+    code = 'SEARCH_UNSUPPORTED_PROVIDER',
+  ) {
     super(message, code, 400);
   }
 }
@@ -116,7 +122,10 @@ export class SearchUnsupportedProviderError extends SearchError {
  * Thrown when the search repository is unreachable or unavailable.
  */
 export class SearchRepositoryUnavailableError extends SearchError {
-  constructor(message = 'Search repository is unavailable', code = 'SEARCH_REPOSITORY_UNAVAILABLE') {
+  constructor(
+    message = 'Search repository is unavailable',
+    code = 'SEARCH_REPOSITORY_UNAVAILABLE',
+  ) {
     super(message, code, 503);
   }
 }
@@ -125,7 +134,10 @@ export class SearchRepositoryUnavailableError extends SearchError {
  * Thrown when the search ranking engine fails or is unavailable.
  */
 export class SearchRankingUnavailableError extends SearchError {
-  constructor(message = 'Search ranking engine is unavailable', code = 'SEARCH_RANKING_UNAVAILABLE') {
+  constructor(
+    message = 'Search ranking engine is unavailable',
+    code = 'SEARCH_RANKING_UNAVAILABLE',
+  ) {
     super(message, code, 500);
   }
 }
@@ -156,4 +168,3 @@ export class SearchUnknownEntityError extends SearchError {
     super(message, code, 400);
   }
 }
-

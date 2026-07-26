@@ -20,7 +20,9 @@ export class AnalyticsEngine {
       try {
         this.dataset.writeDataPoint(data);
       } catch (err) {
-        this.logger.error('AnalyticsEngine: writeDataPoint failed', { error: (err as Error).message });
+        this.logger.error('AnalyticsEngine: writeDataPoint failed', {
+          error: (err as Error).message,
+        });
       }
     } else {
       this.logger.debug('AnalyticsEngine: [Mock Dataset] Telemetry logged locally', { data });
@@ -30,7 +32,13 @@ export class AnalyticsEngine {
   /**
    * Tracks HTTP request details.
    */
-  public logRequest(method: string, path: string, status: number, latencyMs: number, traceId: string): void {
+  public logRequest(
+    method: string,
+    path: string,
+    status: number,
+    latencyMs: number,
+    traceId: string,
+  ): void {
     this.writeDataPoint({
       blobs: ['HTTP_REQUEST', method, path, String(status), traceId],
       doubles: [Number(latencyMs)],
@@ -41,7 +49,12 @@ export class AnalyticsEngine {
   /**
    * Tracks Queue consumer message details.
    */
-  public logQueueMessage(queueName: string, actionType: string, status: 'success' | 'failure' | 'poison', latencyMs: number): void {
+  public logQueueMessage(
+    queueName: string,
+    actionType: string,
+    status: 'success' | 'failure' | 'poison',
+    latencyMs: number,
+  ): void {
     this.writeDataPoint({
       blobs: ['QUEUE_MESSAGE', queueName, actionType, status],
       doubles: [Number(latencyMs)],
@@ -52,7 +65,12 @@ export class AnalyticsEngine {
   /**
    * Tracks enterprise search metrics.
    */
-  public logSearchQuery(query: string, provider: string, hitCount: number, latencyMs: number): void {
+  public logSearchQuery(
+    query: string,
+    provider: string,
+    hitCount: number,
+    latencyMs: number,
+  ): void {
     this.writeDataPoint({
       blobs: ['SEARCH_QUERY', query, provider],
       doubles: [Number(hitCount), Number(latencyMs)],
@@ -63,7 +81,13 @@ export class AnalyticsEngine {
   /**
    * Tracks LLM AI cost and performance metrics.
    */
-  public logAiOperation(engine: string, taskType: string, tokenCount: number, costEstimate: number, status: string): void {
+  public logAiOperation(
+    engine: string,
+    taskType: string,
+    tokenCount: number,
+    costEstimate: number,
+    status: string,
+  ): void {
     this.writeDataPoint({
       blobs: ['AI_OPERATION', engine, taskType, status],
       doubles: [Number(tokenCount), Number(costEstimate)],

@@ -52,7 +52,8 @@ export class FilterBuilder {
       const rule = SUPPORTED_FILTER_RULES.find((r) => r.field === field);
       if (!rule) continue; // Reject unsupported filters
 
-      const valKey = typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
+      const valKey =
+        typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
       const uniqueKey = `${field}:${operator}:${valKey}`;
 
       if (!seen.has(uniqueKey)) {

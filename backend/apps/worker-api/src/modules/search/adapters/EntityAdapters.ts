@@ -100,7 +100,9 @@ export class StudentSearchAdapter extends BaseSearchableEntityAdapter<Record<str
 }
 
 /** Current Affairs Entity Adapter Placeholder */
-export class CurrentAffairsSearchAdapter extends BaseSearchableEntityAdapter<Record<string, unknown>> {
+export class CurrentAffairsSearchAdapter extends BaseSearchableEntityAdapter<
+  Record<string, unknown>
+> {
   public getEntityType(): string {
     return SearchEntityType.CURRENT_AFFAIRS;
   }

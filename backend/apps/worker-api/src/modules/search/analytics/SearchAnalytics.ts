@@ -29,6 +29,5 @@ export class SearchAnalytics {
       // Fallback logging
       console.error('Failed to persist analytics event', (err as Error).message);
     }
-
   }
 }

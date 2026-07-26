@@ -2,14 +2,14 @@
 
 export type NotificationChannel = 'email' | 'whatsapp' | 'telegram' | 'in_app';
 
-export type DeliveryStatus = 
-  | 'queued' 
-  | 'sent' 
-  | 'delivered' 
-  | 'opened' 
-  | 'clicked' 
-  | 'failed' 
-  | 'retried' 
+export type DeliveryStatus =
+  | 'queued'
+  | 'sent'
+  | 'delivered'
+  | 'opened'
+  | 'clicked'
+  | 'failed'
+  | 'retried'
   | 'cancelled';
 
 export interface NotificationTemplate {

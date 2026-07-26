@@ -31,7 +31,10 @@ export class ContentGenerator {
    * Main entry point.
    */
   public async generate(request: ContentRequest): Promise<ContentResponse> {
-    this.logger.info('ContentGenerator: Starting generation', { subject: request.subject, contentType: request.type });
+    this.logger.info('ContentGenerator: Starting generation', {
+      subject: request.subject,
+      contentType: request.type,
+    });
 
     // 1️⃣ Build generation context (search, metadata, etc.)
     const context = await this.contextBuilder.build(request);
@@ -39,7 +42,11 @@ export class ContentGenerator {
     // 2️⃣ Prompt selection & variable interpolation
     const templateKey = `content/${request.type}`; // e.g., content/NOTES
     const rawTemplate = await this.promptManager.getTemplate(templateKey);
-    const prompt = this.interpolate(rawTemplate, { ...request, ...context, ...request.userPreferences });
+    const prompt = this.interpolate(rawTemplate, {
+      ...request,
+      ...context,
+      ...request.userPreferences,
+    });
 
     // 3️⃣ LLM call (via Gemini service)
     const llmResult = await this.geminiService.generate(prompt);
@@ -48,11 +55,14 @@ export class ContentGenerator {
     const quality = await this.qualityChecker.evaluate(llmResult);
     const threshold = (this.config.get('CONTENT_QUALITY_THRESHOLD' as any) as number) ?? 0.7;
     if (quality.score < threshold) {
-      this.logger.warn('Generated content did not meet quality threshold', { score: quality.score });
+      this.logger.warn('Generated content did not meet quality threshold', {
+        score: quality.score,
+      });
     }
 
     // 5️⃣ Formatting
-    const defaultFmt = (this.config.get('CONTENT_DEFAULT_FORMATTER' as any) as string) ?? 'markdown';
+    const defaultFmt =
+      (this.config.get('CONTENT_DEFAULT_FORMATTER' as any) as string) ?? 'markdown';
     const fmt = request.options?.formatter ?? defaultFmt;
     const formatter = this.formatters[fmt];
     if (!formatter) {

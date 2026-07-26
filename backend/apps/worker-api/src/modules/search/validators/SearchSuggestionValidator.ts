@@ -5,5 +5,8 @@ import { z } from 'zod';
  */
 export const searchSuggestionSchema = z.object({
   q: z.string().min(1, 'Suggestion query is required').max(100),
-  limit: z.string().optional().transform((val) => val ? Number.parseInt(val, 10) : 5),
+  limit: z
+    .string()
+    .optional()
+    .transform((val) => (val ? Number.parseInt(val, 10) : 5)),
 });

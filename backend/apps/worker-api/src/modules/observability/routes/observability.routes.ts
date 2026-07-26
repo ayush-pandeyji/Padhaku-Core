@@ -16,7 +16,7 @@ observabilityRoutes.get('/health/readiness', async (c) => {
   const checks: Record<string, boolean> = {
     db: false,
     kv: false,
-    bucket: false
+    bucket: false,
   };
 
   // 1. Verify D1 database binding
@@ -54,12 +54,15 @@ observabilityRoutes.get('/health/readiness', async (c) => {
   const allHealthy = Object.values(checks).every(Boolean);
 
   if (!allHealthy) {
-    return c.json({
-      success: false,
-      status: 'unhealthy',
-      timestamp: new Date().toISOString(),
-      checks
-    }, 503);
+    return c.json(
+      {
+        success: false,
+        status: 'unhealthy',
+        timestamp: new Date().toISOString(),
+        checks,
+      },
+      503,
+    );
   }
 
   return sendSuccess(c, { status: 'healthy', checks, timestamp: new Date().toISOString() }, 200);

@@ -13,7 +13,7 @@ export class PrebuiltAutomations {
     studentName: string,
     topicName: string,
     durationMinutes: number,
-    prefs?: UserNotificationPreferences
+    prefs?: UserNotificationPreferences,
   ) {
     return this.engine.sendNotification(
       userId,
@@ -21,7 +21,7 @@ export class PrebuiltAutomations {
       'morning_study_reminder',
       { studentName, topicName, durationMinutes: String(durationMinutes) },
       'studyReminders',
-      prefs
+      prefs,
     );
   }
 
@@ -32,7 +32,7 @@ export class PrebuiltAutomations {
     userId: string,
     studentName: string,
     topicName: string,
-    prefs?: UserNotificationPreferences
+    prefs?: UserNotificationPreferences,
   ) {
     return this.engine.sendNotification(
       userId,
@@ -40,7 +40,7 @@ export class PrebuiltAutomations {
       'evening_revision_reminder',
       { studentName, topicName },
       'studyReminders',
-      prefs
+      prefs,
     );
   }
 
@@ -51,7 +51,7 @@ export class PrebuiltAutomations {
     userId: string,
     date: string,
     digestContent: string,
-    prefs?: UserNotificationPreferences
+    prefs?: UserNotificationPreferences,
   ) {
     return this.engine.sendNotification(
       userId,
@@ -59,7 +59,7 @@ export class PrebuiltAutomations {
       'daily_current_affairs',
       { date, digestContent },
       'currentAffairs',
-      prefs
+      prefs,
     );
   }
 
@@ -70,7 +70,7 @@ export class PrebuiltAutomations {
     userId: string,
     examName: string,
     daysLeft: number,
-    prefs?: UserNotificationPreferences
+    prefs?: UserNotificationPreferences,
   ) {
     return this.engine.sendNotification(
       userId,
@@ -78,7 +78,7 @@ export class PrebuiltAutomations {
       'exam_countdown',
       { examName, daysLeft: String(daysLeft) },
       'examAlerts',
-      prefs
+      prefs,
     );
   }
 
@@ -90,7 +90,7 @@ export class PrebuiltAutomations {
     studentName: string,
     accuracy: number,
     topicName: string,
-    prefs?: UserNotificationPreferences
+    prefs?: UserNotificationPreferences,
   ) {
     return this.engine.sendNotification(
       userId,
@@ -98,7 +98,7 @@ export class PrebuiltAutomations {
       'low_performance_alert',
       { studentName, accuracy: String(accuracy), topicName },
       'studyReminders',
-      prefs
+      prefs,
     );
   }
 
@@ -110,7 +110,7 @@ export class PrebuiltAutomations {
     studentName: string,
     badgeName: string,
     streakCount: number,
-    prefs?: UserNotificationPreferences
+    prefs?: UserNotificationPreferences,
   ) {
     return this.engine.sendNotification(
       userId,
@@ -118,7 +118,7 @@ export class PrebuiltAutomations {
       'high_achievement_badge',
       { studentName, badgeName, streakCount: String(streakCount) },
       'studyReminders',
-      prefs
+      prefs,
     );
   }
 }

@@ -42,11 +42,16 @@ export class LocalCMSAdapter implements ICmsService {
     return this.inner.getContentById(id);
   }
 
-  public queryContent(filters: ContentQueryFilters): Promise<{ items: ContentItemEntity[]; total: number }> {
+  public queryContent(
+    filters: ContentQueryFilters,
+  ): Promise<{ items: ContentItemEntity[]; total: number }> {
     return this.inner.queryContent(filters);
   }
 
-  public searchContent(q: string, filters?: ContentQueryFilters): Promise<{ items: ContentItemEntity[]; total: number }> {
+  public searchContent(
+    q: string,
+    filters?: ContentQueryFilters,
+  ): Promise<{ items: ContentItemEntity[]; total: number }> {
     return this.inner.searchContent(q, filters);
   }
 

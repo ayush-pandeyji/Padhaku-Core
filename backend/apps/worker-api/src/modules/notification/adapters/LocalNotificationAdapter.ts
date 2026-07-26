@@ -44,10 +44,15 @@ export class LocalNotificationAdapter implements INotificationService {
     if (this.notificationsQueue) {
       try {
         await this.notificationsQueue.send(payload);
-        this.logger.info('LocalNotificationAdapter: enqueued notification job', { userId, channel, templateSlug });
+        this.logger.info('LocalNotificationAdapter: enqueued notification job', {
+          userId,
+          channel,
+          templateSlug,
+        });
         return {
           success: true,
-          reason: 'Notification job enqueued for async processing via NOTIFICATIONS_QUEUE (standalone mode).',
+          reason:
+            'Notification job enqueued for async processing via NOTIFICATIONS_QUEUE (standalone mode).',
         };
       } catch (err) {
         this.logger.warn('LocalNotificationAdapter: queue send failed, falling back to no-op', {
@@ -57,15 +62,19 @@ export class LocalNotificationAdapter implements INotificationService {
     }
 
     // No queue available – acknowledge gracefully without crashing
-    this.logger.info('LocalNotificationAdapter: no-op notification (NOTIFICATION_SERVICE and NOTIFICATIONS_QUEUE both unavailable)', {
-      userId,
-      channel,
-      templateSlug,
-    });
+    this.logger.info(
+      'LocalNotificationAdapter: no-op notification (NOTIFICATION_SERVICE and NOTIFICATIONS_QUEUE both unavailable)',
+      {
+        userId,
+        channel,
+        templateSlug,
+      },
+    );
 
     return {
       success: true,
-      reason: 'Notification acknowledged (standalone mode - no downstream service or queue available).',
+      reason:
+        'Notification acknowledged (standalone mode - no downstream service or queue available).',
     };
   }
 

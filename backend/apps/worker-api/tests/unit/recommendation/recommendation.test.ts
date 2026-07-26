@@ -7,7 +7,6 @@ import { StudentProfile } from '../../../src/modules/recommendation/types/recomm
 import { recommendationRoutes } from '../../../src/modules/recommendation/routes/recommendation.routes';
 
 describe('Recommendation & Personalization Engine Tests', () => {
-  
   const mockProfile: StudentProfile = {
     userId: 'std-892',
     branch: 'CSE',
@@ -23,7 +22,7 @@ describe('Recommendation & Personalization Engine Tests', () => {
     strongTopics: ['Computer Networks'],
     quizAccuracy: 0.55,
     revisionFrequencyDays: 7,
-    previousPerformanceScore: 0.60
+    previousPerformanceScore: 0.6,
   };
 
   it('should adjust cognitive difficulty pacing dynamically', () => {
@@ -47,7 +46,7 @@ describe('Recommendation & Personalization Engine Tests', () => {
     const res = await app.request('/recs/student', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(mockProfile)
+      body: JSON.stringify(mockProfile),
     });
     expect(res.status).toBe(200);
 

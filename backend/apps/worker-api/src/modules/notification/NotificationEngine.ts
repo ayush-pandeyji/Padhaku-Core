@@ -2,10 +2,10 @@
 import { Logger } from '../../lib/logger/logger.service';
 import { TemplateManager } from './TemplateManager';
 import { CommunicationPublisher } from './CommunicationPublisher';
-import type { 
-  NotificationChannel, 
-  UserNotificationPreferences, 
-  NotificationDeliveryLog 
+import type {
+  NotificationChannel,
+  UserNotificationPreferences,
+  NotificationDeliveryLog,
 } from './types/notification.types';
 
 import { INotificationService } from './services/INotificationService';
@@ -29,15 +29,18 @@ export class NotificationEngine implements INotificationService {
     templateSlug: string,
     variables: Record<string, string>,
     category: 'studyReminders' | 'assignments' | 'currentAffairs' | 'examAlerts',
-    userPrefs?: UserNotificationPreferences
+    userPrefs?: UserNotificationPreferences,
   ): Promise<{ success: boolean; log?: NotificationDeliveryLog; reason?: string }> {
-    
     // 1. Verify User Preferences
     if (userPrefs) {
       const channelEnabled = this.isChannelEnabled(channel, userPrefs);
       const categoryEnabled = userPrefs.categories[category];
       if (!channelEnabled || !categoryEnabled) {
-        this.logger.info('NotificationEngine: user preferences block sending', { userId, channel, category });
+        this.logger.info('NotificationEngine: user preferences block sending', {
+          userId,
+          channel,
+          category,
+        });
         return { success: false, reason: 'Category or Channel disabled by user preference.' };
       }
     }
@@ -47,7 +50,10 @@ export class NotificationEngine implements INotificationService {
     const lastSentTime = NotificationEngine.duplicateShieldCache.get(duplicateKey);
     const now = Date.now();
     if (lastSentTime && now - lastSentTime < 300000) {
-      this.logger.warn('NotificationEngine: Duplicate notification shielded.', { userId, templateSlug });
+      this.logger.warn('NotificationEngine: Duplicate notification shielded.', {
+        userId,
+        templateSlug,
+      });
       return { success: false, reason: 'Duplicate notification blocked by spam shield.' };
     }
     NotificationEngine.duplicateShieldCache.set(duplicateKey, now);
@@ -57,7 +63,10 @@ export class NotificationEngine implements INotificationService {
     const fatigueRecord = NotificationEngine.dailyFatigueCounter.get(userId);
     if (fatigueRecord && fatigueRecord.date === todayStr) {
       if (fatigueRecord.count >= 3) {
-        this.logger.warn('NotificationEngine: Daily notification quota exceeded to avoid fatigue.', { userId });
+        this.logger.warn(
+          'NotificationEngine: Daily notification quota exceeded to avoid fatigue.',
+          { userId },
+        );
         return { success: false, reason: 'Blocked to prevent notification fatigue.' };
       }
       fatigueRecord.count++;
@@ -68,7 +77,7 @@ export class NotificationEngine implements INotificationService {
     // 4. Resolve and compile template
     try {
       const { subject, body } = TemplateManager.compile(templateSlug, variables);
-      
+
       // 5. Publish to communication channel
       const deliveryLog = await this.publisher.publish(
         userId,
@@ -76,13 +85,16 @@ export class NotificationEngine implements INotificationService {
         templateSlug,
         subject,
         body,
-        variables
+        variables,
       );
 
       return { success: true, log: deliveryLog };
     } catch (err) {
       const error = err as Error;
-      this.logger.error('NotificationEngine: Failed to compile or publish notification', { templateSlug, error });
+      this.logger.error('NotificationEngine: Failed to compile or publish notification', {
+        templateSlug,
+        error,
+      });
       return { success: false, reason: error.message };
     }
   }
@@ -90,7 +102,10 @@ export class NotificationEngine implements INotificationService {
   /**
    * AI-Assisted Fatigue prediction (Mock)
    */
-  public predictEngagement(channel: NotificationChannel, hourOfDay: number): { successProbability: number; recommendChannel: NotificationChannel } {
+  public predictEngagement(
+    channel: NotificationChannel,
+    hourOfDay: number,
+  ): { successProbability: number; recommendChannel: NotificationChannel } {
     // Standard AI prediction weights: Telegram operates better in evenings, email in mornings
     let probability = 0.75;
     let recommendChannel: NotificationChannel = channel;
@@ -105,17 +120,25 @@ export class NotificationEngine implements INotificationService {
 
     return {
       successProbability: probability,
-      recommendChannel
+      recommendChannel,
     };
   }
 
-  private isChannelEnabled(channel: NotificationChannel, prefs: UserNotificationPreferences): boolean {
+  private isChannelEnabled(
+    channel: NotificationChannel,
+    prefs: UserNotificationPreferences,
+  ): boolean {
     switch (channel) {
-      case 'email': return prefs.emailEnabled;
-      case 'whatsapp': return prefs.whatsappEnabled;
-      case 'telegram': return prefs.telegramEnabled;
-      case 'in_app': return prefs.inAppEnabled;
-      default: return false;
+      case 'email':
+        return prefs.emailEnabled;
+      case 'whatsapp':
+        return prefs.whatsappEnabled;
+      case 'telegram':
+        return prefs.telegramEnabled;
+      case 'in_app':
+        return prefs.inAppEnabled;
+      default:
+        return false;
     }
   }
 }

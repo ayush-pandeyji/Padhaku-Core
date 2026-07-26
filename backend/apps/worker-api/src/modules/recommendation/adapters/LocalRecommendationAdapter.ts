@@ -32,9 +32,12 @@ export class LocalRecommendationAdapter implements IRecommendationService {
   private readonly logger = Logger;
 
   public async getStudentRecommendations(_profile: StudentProfile): Promise<RecommendationItem[]> {
-    this.logger.info('LocalRecommendationAdapter: returning empty recommendations (standalone mode)', {
-      userId: _profile.userId,
-    });
+    this.logger.info(
+      'LocalRecommendationAdapter: returning empty recommendations (standalone mode)',
+      {
+        userId: _profile.userId,
+      },
+    );
     return [];
   }
 
@@ -42,12 +45,16 @@ export class LocalRecommendationAdapter implements IRecommendationService {
     _weakStudentTopics: string[],
     _subjectName: string,
   ): Promise<TeacherRecommendation[]> {
-    this.logger.info('LocalRecommendationAdapter: returning empty teacher recommendations (standalone mode)');
+    this.logger.info(
+      'LocalRecommendationAdapter: returning empty teacher recommendations (standalone mode)',
+    );
     return [];
   }
 
   public async getAdminRecommendations(): Promise<AdminRecommendation[]> {
-    this.logger.info('LocalRecommendationAdapter: returning empty admin recommendations (standalone mode)');
+    this.logger.info(
+      'LocalRecommendationAdapter: returning empty admin recommendations (standalone mode)',
+    );
     return [];
   }
 }

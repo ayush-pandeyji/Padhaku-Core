@@ -1,9 +1,6 @@
 // src/modules/notification/CommunicationPublisher.ts
 import { Logger } from '../../lib/logger/logger.service';
-import type { 
-  NotificationChannel, 
-  NotificationDeliveryLog 
-} from './types/notification.types';
+import type { NotificationChannel, NotificationDeliveryLog } from './types/notification.types';
 
 export class CommunicationPublisher {
   private readonly logger = Logger;
@@ -18,7 +15,7 @@ export class CommunicationPublisher {
     templateSlug: string,
     subject: string,
     body: string,
-    variables: Record<string, string>
+    variables: Record<string, string>,
   ): Promise<NotificationDeliveryLog> {
     const deliveryId = `del-${crypto.randomUUID()}`;
     this.logger.info(`CommunicationPublisher: Dispatching via ${channel.toUpperCase()}`, {
@@ -28,13 +25,13 @@ export class CommunicationPublisher {
     });
 
     // Simulate Network dispatch latency
-    await new Promise(resolve => setTimeout(resolve, 10));
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     // Mock Delivery Outcomes: 98% delivery success, 80% open rate, 40% click rate
     const rand = Math.random();
     const isSent = rand < 0.98;
-    const isOpened = isSent && rand < 0.80;
-    const isClicked = isOpened && rand < 0.40;
+    const isOpened = isSent && rand < 0.8;
+    const isClicked = isOpened && rand < 0.4;
 
     const logEntry: NotificationDeliveryLog = {
       id: deliveryId,
@@ -57,7 +54,7 @@ export class CommunicationPublisher {
     if (isOpened) {
       logEntry.status = 'opened';
       logEntry.openedAt = new Date().toISOString();
-      
+
       if (isClicked) {
         logEntry.status = 'clicked';
         logEntry.clickedAt = new Date().toISOString();

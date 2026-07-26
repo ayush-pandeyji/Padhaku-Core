@@ -25,7 +25,11 @@ export class SuggestionEngine {
   /**
    * Aggregates and sorts candidate recommendations from all active engines.
    */
-  public async getSuggestions(term: string, context: SuggestionContext, limit = 5): Promise<SuggestionItem[]> {
+  public async getSuggestions(
+    term: string,
+    context: SuggestionContext,
+    limit = 5,
+  ): Promise<SuggestionItem[]> {
     const suggestions: SuggestionItem[] = [];
 
     // 1. Fetch autocomplete predictions (only if prefix term exists)

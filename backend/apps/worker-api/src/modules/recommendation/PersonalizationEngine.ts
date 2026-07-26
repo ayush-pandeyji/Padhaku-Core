@@ -13,7 +13,6 @@ export interface PersonalizationAdjustment {
  * adapting core study parameters to optimize retention.
  */
 export class PersonalizationEngine {
-
   /**
    * Computes personalized pacing configurations based on history telemetry.
    */
@@ -37,7 +36,7 @@ export class PersonalizationEngine {
       recommendedDifficulty = 'hard';
       suggestedRevisionIntervalDays += 2; // Can review less frequently due to high retention
       cognitivePacing += ' with challenging problem-solving modules';
-    } else if (profile.quizAccuracy < 0.60) {
+    } else if (profile.quizAccuracy < 0.6) {
       recommendedDifficulty = 'easy';
       suggestedRevisionIntervalDays = Math.max(3, suggestedRevisionIntervalDays - 3); // Review more frequently
       cognitivePacing += ' with remedial fundamental notes';

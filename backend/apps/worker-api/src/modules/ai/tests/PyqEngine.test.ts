@@ -18,11 +18,23 @@ describe('PyqEngine', () => {
     };
 
     mockPyqRepository = {
-      findByQuery: vi.fn().mockResolvedValue([
-        { id: '1', subject: 'OS', year: 2024, difficulty: 'medium', question: 'What is a semaphore?', marks: 4, frequency: 1 },
-      ]),
+      findByQuery: vi
+        .fn()
+        .mockResolvedValue([
+          {
+            id: '1',
+            subject: 'OS',
+            year: 2024,
+            difficulty: 'medium',
+            question: 'What is a semaphore?',
+            marks: 4,
+            frequency: 1,
+          },
+        ]),
       getTopFrequent: vi.fn().mockResolvedValue([]),
-      findById: vi.fn().mockResolvedValue({ id: '1', subject: 'OS', question: 'What is a semaphore?', marks: 4 }),
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: '1', subject: 'OS', question: 'What is a semaphore?', marks: 4 }),
       updateModelAnswer: vi.fn().mockResolvedValue(undefined),
     };
 

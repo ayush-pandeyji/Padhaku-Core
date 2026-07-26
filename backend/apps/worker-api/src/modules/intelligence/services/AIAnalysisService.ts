@@ -18,7 +18,11 @@ export interface AIAnalysisResult {
 }
 
 export class AIAnalysisService {
-  public async analyzeContent(text: string, subjectHint?: string, apiKey?: string): Promise<AIAnalysisResult> {
+  public async analyzeContent(
+    text: string,
+    subjectHint?: string,
+    apiKey?: string,
+  ): Promise<AIAnalysisResult> {
     if (!apiKey) {
       Logger.warn('AIAnalysisService: Gemini API key missing, returning basic classification.');
       return {
@@ -79,7 +83,7 @@ export class AIAnalysisService {
         throw new Error(`Gemini AI analysis error: ${response.status}`);
       }
 
-      const json = await response.json() as any;
+      const json = (await response.json()) as any;
       const responseText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = JSON.parse(responseText);
 
@@ -94,12 +98,19 @@ export class AIAnalysisService {
         chapter: parsed.chapter || null,
         topic: parsed.topic || null,
         subtopic: parsed.subtopic || null,
-        difficulty: (parsed.difficulty === 'easy' || parsed.difficulty === 'medium' || parsed.difficulty === 'hard') ? parsed.difficulty : 'medium',
+        difficulty:
+          parsed.difficulty === 'easy' ||
+          parsed.difficulty === 'medium' ||
+          parsed.difficulty === 'hard'
+            ? parsed.difficulty
+            : 'medium',
         keywords: Array.isArray(parsed.keywords) ? parsed.keywords : [],
         learningOutcomes: Array.isArray(parsed.learningOutcomes) ? parsed.learningOutcomes : [],
       };
     } catch (err) {
-      Logger.error('AIAnalysisService: Failed during Gemini content analysis', { error: (err as Error).message });
+      Logger.error('AIAnalysisService: Failed during Gemini content analysis', {
+        error: (err as Error).message,
+      });
       return {
         university: null,
         college: null,

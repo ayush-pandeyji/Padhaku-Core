@@ -45,6 +45,6 @@ export interface AggregatedMetrics {
 
 export interface AnalyticsReport {
   windowStart: string; // ISO string
-  windowEnd: string;   // ISO string
+  windowEnd: string; // ISO string
   metrics: AggregatedMetrics;
 }

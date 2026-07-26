@@ -1,6 +1,12 @@
 // src/modules/recommendation/types/recommendation.types.ts
 
-export type RecommendationType = 'notes' | 'quiz' | 'pyq' | 'formula_sheet' | 'current_affairs' | 'assignment';
+export type RecommendationType =
+  | 'notes'
+  | 'quiz'
+  | 'pyq'
+  | 'formula_sheet'
+  | 'current_affairs'
+  | 'assignment';
 
 export interface StudentProfile {
   userId: string;

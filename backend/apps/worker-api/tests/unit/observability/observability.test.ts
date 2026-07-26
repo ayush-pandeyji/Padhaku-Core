@@ -5,7 +5,6 @@ import { MetricsCollector } from '../../../src/modules/observability/MetricsColl
 import { observabilityRoutes } from '../../../src/modules/observability/routes/observability.routes';
 
 describe('Observability & Diagnostics Unit Tests', () => {
-
   beforeEach(() => {
     MetricsCollector.reset();
   });

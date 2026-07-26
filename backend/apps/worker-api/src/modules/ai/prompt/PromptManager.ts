@@ -10,7 +10,7 @@ export class PromptManager {
     'notes/chapter': `Generate comprehensive, well-structured chapter notes for the topic: {{subject}} (Semester: {{semester}}, Branch: {{branch}}, University: {{university}}).
 Context: {{contextSummary}}
 Include detailed conceptual explanations, important definitions, solved examples, and university exam patterns.`,
-    
+
     'notes/unit': `Generate comprehensive unit notes for: {{subject}} (Semester: {{semester}}, Branch: {{branch}}, University: {{university}}).
 Context: {{contextSummary}}
 Format unit-wise with learning objectives, detailed content section, formulas, solved numericals, and exam tips.`,
@@ -63,7 +63,7 @@ Context: {{contextSummary}}`,
 
     // Content engine templates
     'content/NOTES': `Generate high-quality educational notes for: {{subject}} (Semester: {{semester}}, Branch: {{branch}}). Context: {{contextSummary}}`,
-    
+
     'content/QUIZ': `Generate {{numQuestions}} multiple choice questions with options and explanations for: {{subject}}.
 Difficulty: {{difficulty}}.
 Topics: {{topics}}.

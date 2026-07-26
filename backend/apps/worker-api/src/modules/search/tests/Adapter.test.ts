@@ -44,7 +44,11 @@ describe('Searchable Entity Adapters', () => {
 
   it('TeacherSearchAdapter transforms teacher profile into SearchDocument', () => {
     const adapter = new TeacherSearchAdapter();
-    const doc = adapter.toSearchDocument({ id: 'tch_1', name: 'Dr. Smith', department: 'Computer Science' });
+    const doc = adapter.toSearchDocument({
+      id: 'tch_1',
+      name: 'Dr. Smith',
+      department: 'Computer Science',
+    });
     expect(doc.title).toBe('Dr. Smith');
   });
 

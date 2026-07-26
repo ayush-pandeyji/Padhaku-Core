@@ -94,11 +94,12 @@ describe('AI Generation Service', () => {
     };
 
     const service = new AIGenerationService(mockQuizEngine as any);
-    const result = await service.generateAssets(
-      'Document text',
-      'Computer Science',
-      { generateQuiz: true, generateNotes: true, generateFlashcards: true, extractFormulas: true }
-    );
+    const result = await service.generateAssets('Document text', 'Computer Science', {
+      generateQuiz: true,
+      generateNotes: true,
+      generateFlashcards: true,
+      extractFormulas: true,
+    });
 
     expect(result.quizId).toBe('quiz_123');
     expect(result.revisionNotes).toBeDefined();
@@ -153,11 +154,80 @@ describe('Intelligence Controller', () => {
 });
 
 import { QueueConsumer } from '../../queue/QueueConsumer';
+import { IntelligenceDIContainer } from '../di/IntelligenceDIContainer';
 
 describe('Queue Consumer Integration', () => {
   it('should process document processing queue message', async () => {
+    const spy = vi.spyOn(IntelligenceDIContainer, 'getDependencies').mockReturnValue({
+      storageService: {
+        getAssetMetadata: vi.fn().mockResolvedValue({
+          id: 'asset_test',
+          ownerId: 'usr_test',
+          fileName: 'test.txt',
+          mimeType: 'text/plain',
+          storagePath: 'intelligence/test.txt',
+        }),
+      } as any,
+      jobRepository: {
+        updateJobStatus: vi.fn(),
+        createExtractedContent: vi.fn(),
+        createAIAnalysis: vi.fn(),
+        createPYQAnalysis: vi.fn(),
+        createAIGeneratedAsset: vi.fn(),
+      } as any,
+      extractionService: {
+        extract: vi.fn().mockResolvedValue({
+          text: 'Mocked extracted text',
+          formulas: null,
+          tables: [],
+          images: [],
+          pageCount: 1,
+        }),
+      } as any,
+      analysisService: {
+        analyzeContent: vi.fn().mockResolvedValue({
+          university: null,
+          college: null,
+          branch: null,
+          semester: null,
+          subject: 'Physics',
+          module: null,
+          unit: null,
+          chapter: null,
+          topic: 'Physics',
+          subtopic: null,
+          difficulty: 'medium',
+          keywords: [],
+          learningOutcomes: [],
+        }),
+      } as any,
+      pyqService: {
+        analyzePaper: vi.fn().mockResolvedValue({
+          questions: [],
+          repeatedQuestionsCount: 0,
+        }),
+      } as any,
+      generationService: {
+        generateAssets: vi.fn().mockResolvedValue({
+          quizId: 'quiz_test',
+          revisionNotes: 'Mocked notes',
+          flashcards: [],
+          formulaSheet: null,
+          mindMap: null,
+        }),
+      } as any,
+      intelligenceService: {} as any,
+      logger: {
+        info: vi.fn(),
+        error: vi.fn(),
+        warn: vi.fn(),
+        debug: vi.fn(),
+      } as any,
+    });
+
     const mockR2Obj = {
-      arrayBuffer: async () => new TextEncoder().encode('Test file text $$E=mc^2$$').buffer as ArrayBuffer,
+      arrayBuffer: async () =>
+        new TextEncoder().encode('Test file text $$E=mc^2$$').buffer as ArrayBuffer,
     };
     const mockBucket = {
       get: vi.fn().mockResolvedValue(mockR2Obj),
@@ -198,6 +268,7 @@ describe('Queue Consumer Integration', () => {
     };
 
     await QueueConsumer.consume(batch as any, mockEnv as any, {} as any);
-    expect(mockPrepare).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

@@ -12,7 +12,7 @@ export interface GenerationResult {
 }
 
 export class AIGenerationService {
-  constructor(private readonly quizEngine: QuizEngine) { }
+  constructor(private readonly quizEngine: QuizEngine) {}
 
   public async generateAssets(
     text: string,
@@ -23,7 +23,7 @@ export class AIGenerationService {
       generateFlashcards?: boolean;
       extractFormulas?: boolean;
     },
-    apiKey?: string
+    apiKey?: string,
   ): Promise<GenerationResult> {
     let quizId: string | null = null;
     let revisionNotes: string | null = null;
@@ -43,12 +43,17 @@ export class AIGenerationService {
         });
         quizId = quizRes.quiz.id;
       } catch (err) {
-        Logger.error('AIGenerationService: Failed to generate quiz', { error: (err as Error).message });
+        Logger.error('AIGenerationService: Failed to generate quiz', {
+          error: (err as Error).message,
+        });
       }
     }
 
     // Call Gemini for flashcards, notes, formulas, and mind map
-    if (apiKey && (options.generateNotes || options.generateFlashcards || options.extractFormulas)) {
+    if (
+      apiKey &&
+      (options.generateNotes || options.generateFlashcards || options.extractFormulas)
+    ) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
         const prompt = `You are a professional educational content generator. Analyze the following reference text and produce:
@@ -84,7 +89,7 @@ export class AIGenerationService {
         });
 
         if (response.ok) {
-          const json = await response.json() as any;
+          const json = (await response.json()) as any;
           const responseText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
           const parsed = JSON.parse(responseText);
 
@@ -96,7 +101,9 @@ export class AIGenerationService {
           Logger.error(`AIGenerationService: Gemini API returned error: ${response.status}`);
         }
       } catch (err) {
-        Logger.error('AIGenerationService: Failed during Gemini asset generation', { error: (err as Error).message });
+        Logger.error('AIGenerationService: Failed during Gemini asset generation', {
+          error: (err as Error).message,
+        });
       }
     }
 
@@ -106,7 +113,7 @@ export class AIGenerationService {
     }
     if (options.generateFlashcards && !flashcards) {
       flashcards = [
-        { front: `What is the core topic of this module?`, back: `The core topic is ${subject}.` }
+        { front: `What is the core topic of this module?`, back: `The core topic is ${subject}.` },
       ];
     }
     if (options.extractFormulas && !formulaSheet) {

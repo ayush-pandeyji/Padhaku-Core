@@ -1,11 +1,11 @@
 // src/modules/recommendation/RecommendationEngine.ts
 import { Logger } from '../../lib/logger/logger.service';
 import { AIContainer } from '../ai/di/AIContainer';
-import type { 
-  StudentProfile, 
+import type {
+  StudentProfile,
   RecommendationItem,
   TeacherRecommendation,
-  AdminRecommendation
+  AdminRecommendation,
 } from './types/recommendation.types';
 
 import { IRecommendationService } from './services/IRecommendationService';
@@ -19,10 +19,10 @@ export class RecommendationEngine implements IRecommendationService {
    * Generates student-tailored recommendations based on profile performance.
    * Utilizes a hybrid/rule-based strategy.
    */
-  public async getStudentRecommendations(
-    profile: StudentProfile
-  ): Promise<RecommendationItem[]> {
-    this.logger.info('RecommendationEngine: computing student recommendations', { userId: profile.userId });
+  public async getStudentRecommendations(profile: StudentProfile): Promise<RecommendationItem[]> {
+    this.logger.info('RecommendationEngine: computing student recommendations', {
+      userId: profile.userId,
+    });
 
     const recommendations: RecommendationItem[] = [];
 
@@ -67,10 +67,13 @@ export class RecommendationEngine implements IRecommendationService {
         type: 'STUDY_PLAN' as any,
         subject: profile.weakTopics[0] || 'General Engineering',
         userPreferences: { prompt },
-        options: { formatter: 'json', publish: 'none' }
+        options: { formatter: 'json', publish: 'none' },
       });
-      
-      const cleanJson = response.content.replace(/```json/g, '').replace(/```/g, '').trim();
+
+      const cleanJson = response.content
+        .replace(/```json/g, '')
+        .replace(/```/g, '')
+        .trim();
       const parsed = JSON.parse(cleanJson) as { topic: string; reason: string };
 
       recommendations.unshift({
@@ -80,10 +83,13 @@ export class RecommendationEngine implements IRecommendationService {
         difficulty: 'medium',
         topicName: parsed.topic,
         relevanceScore: 0.98,
-        reason: parsed.reason
+        reason: parsed.reason,
       });
     } catch (err) {
-      this.logger.warn('RecommendationEngine: AI recommendation failed, falling back to rule engine', { error: err });
+      this.logger.warn(
+        'RecommendationEngine: AI recommendation failed, falling back to rule engine',
+        { error: err },
+      );
     }
 
     return recommendations.slice(0, 4); // Limit to top 4 recommendations
@@ -94,13 +100,13 @@ export class RecommendationEngine implements IRecommendationService {
    */
   public async getTeacherRecommendations(
     weakStudentTopics: string[],
-    subjectName: string
+    subjectName: string,
   ): Promise<TeacherRecommendation[]> {
-    return weakStudentTopics.map(topic => ({
+    return weakStudentTopics.map((topic) => ({
       topicName: topic,
       demandLevel: 'high',
       studentAverageAccuracy: 0.52,
-      suggestedAction: `Create a practice revision note and quiz for "${topic}" in subject "${subjectName}" to address classroom learning gaps.`
+      suggestedAction: `Create a practice revision note and quiz for "${topic}" in subject "${subjectName}" to address classroom learning gaps.`,
     }));
   }
 
@@ -114,40 +120,44 @@ export class RecommendationEngine implements IRecommendationService {
         severity: 'high',
         description: 'Large number of repeating identical LLM prompt runs detected in NotesEngine.',
         potentialSavingsEstimate: '$85.00/month',
-        action: 'Enable KV cache parameters in ConfigurationService.'
+        action: 'Enable KV cache parameters in ConfigurationService.',
       },
       {
         type: 'storage',
         severity: 'medium',
         description: 'Unused old revision drafts in R2 are exceeding 90 days.',
-        action: 'Trigger R2 lifecycle archive process.'
-      }
+        action: 'Trigger R2 lifecycle archive process.',
+      },
     ];
   }
 
   private evaluateCollaborativeFiltering(profile: StudentProfile): RecommendationItem[] {
     // Placeholder representing Collaborative Filtering
-    return [{
-      id: `rec-cf-${Date.now()}`,
-      title: 'Peer Trending: GATE Formula Guide',
-      type: 'formula_sheet',
-      difficulty: 'hard',
-      topicName: 'Formula Compendium',
-      relevanceScore: 0.72,
-      reason: 'Top bookmark item among other students preparing for GATE in your branch.'
-    }];
+    return [
+      {
+        id: `rec-cf-${Date.now()}`,
+        title: 'Peer Trending: GATE Formula Guide',
+        type: 'formula_sheet',
+        difficulty: 'hard',
+        topicName: 'Formula Compendium',
+        relevanceScore: 0.72,
+        reason: 'Top bookmark item among other students preparing for GATE in your branch.',
+      },
+    ];
   }
 
   private evaluateContentBasedFiltering(profile: StudentProfile): RecommendationItem[] {
     // Placeholder representing Content-Based Filtering
-    return [{
-      id: `rec-cb-${Date.now()}`,
-      title: `Related Reading: ${profile.strongTopics[0] || 'Advanced Concepts'}`,
-      type: 'pyq',
-      difficulty: 'hard',
-      topicName: profile.strongTopics[0] || 'Advanced Concepts',
-      relevanceScore: 0.68,
-      reason: 'Aligns with your high accuracy and bookmarks in similar categories.'
-    }];
+    return [
+      {
+        id: `rec-cb-${Date.now()}`,
+        title: `Related Reading: ${profile.strongTopics[0] || 'Advanced Concepts'}`,
+        type: 'pyq',
+        difficulty: 'hard',
+        topicName: profile.strongTopics[0] || 'Advanced Concepts',
+        relevanceScore: 0.68,
+        reason: 'Aligns with your high accuracy and bookmarks in similar categories.',
+      },
+    ];
   }
 }

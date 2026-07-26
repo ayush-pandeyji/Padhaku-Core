@@ -49,7 +49,6 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-
 // 2. Global Middleware Stack (in strict logical sequence)
 
 // CORS (First in chain - handles OPTIONS preflight checks unconditionally using appConfig settings)
@@ -139,5 +138,5 @@ export default {
   },
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     await CronScheduler.handleScheduled(event, env, ctx);
-  }
+  },
 };

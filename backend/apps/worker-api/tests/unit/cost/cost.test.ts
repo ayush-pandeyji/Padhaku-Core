@@ -5,7 +5,6 @@ import { MetricsCollector } from '../../../src/modules/observability/MetricsColl
 import { Logger } from '../../../src/lib/logger/logger.service';
 
 describe('AI Cost Tracker Unit Tests', () => {
-
   beforeEach(() => {
     CostTracker.reset();
     MetricsCollector.reset();
@@ -29,13 +28,13 @@ describe('AI Cost Tracker Unit Tests', () => {
 
   it('should log a budget error when limit is exceeded', () => {
     const loggerErrorSpy = vi.spyOn(Logger, 'error');
-    
+
     // Call with extremely large tokens quantity to exceed daily budget limit of $10.00
     CostTracker.trackInvocation('gemini-1.5-pro', 10_000_000, 10_000_000);
 
     expect(loggerErrorSpy).toHaveBeenCalledWith(
       expect.stringContaining('BUDGET ALERT: Platform daily AI cost budget exceeded!'),
-      expect.any(Object)
+      expect.any(Object),
     );
 
     loggerErrorSpy.mockRestore();

@@ -11,7 +11,6 @@ export interface CalibrationResult {
 }
 
 export class CompetitiveCalibrator {
-
   /**
    * Calibrate a single question with LaTeX, Blooms complexity level, and Exam pattern checks.
    */
@@ -23,22 +22,22 @@ export class CompetitiveCalibrator {
       negativeMarks: number;
       options?: Array<{ optionText: string }>;
     },
-    targetExam: 'GATE' | 'JEE' | 'NEET' | 'GENERAL' = 'GENERAL'
+    targetExam: 'GATE' | 'JEE' | 'NEET' | 'GENERAL' = 'GENERAL',
   ): CalibrationResult {
     const alignmentMessages: string[] = [];
-    
+
     // 1. Math / LaTeX validation
     const mathErrors: string[] = [];
     const bodyMath = LatexValidator.validate(question.questionBody);
     if (!bodyMath.isValid) {
-      mathErrors.push(...bodyMath.errors.map(e => `Body: ${e}`));
+      mathErrors.push(...bodyMath.errors.map((e) => `Body: ${e}`));
     }
 
     if (question.options) {
       question.options.forEach((opt, idx) => {
         const optMath = LatexValidator.validate(opt.optionText);
         if (!optMath.isValid) {
-          mathErrors.push(...optMath.errors.map(e => `Option ${idx + 1}: ${e}`));
+          mathErrors.push(...optMath.errors.map((e) => `Option ${idx + 1}: ${e}`));
         }
       });
     }
@@ -55,12 +54,22 @@ export class CompetitiveCalibrator {
       const allowed = ['single_choice', 'multiple_choice', 'numerical'];
       if (!allowed.includes(type)) {
         patternAligned = false;
-        alignmentMessages.push(`GATE pattern does not support question type: ${question.questionType}.`);
+        alignmentMessages.push(
+          `GATE pattern does not support question type: ${question.questionType}.`,
+        );
       }
       // Check negative marking: 1/3 of marks for single choice, 0 for others
-      if (type === 'single_choice' && Math.abs(question.negativeMarks - (question.marks / 3)) > 0.05) {
-        alignmentMessages.push(`GATE single choice negative marks should be approximately 1/3 of marks.`);
-      } else if ((type === 'multiple_choice' || type === 'numerical') && question.negativeMarks !== 0) {
+      if (
+        type === 'single_choice' &&
+        Math.abs(question.negativeMarks - question.marks / 3) > 0.05
+      ) {
+        alignmentMessages.push(
+          `GATE single choice negative marks should be approximately 1/3 of marks.`,
+        );
+      } else if (
+        (type === 'multiple_choice' || type === 'numerical') &&
+        question.negativeMarks !== 0
+      ) {
         alignmentMessages.push(`GATE MSQ/NAT questions must have 0 negative marks.`);
       }
     } else if (targetExam === 'JEE') {
@@ -68,7 +77,9 @@ export class CompetitiveCalibrator {
       const allowed = ['single_choice', 'numerical'];
       if (!allowed.includes(type)) {
         patternAligned = false;
-        alignmentMessages.push(`JEE pattern does not support question type: ${question.questionType}.`);
+        alignmentMessages.push(
+          `JEE pattern does not support question type: ${question.questionType}.`,
+        );
       }
     } else if (targetExam === 'NEET') {
       // NEET only allows single_choice
@@ -84,7 +95,7 @@ export class CompetitiveCalibrator {
       bloomsLevel: level,
       bloomsName: name,
       examPatternAligned: patternAligned,
-      alignmentMessages
+      alignmentMessages,
     };
   }
 
@@ -103,7 +114,9 @@ export class CompetitiveCalibrator {
       return { level: 5, name: 'Evaluate' };
     }
     // Level 4: Analyze/Compare
-    if (/\b(analyze|compare|contrast|differentiate|distinguish|examine|differentiate)\b/.test(text)) {
+    if (
+      /\b(analyze|compare|contrast|differentiate|distinguish|examine|differentiate)\b/.test(text)
+    ) {
       return { level: 4, name: 'Analyze' };
     }
     // Level 3: Apply/Solve

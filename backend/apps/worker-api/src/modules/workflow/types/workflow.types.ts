@@ -1,6 +1,13 @@
 // src/modules/workflow/types/workflow.types.ts
 
-export type TriggerType = 'cron' | 'webhook' | 'pdf_upload' | 'teacher_upload' | 'student_action' | 'quiz_completion' | 'manual';
+export type TriggerType =
+  | 'cron'
+  | 'webhook'
+  | 'pdf_upload'
+  | 'teacher_upload'
+  | 'student_action'
+  | 'quiz_completion'
+  | 'manual';
 
 export type ConditionOperator = 'equals' | 'contains' | 'greater_than' | 'in';
 
@@ -10,13 +17,13 @@ export interface WorkflowCondition {
   value: string;
 }
 
-export type ActionType = 
-  | 'generate_notes' 
-  | 'generate_quiz' 
-  | 'generate_digest' 
-  | 'generate_social' 
-  | 'publish_cms' 
-  | 'notify_users' 
+export type ActionType =
+  | 'generate_notes'
+  | 'generate_quiz'
+  | 'generate_digest'
+  | 'generate_social'
+  | 'publish_cms'
+  | 'notify_users'
   | 'store_r2';
 
 export interface WorkflowAction {

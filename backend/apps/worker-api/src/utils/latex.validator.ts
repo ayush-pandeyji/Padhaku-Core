@@ -5,7 +5,6 @@
  * including balanced braces/brackets and complete inline/block math tags.
  */
 export class LatexValidator {
-  
   /**
    * Validate if a given text string has syntactically correct LaTeX math expressions.
    * Returns an object indicating success, and lists of errors if any issues are found.
@@ -61,7 +60,7 @@ export class LatexValidator {
 
     return {
       isValid: errors.length === 0,
-      errors
+      errors,
     };
   }
 }

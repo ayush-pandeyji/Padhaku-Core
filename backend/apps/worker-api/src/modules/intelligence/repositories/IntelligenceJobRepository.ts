@@ -26,7 +26,7 @@ export class IntelligenceJobRepository {
       await this.db
         .prepare(
           `INSERT INTO intelligence_jobs (id, owner_id, asset_id, status, stage, subject, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(data.id, data.ownerId, data.assetId, 'pending', 'upload', data.subject, now, now)
         .run();
@@ -70,13 +70,13 @@ export class IntelligenceJobRepository {
     id: string,
     status: JobStatus,
     stage: JobStage,
-    errorMessage?: string | null
+    errorMessage?: string | null,
   ): Promise<void> {
     const now = new Date().toISOString();
     try {
       await this.db
         .prepare(
-          'UPDATE intelligence_jobs SET status = ?, stage = ?, error_message = ?, updated_at = ? WHERE id = ?'
+          'UPDATE intelligence_jobs SET status = ?, stage = ?, error_message = ?, updated_at = ? WHERE id = ?',
         )
         .bind(status, stage, errorMessage || null, now, id)
         .run();
@@ -99,7 +99,7 @@ export class IntelligenceJobRepository {
       await this.db
         .prepare(
           `INSERT INTO extracted_contents (id, job_id, extracted_text, formulas, tables, images, page_count, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           id,
@@ -109,7 +109,7 @@ export class IntelligenceJobRepository {
           data.tables ? JSON.stringify(data.tables) : null,
           data.images ? JSON.stringify(data.images) : null,
           data.pageCount,
-          now
+          now,
         )
         .run();
     } catch (err) {
@@ -165,7 +165,7 @@ export class IntelligenceJobRepository {
           `INSERT INTO ai_analyses (
             id, job_id, university, college, branch, semester, subject,
             module, unit, chapter, topic, subtopic, difficulty, keywords, learning_outcomes, created_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           id,
@@ -183,7 +183,7 @@ export class IntelligenceJobRepository {
           data.difficulty,
           data.keywords ? JSON.stringify(data.keywords) : null,
           data.learningOutcomes ? JSON.stringify(data.learningOutcomes) : null,
-          now
+          now,
         )
         .run();
     } catch (err) {
@@ -215,7 +215,9 @@ export class IntelligenceJobRepository {
         subtopic: (row.subtopic as string) || null,
         difficulty: (row.difficulty as any) || null,
         keywords: row.keywords ? JSON.parse(row.keywords as string) : null,
-        learningOutcomes: row.learning_outcomes ? JSON.parse(row.learning_outcomes as string) : null,
+        learningOutcomes: row.learning_outcomes
+          ? JSON.parse(row.learning_outcomes as string)
+          : null,
         createdAt: row.created_at as string,
       };
     } catch (err) {
@@ -234,14 +236,14 @@ export class IntelligenceJobRepository {
       await this.db
         .prepare(
           `INSERT INTO pyq_analyses (id, job_id, questions, repeated_questions_count, created_at)
-           VALUES (?, ?, ?, ?, ?)`
+           VALUES (?, ?, ?, ?, ?)`,
         )
         .bind(
           id,
           data.jobId,
           data.questions ? JSON.stringify(data.questions) : null,
           data.repeatedQuestionsCount,
-          now
+          now,
         )
         .run();
     } catch (err) {
@@ -284,7 +286,7 @@ export class IntelligenceJobRepository {
       await this.db
         .prepare(
           `INSERT INTO ai_generated_assets (id, job_id, quiz_id, revision_notes, flashcards, formula_sheet, mind_map, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           id,
@@ -294,7 +296,7 @@ export class IntelligenceJobRepository {
           data.flashcards ? JSON.stringify(data.flashcards) : null,
           data.formulaSheet,
           data.mindMap,
-          now
+          now,
         )
         .run();
     } catch (err) {

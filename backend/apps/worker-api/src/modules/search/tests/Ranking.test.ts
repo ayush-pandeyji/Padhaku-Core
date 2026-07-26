@@ -34,8 +34,20 @@ describe('RankingEngine', () => {
 
   it('should apply subject match boost', async () => {
     const results: ISearchResult[] = [
-      { id: '1', score: 0.1, entityType: 'note', title: 'Intro Lecture', payload: { subject: 'physics' } },
-      { id: '2', score: 0.1, entityType: 'note', title: 'Chemistry Lab Notes', payload: { subject: 'chemistry' } },
+      {
+        id: '1',
+        score: 0.1,
+        entityType: 'note',
+        title: 'Intro Lecture',
+        payload: { subject: 'physics' },
+      },
+      {
+        id: '2',
+        score: 0.1,
+        entityType: 'note',
+        title: 'Chemistry Lab Notes',
+        payload: { subject: 'chemistry' },
+      },
     ];
 
     const ranked = await engine.rank(results, 'default', { query: 'physics lecture' });

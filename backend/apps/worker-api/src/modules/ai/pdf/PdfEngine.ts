@@ -30,7 +30,10 @@ export class PdfEngine implements IPdfEngine {
   ) {}
 
   public async processPdf(request: PdfProcessRequestDto): Promise<PdfProcessResult> {
-    this.logger.info('PdfEngine: starting PDF processing', { fileId: request.fileId, subject: request.subject });
+    this.logger.info('PdfEngine: starting PDF processing', {
+      fileId: request.fileId,
+      subject: request.subject,
+    });
 
     let pdfData: ArrayBuffer | null = null;
     let extractedText = '';
@@ -43,7 +46,9 @@ export class PdfEngine implements IPdfEngine {
           pdfData = await obj.arrayBuffer();
           this.logger.info('PdfEngine: successfully retrieved PDF data from R2');
         } else {
-          this.logger.warn('PdfEngine: file not found in R2. Proceeding with mock data.', { fileId: request.fileId });
+          this.logger.warn('PdfEngine: file not found in R2. Proceeding with mock data.', {
+            fileId: request.fileId,
+          });
         }
       } catch (err) {
         this.logger.error('PdfEngine: failed to fetch PDF from R2', { error: err });

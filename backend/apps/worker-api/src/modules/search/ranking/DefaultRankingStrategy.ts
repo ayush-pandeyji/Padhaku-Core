@@ -7,7 +7,11 @@ import type { RankingContext } from './RankingContext';
  */
 export class DefaultRankingStrategy implements RankingStrategy {
   public supports(strategyName: string): boolean {
-    return !strategyName || strategyName.toLowerCase() === 'default' || strategyName.toLowerCase() === 'weighted';
+    return (
+      !strategyName ||
+      strategyName.toLowerCase() === 'default' ||
+      strategyName.toLowerCase() === 'weighted'
+    );
   }
 
   public getStrategyName(): string {
@@ -41,7 +45,10 @@ export class DefaultRankingStrategy implements RankingStrategy {
       const queryWords = query.split(/\s+/);
       let matchCount = 0;
       for (const word of queryWords) {
-        if (word && (title.includes(word) || (result.snippet && result.snippet.toLowerCase().includes(word)))) {
+        if (
+          word &&
+          (title.includes(word) || (result.snippet && result.snippet.toLowerCase().includes(word)))
+        ) {
           matchCount++;
         }
       }
@@ -49,7 +56,9 @@ export class DefaultRankingStrategy implements RankingStrategy {
     }
 
     // 4. Tag Match
-    const tags = Array.isArray(payload.tags) ? payload.tags.map((t: string) => String(t).toLowerCase()) : [];
+    const tags = Array.isArray(payload.tags)
+      ? payload.tags.map((t: string) => String(t).toLowerCase())
+      : [];
     if (query && tags.length > 0) {
       let tagMatches = 0;
       const queryWords = query.split(/\s+/);
@@ -159,8 +168,8 @@ export class DefaultRankingStrategy implements RankingStrategy {
     switch (strategy.toLowerCase()) {
       case 'newest_first':
       case 'newest': {
-        const dateA = new Date(payloadA.createdAt as string || 0).getTime();
-        const dateB = new Date(payloadB.createdAt as string || 0).getTime();
+        const dateA = new Date((payloadA.createdAt as string) || 0).getTime();
+        const dateB = new Date((payloadB.createdAt as string) || 0).getTime();
         return dateB - dateA;
       }
       case 'popularity':

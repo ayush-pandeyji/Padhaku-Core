@@ -19,9 +19,13 @@ export class TxtExtractor implements IDocumentExtractor {
     return mimeType === 'text/plain' || mimeType.startsWith('text/');
   }
 
-  public async extract(data: ArrayBuffer, _mimeType: string, _apiKey?: string): Promise<ExtractedData> {
+  public async extract(
+    data: ArrayBuffer,
+    _mimeType: string,
+    _apiKey?: string,
+  ): Promise<ExtractedData> {
     const text = new TextDecoder('utf-8').decode(data);
-    
+
     // Parse LaTeX formulas (simple regex matching $$...$$ or $...$)
     const formulas: string[] = [];
     const formulaRegex = /\$\$([\s\S]*?)\$\$|\$([^$]+?)\$/g;
@@ -36,7 +40,10 @@ export class TxtExtractor implements IDocumentExtractor {
     let currentTable: string[][] = [];
     for (const line of lines) {
       if (line.includes('|')) {
-        const parts = line.split('|').map(p => p.trim()).filter(Boolean);
+        const parts = line
+          .split('|')
+          .map((p) => p.trim())
+          .filter(Boolean);
         if (parts.length > 0) {
           currentTable.push(parts);
         }
@@ -67,7 +74,11 @@ export class ImageExtractor implements IDocumentExtractor {
     return mimeType.startsWith('image/');
   }
 
-  public async extract(data: ArrayBuffer, mimeType: string, apiKey?: string): Promise<ExtractedData> {
+  public async extract(
+    data: ArrayBuffer,
+    mimeType: string,
+    apiKey?: string,
+  ): Promise<ExtractedData> {
     if (!apiKey) {
       Logger.warn('ImageExtractor: Gemini API key missing, returning OCR stub.');
       return {
@@ -81,7 +92,7 @@ export class ImageExtractor implements IDocumentExtractor {
 
     try {
       const base64Data = btoa(
-        new Uint8Array(data).reduce((dataStr, byte) => dataStr + String.fromCharCode(byte), '')
+        new Uint8Array(data).reduce((dataStr, byte) => dataStr + String.fromCharCode(byte), ''),
       );
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
@@ -114,7 +125,7 @@ export class ImageExtractor implements IDocumentExtractor {
         throw new Error(`Gemini Image Extraction API error: ${response.status}`);
       }
 
-      const json = await response.json() as any;
+      const json = (await response.json()) as any;
       const responseText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = JSON.parse(responseText);
 
@@ -126,7 +137,9 @@ export class ImageExtractor implements IDocumentExtractor {
         pageCount: 1,
       };
     } catch (err) {
-      Logger.error('ImageExtractor: Failed during Gemini OCR extraction', { error: (err as Error).message });
+      Logger.error('ImageExtractor: Failed during Gemini OCR extraction', {
+        error: (err as Error).message,
+      });
       return {
         text: 'Fallback text: Image could not be parsed.',
         formulas: [],
@@ -143,7 +156,11 @@ export class PdfExtractor implements IDocumentExtractor {
     return mimeType === 'application/pdf';
   }
 
-  public async extract(data: ArrayBuffer, mimeType: string, apiKey?: string): Promise<ExtractedData> {
+  public async extract(
+    data: ArrayBuffer,
+    mimeType: string,
+    apiKey?: string,
+  ): Promise<ExtractedData> {
     if (!apiKey) {
       Logger.warn('PdfExtractor: Gemini API key missing, returning PDF stub.');
       return {
@@ -157,7 +174,7 @@ export class PdfExtractor implements IDocumentExtractor {
 
     try {
       const base64Data = btoa(
-        new Uint8Array(data).reduce((dataStr, byte) => dataStr + String.fromCharCode(byte), '')
+        new Uint8Array(data).reduce((dataStr, byte) => dataStr + String.fromCharCode(byte), ''),
       );
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
@@ -190,7 +207,7 @@ export class PdfExtractor implements IDocumentExtractor {
         throw new Error(`Gemini PDF Extraction API error: ${response.status}`);
       }
 
-      const json = await response.json() as any;
+      const json = (await response.json()) as any;
       const responseText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = JSON.parse(responseText);
 
@@ -202,7 +219,9 @@ export class PdfExtractor implements IDocumentExtractor {
         pageCount: parsed.pageCount || 1,
       };
     } catch (err) {
-      Logger.error('PdfExtractor: Failed during Gemini PDF extraction', { error: (err as Error).message });
+      Logger.error('PdfExtractor: Failed during Gemini PDF extraction', {
+        error: (err as Error).message,
+      });
       return {
         text: 'Fallback text: PDF could not be parsed.',
         formulas: [],
@@ -222,7 +241,11 @@ export class OfficeDocumentExtractor implements IDocumentExtractor {
     );
   }
 
-  public async extract(data: ArrayBuffer, mimeType: string, apiKey?: string): Promise<ExtractedData> {
+  public async extract(
+    data: ArrayBuffer,
+    mimeType: string,
+    apiKey?: string,
+  ): Promise<ExtractedData> {
     // For DOCX/PPTX on Edge without direct standard binary zip parsers, we can use Gemini's multimodal
     // capabilities or parse ASCII strings. Calling Gemini over fetch with the file bytes is the most robust way.
     if (!apiKey) {
@@ -238,7 +261,7 @@ export class OfficeDocumentExtractor implements IDocumentExtractor {
 
     try {
       const base64Data = btoa(
-        new Uint8Array(data).reduce((dataStr, byte) => dataStr + String.fromCharCode(byte), '')
+        new Uint8Array(data).reduce((dataStr, byte) => dataStr + String.fromCharCode(byte), ''),
       );
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
@@ -271,7 +294,7 @@ export class OfficeDocumentExtractor implements IDocumentExtractor {
         throw new Error(`Gemini Office Extraction API error: ${response.status}`);
       }
 
-      const json = await response.json() as any;
+      const json = (await response.json()) as any;
       const responseText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = JSON.parse(responseText);
 
@@ -283,7 +306,9 @@ export class OfficeDocumentExtractor implements IDocumentExtractor {
         pageCount: parsed.pageCount || 1,
       };
     } catch (err) {
-      Logger.error('OfficeDocumentExtractor: Failed during Gemini extraction', { error: (err as Error).message });
+      Logger.error('OfficeDocumentExtractor: Failed during Gemini extraction', {
+        error: (err as Error).message,
+      });
       return {
         text: 'Fallback text: Document could not be parsed.',
         formulas: [],
@@ -303,7 +328,11 @@ export class DocumentExtractionService {
     new OfficeDocumentExtractor(),
   ];
 
-  public async extract(data: ArrayBuffer, mimeType: string, apiKey?: string): Promise<ExtractedData> {
+  public async extract(
+    data: ArrayBuffer,
+    mimeType: string,
+    apiKey?: string,
+  ): Promise<ExtractedData> {
     const extractor = this.extractors.find((e) => e.supports(mimeType));
     if (!extractor) {
       throw new Error(`Unsupported file type for document extraction: ${mimeType}`);

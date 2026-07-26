@@ -16,7 +16,13 @@ export enum SearchEntityType {
 /**
  * Supported index providers.
  */
-export type SearchProviderType = 'd1' | 'vectorize' | 'meilisearch' | 'typesense' | 'elasticsearch' | 'opensearch';
+export type SearchProviderType =
+  | 'd1'
+  | 'vectorize'
+  | 'meilisearch'
+  | 'typesense'
+  | 'elasticsearch'
+  | 'opensearch';
 
 /**
  * Supported search cache providers.

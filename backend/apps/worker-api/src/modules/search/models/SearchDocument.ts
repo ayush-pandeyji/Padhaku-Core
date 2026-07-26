@@ -2,7 +2,7 @@ import type { SearchEntityType } from '../types/SearchTypes';
 
 /**
  * Unified SearchDocument model representing any domain entity in the Enterprise Search Engine.
- * 
+ *
  * Open/Closed Principle: Extensible for vector search, AI scoring, OCR, and voice transcripts
  * without altering core schema contracts.
  */

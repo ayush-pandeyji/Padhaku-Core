@@ -11,7 +11,7 @@ export class CronScheduler {
   public static async handleScheduled(
     event: { cron: string; scheduledTime: number },
     env: Env,
-    ctx: any
+    ctx: any,
   ): Promise<void> {
     this.logger.info('CronScheduler: Executing scheduled task', {
       cron: event.cron,
@@ -44,7 +44,9 @@ export class CronScheduler {
           break;
 
         default:
-          this.logger.warn('CronScheduler: Unmapped cron trigger matching pattern', { cron: event.cron });
+          this.logger.warn('CronScheduler: Unmapped cron trigger matching pattern', {
+            cron: event.cron,
+          });
           // Fallback - run standard maintenance
           await this.cacheCleanup(env);
       }
@@ -61,7 +63,9 @@ export class CronScheduler {
   }
 
   private static async recommendationEngineRefresh(env: Env): Promise<void> {
-    this.logger.info('CronScheduler: [Recommendation Engine] Computing student personalization models...');
+    this.logger.info(
+      'CronScheduler: [Recommendation Engine] Computing student personalization models...',
+    );
   }
 
   private static async dailyQuizGeneration(env: Env): Promise<void> {
@@ -69,7 +73,9 @@ export class CronScheduler {
   }
 
   private static async dailyAnalyticsAggregation(env: Env): Promise<void> {
-    this.logger.info('CronScheduler: [Daily Analytics] Aggregating core metrics to long-term storage...');
+    this.logger.info(
+      'CronScheduler: [Daily Analytics] Aggregating core metrics to long-term storage...',
+    );
   }
 
   private static async cacheCleanup(env: Env): Promise<void> {
@@ -77,7 +83,9 @@ export class CronScheduler {
   }
 
   private static async expiredSessionCleanup(env: Env): Promise<void> {
-    this.logger.info('CronScheduler: [Expired Sessions] Invalidating expired JWT sessions from DB...');
+    this.logger.info(
+      'CronScheduler: [Expired Sessions] Invalidating expired JWT sessions from DB...',
+    );
   }
 
   private static async temporaryFileCleanup(env: Env): Promise<void> {
@@ -85,14 +93,20 @@ export class CronScheduler {
   }
 
   private static async searchIndexRebuild(env: Env): Promise<void> {
-    this.logger.info('CronScheduler: [Search Index] Running background database indexing rebuild...');
+    this.logger.info(
+      'CronScheduler: [Search Index] Running background database indexing rebuild...',
+    );
   }
 
   private static async backupValidation(env: Env): Promise<void> {
-    this.logger.info('CronScheduler: [Backup Validation] Checking D1 snapshot backups and R2 replication status...');
+    this.logger.info(
+      'CronScheduler: [Backup Validation] Checking D1 snapshot backups and R2 replication status...',
+    );
   }
 
   private static async healthMonitoringCheck(env: Env): Promise<void> {
-    this.logger.info('CronScheduler: [Health Check] Pinging backend services and logging dependency status...');
+    this.logger.info(
+      'CronScheduler: [Health Check] Pinging backend services and logging dependency status...',
+    );
   }
 }

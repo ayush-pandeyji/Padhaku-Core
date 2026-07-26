@@ -11,7 +11,11 @@ export class ModeratorPolicy implements PermissionPolicy {
 
   public supports(role: string): boolean {
     const lowerRole = role.toLowerCase();
-    return lowerRole === 'moderator' || lowerRole === 'content_reviewer' || lowerRole === 'content reviewer';
+    return (
+      lowerRole === 'moderator' ||
+      lowerRole === 'content_reviewer' ||
+      lowerRole === 'content reviewer'
+    );
   }
 
   public evaluate(result: ISearchResult, _context: PermissionContext): PermissionDecision {

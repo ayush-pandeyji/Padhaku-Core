@@ -12,7 +12,7 @@ export async function searchSanitizationMiddleware(c: Context, next: Next): Prom
     queryText = c.req.query('q');
   } else if (c.req.method === 'POST') {
     try {
-      const body = await c.req.raw.clone().json() as { query?: string };
+      const body = (await c.req.raw.clone().json()) as { query?: string };
       queryText = body.query;
     } catch {
       // Body parsing failed or empty, handled downstream

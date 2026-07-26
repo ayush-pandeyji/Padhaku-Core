@@ -9,7 +9,7 @@ import type { SearchProviderType } from '../types/SearchTypes';
 
 /**
  * Enterprise Search Provider Factory.
- * 
+ *
  * Guarantees that business logic and services remain completely decoupled from specific provider implementations.
  * Provider choice is resolved strictly via system configuration or runtime parameter (`SEARCH_PROVIDER=d1`, etc.).
  */
@@ -18,7 +18,7 @@ export class SearchProviderFactory {
 
   /**
    * Resolve and return an ISearchProvider instance based on configuration key.
-   * 
+   *
    * @param providerType - Unique provider name key (d1, vectorize, typesense, meilisearch, elasticsearch, opensearch)
    */
   public static getProvider(providerType?: SearchProviderType | string): ISearchProvider {

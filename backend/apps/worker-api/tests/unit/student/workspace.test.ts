@@ -18,7 +18,7 @@ describe('Student AI Workspace', () => {
     const res = await app.request('/student/workspace');
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toContain('text/html');
-    
+
     const body = await res.text();
     expect(body).toContain('Padhaku AI');
   });

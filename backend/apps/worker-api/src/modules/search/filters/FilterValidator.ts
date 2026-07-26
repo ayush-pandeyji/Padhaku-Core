@@ -10,7 +10,10 @@ export class FilterValidator {
   /**
    * Evaluates if a filter specification is semantically and structurally valid.
    */
-  public validate(definition: FilterDefinition, context: FilterContext): { isValid: boolean; errors: string[] } {
+  public validate(
+    definition: FilterDefinition,
+    context: FilterContext,
+  ): { isValid: boolean; errors: string[] } {
     const errors: string[] = [];
     const config = context.configuration;
 

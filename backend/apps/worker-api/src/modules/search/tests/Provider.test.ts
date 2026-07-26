@@ -89,7 +89,9 @@ describe('SearchProviders Implementation & Placeholder Contracts', () => {
   for (const provider of placeholders) {
     describe(`Placeholder Provider: ${provider.name}`, () => {
       it('search throws SearchProviderNotImplementedError', async () => {
-        await expect(provider.search({ term: 'test' })).rejects.toThrow(SearchProviderNotImplementedError);
+        await expect(provider.search({ term: 'test' })).rejects.toThrow(
+          SearchProviderNotImplementedError,
+        );
       });
 
       it('index throws SearchProviderNotImplementedError', async () => {
@@ -97,7 +99,9 @@ describe('SearchProviders Implementation & Placeholder Contracts', () => {
       });
 
       it('update throws SearchProviderNotImplementedError', async () => {
-        await expect(provider.update('doc_123', { title: 'Updated' })).rejects.toThrow(SearchProviderNotImplementedError);
+        await expect(provider.update('doc_123', { title: 'Updated' })).rejects.toThrow(
+          SearchProviderNotImplementedError,
+        );
       });
 
       it('delete throws SearchProviderNotImplementedError', async () => {
@@ -105,11 +109,15 @@ describe('SearchProviders Implementation & Placeholder Contracts', () => {
       });
 
       it('bulkIndex throws SearchProviderNotImplementedError', async () => {
-        await expect(provider.bulkIndex([dummyDoc])).rejects.toThrow(SearchProviderNotImplementedError);
+        await expect(provider.bulkIndex([dummyDoc])).rejects.toThrow(
+          SearchProviderNotImplementedError,
+        );
       });
 
       it('bulkDelete throws SearchProviderNotImplementedError', async () => {
-        await expect(provider.bulkDelete(['doc_123'])).rejects.toThrow(SearchProviderNotImplementedError);
+        await expect(provider.bulkDelete(['doc_123'])).rejects.toThrow(
+          SearchProviderNotImplementedError,
+        );
       });
 
       it('suggest throws SearchProviderNotImplementedError', async () => {

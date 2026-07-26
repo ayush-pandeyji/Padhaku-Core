@@ -15,7 +15,7 @@ export class QueueConsumer {
   public static async consume(
     batch: MessageBatch<any>,
     env: Env,
-    ctx: ExecutionContext
+    ctx: ExecutionContext,
   ): Promise<void> {
     const startTime = Date.now();
     const analytics = new AnalyticsEngine(env.ANALYTICS_SYSTEM);
@@ -38,7 +38,7 @@ export class QueueConsumer {
           body: msg.body,
         });
         analytics.logQueueMessage(batch.queue, 'unknown', 'poison', Date.now() - msgStartTime);
-        
+
         // Explicitly acknowledge poison message to stop the retry loop (and prevent backing up the queue)
         if (typeof msg.ack === 'function') {
           msg.ack();
@@ -52,10 +52,13 @@ export class QueueConsumer {
         if (env.KV) {
           const isProcessed = await env.KV.get(idempotencyKey);
           if (isProcessed) {
-            this.logger.warn('QueueConsumer: Duplicate message detected (idempotency filter). Acknowledging.', {
-              queue: batch.queue,
-              messageId,
-            });
+            this.logger.warn(
+              'QueueConsumer: Duplicate message detected (idempotency filter). Acknowledging.',
+              {
+                queue: batch.queue,
+                messageId,
+              },
+            );
             if (typeof msg.ack === 'function') {
               msg.ack();
             }
@@ -63,14 +66,16 @@ export class QueueConsumer {
           }
         }
       } catch (kvErr) {
-        this.logger.warn('QueueConsumer: Idempotency check skipped due to KV error', { error: (kvErr as Error).message });
+        this.logger.warn('QueueConsumer: Idempotency check skipped due to KV error', {
+          error: (kvErr as Error).message,
+        });
       }
 
       // 3. Process the task
       try {
         const actionType = msg.body?.actionType || 'unknown';
         await this.processMessage(batch.queue, msg.body, env, ctx);
-        
+
         // Set idempotency key upon successful completion
         if (env.KV) {
           await env.KV.put(idempotencyKey, 'true', { expirationTtl: 86400 }); // cache for 24 hours
@@ -112,7 +117,7 @@ export class QueueConsumer {
     queueName: string,
     body: any,
     env: Env,
-    ctx: any
+    ctx: any,
   ): Promise<void> {
     const baseQueueName = queueName
       .replace(/-dev$/, '')
@@ -160,7 +165,14 @@ export class QueueConsumer {
     }
 
     const container = IntelligenceDIContainer.getDependencies(env);
-    const { jobRepository, extractionService, analysisService, pyqService, generationService, storageService } = container;
+    const {
+      jobRepository,
+      extractionService,
+      analysisService,
+      pyqService,
+      generationService,
+      storageService,
+    } = container;
 
     const apiKey = env.GEMINI_API_KEY;
 
@@ -186,14 +198,20 @@ export class QueueConsumer {
 
       // 2. Analysis Stage
       await jobRepository.updateJobStatus(jobId, 'processing', 'analysis', null);
-      const classification = await analysisService.analyzeContent(extracted.text, options.subject, apiKey);
+      const classification = await analysisService.analyzeContent(
+        extracted.text,
+        options.subject,
+        apiKey,
+      );
       await jobRepository.createAIAnalysis({
         jobId,
         ...classification,
       });
 
       // 3. PYQ Analysis
-      const isPyq = asset.fileName.toLowerCase().includes('pyq') || options.subject.toLowerCase().includes('pyq');
+      const isPyq =
+        asset.fileName.toLowerCase().includes('pyq') ||
+        options.subject.toLowerCase().includes('pyq');
       if (isPyq) {
         const pyqResult = await pyqService.analyzePaper(extracted.text, apiKey);
         await jobRepository.createPYQAnalysis({
@@ -209,7 +227,7 @@ export class QueueConsumer {
         extracted.text,
         options.subject,
         options,
-        apiKey
+        apiKey,
       );
       await jobRepository.createAIGeneratedAsset({
         jobId,
@@ -225,7 +243,10 @@ export class QueueConsumer {
       this.logger.info('QueueConsumer: [PDF Processing] Successfully completed job', { jobId });
     } catch (err) {
       const errorMsg = (err as Error).message;
-      this.logger.error('QueueConsumer: [PDF Processing] Job processing failed', { jobId, error: errorMsg });
+      this.logger.error('QueueConsumer: [PDF Processing] Job processing failed', {
+        jobId,
+        error: errorMsg,
+      });
       await jobRepository.updateJobStatus(jobId, 'failed', 'extraction', errorMsg);
       throw err;
     }

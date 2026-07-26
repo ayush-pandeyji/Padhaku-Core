@@ -51,7 +51,7 @@ export class SuggestionService {
     // 2. Cache Lookup
     const cacheKey = `suggest:${term}:${context.userId}:${context.platform}:${limit}`;
     try {
-      const cached = await this.cacheManager.get(cacheKey) as any;
+      const cached = (await this.cacheManager.get(cacheKey)) as any;
       if (cached) {
         this.logger.info('Suggestion cache hit', { term });
         return {

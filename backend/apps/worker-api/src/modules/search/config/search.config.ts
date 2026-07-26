@@ -6,7 +6,9 @@ import type { SearchCacheProviderType, SearchProviderType } from '../types/Searc
  * Zod Validation schema for Enterprise Search Engine configuration.
  */
 export const searchConfigSchema = z.object({
-  SEARCH_PROVIDER: z.enum(['d1', 'vectorize', 'meilisearch', 'typesense', 'elasticsearch', 'opensearch']).default('d1'),
+  SEARCH_PROVIDER: z
+    .enum(['d1', 'vectorize', 'meilisearch', 'typesense', 'elasticsearch', 'opensearch'])
+    .default('d1'),
   SEARCH_CACHE_PROVIDER: z.enum(['kv', 'redis', 'memory', 'edge']).default('kv'),
   SEARCH_ANALYTICS: z.boolean().default(true),
   SEARCH_EVENTS: z.boolean().default(true),

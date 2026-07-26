@@ -21,28 +21,34 @@ export class SearchDIContainer {
   public static getDependencies(env?: Partial<Env>) {
     const db = env?.DB;
     const kv = env?.KV;
-    
+
     const configService = new ConfigurationService(env);
-    
+
     // Resolve provider name from config
     const providerName = configService.get('SEARCH_PROVIDER');
     const searchRepository = new SearchRepository(db, providerName);
-    
+
     const rankingEngine = new RankingEngine();
     const filterEngine = new FilterEngine();
     const permissionEngine = new PermissionEngine();
-    
+
     // Resolve cache provider name and KV namespace binding
     const cacheProviderName = configService.get('SEARCH_CACHE_PROVIDER');
     const cacheManager = new CacheManager(cacheProviderName, kv, env);
     const searchCacheManager = new SearchCacheManager(cacheManager);
-    
+
     const analyticsRepository = new AnalyticsRepository(db);
     const analyticsQueue = new AnalyticsQueue(env?.SEARCH_ANALYTICS_QUEUE as Queue<string>);
     const asyncEnabledRaw = configService.get('SEARCH_ANALYTICS'); // unknown type
     const asyncEnabledFlag = typeof asyncEnabledRaw === 'boolean' ? asyncEnabledRaw : false;
-    const analyticsService = new AnalyticsService(analyticsRepository, analyticsQueue, asyncEnabledFlag);
-    const searchEventDispatcher = new SearchEventDispatcher(env?.SEARCH_INDEXING_QUEUE as Queue<any>);
+    const analyticsService = new AnalyticsService(
+      analyticsRepository,
+      analyticsQueue,
+      asyncEnabledFlag,
+    );
+    const searchEventDispatcher = new SearchEventDispatcher(
+      env?.SEARCH_INDEXING_QUEUE as Queue<any>,
+    );
     const logger = Logger;
 
     return {

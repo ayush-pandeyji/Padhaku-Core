@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getSearchConfig, DEFAULT_SEARCH_CONFIG, searchConfigSchema } from '../config/search.config';
+import {
+  getSearchConfig,
+  DEFAULT_SEARCH_CONFIG,
+  searchConfigSchema,
+} from '../config/search.config';
 
 describe('Search Configuration Module', () => {
   it('should return default config when no env is provided', () => {

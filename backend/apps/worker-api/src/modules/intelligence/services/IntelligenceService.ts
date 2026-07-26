@@ -23,15 +23,18 @@ export class IntelligenceService {
   constructor(
     private readonly jobRepository: IntelligenceJobRepository,
     private readonly storageService: StorageService,
-    private readonly queue?: Queue<any>
+    private readonly queue?: Queue<any>,
   ) {}
 
   public async uploadAndStartJob(
     fileData: { name: string; type: string; buffer: ArrayBuffer },
     options: UploadOptions,
-    userId: string
+    userId: string,
   ): Promise<UploadJobResponse> {
-    Logger.info('IntelligenceService: Received file upload request', { fileName: fileData.name, type: fileData.type });
+    Logger.info('IntelligenceService: Received file upload request', {
+      fileName: fileData.name,
+      type: fileData.type,
+    });
 
     // 1. Upload file using core StorageService
     const asset = await this.storageService.uploadAsset({
@@ -72,8 +75,15 @@ export class IntelligenceService {
         });
         Logger.info('IntelligenceService: Pushed job message to PDF_PROCESSING_QUEUE', { jobId });
       } catch (err) {
-        Logger.error('IntelligenceService: Failed to queue job, updating to failed', { error: (err as Error).message });
-        await this.jobRepository.updateJobStatus(jobId, 'failed', 'upload', `Queue error: ${(err as Error).message}`);
+        Logger.error('IntelligenceService: Failed to queue job, updating to failed', {
+          error: (err as Error).message,
+        });
+        await this.jobRepository.updateJobStatus(
+          jobId,
+          'failed',
+          'upload',
+          `Queue error: ${(err as Error).message}`,
+        );
       }
     } else {
       Logger.warn('IntelligenceService: Cloudflare queue not configured. Job will remain pending.');
@@ -99,7 +109,10 @@ export class IntelligenceService {
     await this.getJobStatus(id); // ensure exists
     const analysis = await this.jobRepository.findAIAnalysisByJobId(id);
     if (!analysis) {
-      throw new NotFoundError(`Metadata for job '${id}' is not yet available.`, 'METADATA_NOT_FOUND');
+      throw new NotFoundError(
+        `Metadata for job '${id}' is not yet available.`,
+        'METADATA_NOT_FOUND',
+      );
     }
     return analysis;
   }
@@ -117,7 +130,10 @@ export class IntelligenceService {
     await this.getJobStatus(id);
     const asset = await this.jobRepository.findAIGeneratedAssetByJobId(id);
     if (!asset || !asset.flashcards) {
-      throw new NotFoundError(`Flashcards for job '${id}' are not yet available.`, 'FLASHCARDS_NOT_FOUND');
+      throw new NotFoundError(
+        `Flashcards for job '${id}' are not yet available.`,
+        'FLASHCARDS_NOT_FOUND',
+      );
     }
     return { flashcards: asset.flashcards };
   }
@@ -128,19 +144,30 @@ export class IntelligenceService {
     if (!asset || !asset.revisionNotes) {
       throw new NotFoundError(`Notes for job '${id}' are not yet available.`, 'NOTES_NOT_FOUND');
     }
-    return { revisionNotes: asset.revisionNotes, formulaSheet: asset.formulaSheet, mindMap: asset.mindMap };
+    return {
+      revisionNotes: asset.revisionNotes,
+      formulaSheet: asset.formulaSheet,
+      mindMap: asset.mindMap,
+    };
   }
 
   public async getPyqs(id: string) {
     await this.getJobStatus(id);
     const pyq = await this.jobRepository.findPYQAnalysisByJobId(id);
     if (!pyq) {
-      throw new NotFoundError(`PYQ Analysis for job '${id}' is not yet available.`, 'PYQ_NOT_FOUND');
+      throw new NotFoundError(
+        `PYQ Analysis for job '${id}' is not yet available.`,
+        'PYQ_NOT_FOUND',
+      );
     }
     return pyq;
   }
 
-  public async reprocessJob(id: string, options: Partial<UploadOptions>, userId: string): Promise<void> {
+  public async reprocessJob(
+    id: string,
+    options: Partial<UploadOptions>,
+    userId: string,
+  ): Promise<void> {
     const job = await this.getJobStatus(id);
     if (!job.assetId) {
       throw new Error('Reprocessing is unavailable for jobs without uploaded assets.');
@@ -176,7 +203,9 @@ export class IntelligenceService {
       try {
         await this.storageService.deleteAsset(job.assetId);
       } catch (err) {
-        Logger.error('IntelligenceService: Failed to delete job storage asset', { error: (err as Error).message });
+        Logger.error('IntelligenceService: Failed to delete job storage asset', {
+          error: (err as Error).message,
+        });
       }
     }
     await this.jobRepository.deleteJob(id);

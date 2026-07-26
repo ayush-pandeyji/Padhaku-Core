@@ -20,7 +20,7 @@ export class RemoteCmsServiceAdapter implements ICmsService {
     if (!res.ok) {
       throw new Error(`RemoteCmsService error: ${res.statusText}`);
     }
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     if (body && typeof body === 'object' && 'data' in body) {
       return body.data as T;
     }
@@ -39,7 +39,9 @@ export class RemoteCmsServiceAdapter implements ICmsService {
     return this.fetchJson<ContentWithDetails>(`/v1/content/${id}`);
   }
 
-  public async queryContent(filters: ContentQueryFilters): Promise<{ items: ContentItemEntity[]; total: number }> {
+  public async queryContent(
+    filters: ContentQueryFilters,
+  ): Promise<{ items: ContentItemEntity[]; total: number }> {
     const params = new URLSearchParams();
     if (filters.contentType) params.append('contentType', filters.contentType);
     if (filters.status) params.append('status', filters.status);
@@ -50,10 +52,15 @@ export class RemoteCmsServiceAdapter implements ICmsService {
     if (filters.page) params.append('page', String(filters.page));
     if (filters.limit) params.append('limit', String(filters.limit));
 
-    return this.fetchJson<{ items: ContentItemEntity[]; total: number }>(`/v1/content?${params.toString()}`);
+    return this.fetchJson<{ items: ContentItemEntity[]; total: number }>(
+      `/v1/content?${params.toString()}`,
+    );
   }
 
-  public async searchContent(q: string, filters?: ContentQueryFilters): Promise<{ items: ContentItemEntity[]; total: number }> {
+  public async searchContent(
+    q: string,
+    filters?: ContentQueryFilters,
+  ): Promise<{ items: ContentItemEntity[]; total: number }> {
     const params = new URLSearchParams();
     params.append('q', q);
     if (filters) {
@@ -62,10 +69,16 @@ export class RemoteCmsServiceAdapter implements ICmsService {
       if (filters.page) params.append('page', String(filters.page));
       if (filters.limit) params.append('limit', String(filters.limit));
     }
-    return this.fetchJson<{ items: ContentItemEntity[]; total: number }>(`/v1/content/search?${params.toString()}`);
+    return this.fetchJson<{ items: ContentItemEntity[]; total: number }>(
+      `/v1/content/search?${params.toString()}`,
+    );
   }
 
-  public async updateContent(id: string, input: any, updatedBy?: string): Promise<ContentItemEntity> {
+  public async updateContent(
+    id: string,
+    input: any,
+    updatedBy?: string,
+  ): Promise<ContentItemEntity> {
     return this.fetchJson<ContentItemEntity>(`/v1/content/${id}`, {
       method: 'PUT',
       headers: updatedBy ? { 'X-Updated-By': updatedBy } : {},

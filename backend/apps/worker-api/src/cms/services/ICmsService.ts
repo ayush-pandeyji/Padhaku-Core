@@ -24,9 +24,14 @@ export interface ICmsService {
 
   getContentById(id: string): Promise<ContentWithDetails>;
 
-  queryContent(filters: ContentQueryFilters): Promise<{ items: ContentItemEntity[]; total: number }>;
+  queryContent(
+    filters: ContentQueryFilters,
+  ): Promise<{ items: ContentItemEntity[]; total: number }>;
 
-  searchContent(q: string, filters?: ContentQueryFilters): Promise<{ items: ContentItemEntity[]; total: number }>;
+  searchContent(
+    q: string,
+    filters?: ContentQueryFilters,
+  ): Promise<{ items: ContentItemEntity[]; total: number }>;
 
   updateContent(
     id: string,

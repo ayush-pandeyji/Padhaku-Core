@@ -7,12 +7,14 @@ export const noteRequestSchema = z.object({
   branch: z.string().optional(),
   university: z.string().optional(),
   noteType: z.string().min(1, 'Note type is required.'),
-  options: z.object({
-    language: z.string().default('en'),
-    maxLength: z.number().optional(),
-    formatter: z.enum(['markdown', 'html', 'json', 'plain']).default('markdown'),
-    publish: z.enum(['none', 'draft', 'publish']).default('none'),
-  }).optional(),
+  options: z
+    .object({
+      language: z.string().default('en'),
+      maxLength: z.number().optional(),
+      formatter: z.enum(['markdown', 'html', 'json', 'plain']).default('markdown'),
+      publish: z.enum(['none', 'draft', 'publish']).default('none'),
+    })
+    .optional(),
 });
 
 export const pyqQuerySchema = z.object({
@@ -20,11 +22,22 @@ export const pyqQuerySchema = z.object({
   branch: z.string().optional(),
   semester: z.string().optional(),
   university: z.string().optional(),
-  examType: z.enum(['mid_term', 'end_term', 'internal', 'external', 'competitive', 'gate', 'upsc']).optional(),
+  examType: z
+    .enum(['mid_term', 'end_term', 'internal', 'external', 'competitive', 'gate', 'upsc'])
+    .optional(),
   difficulty: z.enum(['easy', 'medium', 'hard', 'all']).optional(),
-  fromYear: z.preprocess((val) => (val ? Number(val) : undefined), z.number().min(2000).max(2100).optional()),
-  toYear: z.preprocess((val) => (val ? Number(val) : undefined), z.number().min(2000).max(2100).optional()),
-  limit: z.preprocess((val) => (val ? Number(val) : undefined), z.number().min(1).max(100).optional()),
+  fromYear: z.preprocess(
+    (val) => (val ? Number(val) : undefined),
+    z.number().min(2000).max(2100).optional(),
+  ),
+  toYear: z.preprocess(
+    (val) => (val ? Number(val) : undefined),
+    z.number().min(2000).max(2100).optional(),
+  ),
+  limit: z.preprocess(
+    (val) => (val ? Number(val) : undefined),
+    z.number().min(1).max(100).optional(),
+  ),
   topics: z.array(z.string()).optional(),
   marks: z.preprocess((val) => (val ? Number(val) : undefined), z.number().optional()),
   includeModelAnswer: z.preprocess((val) => val === 'true' || val === true, z.boolean().optional()),

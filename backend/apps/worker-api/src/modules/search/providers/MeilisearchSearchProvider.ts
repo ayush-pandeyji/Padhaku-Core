@@ -58,7 +58,11 @@ export class MeilisearchSearchProvider implements ISearchProvider {
     throw new SearchProviderNotImplementedError(this.name, 'rebuild');
   }
 
-  public async indexDocument(_indexName: string, _documentId: string, _data: Record<string, unknown>): Promise<void> {
+  public async indexDocument(
+    _indexName: string,
+    _documentId: string,
+    _data: Record<string, unknown>,
+  ): Promise<void> {
     throw new SearchProviderNotImplementedError(this.name, 'indexDocument');
   }
 

@@ -5,7 +5,12 @@ import { SearchService } from '../../search/services/SearchService';
 import { ConfigurationService } from '../../search/config/ConfigurationService';
 import { ContentContextBuilder } from '../content/context/ContentContextBuilder';
 import { BasicContentQualityChecker } from '../content/quality/BasicContentQualityChecker';
-import { MarkdownFormatter, HtmlFormatter, JsonFormatter, PlainFormatter } from '../content/formatter/MarkdownFormatter';
+import {
+  MarkdownFormatter,
+  HtmlFormatter,
+  JsonFormatter,
+  PlainFormatter,
+} from '../content/formatter/MarkdownFormatter';
 import { ContentPublisher } from '../content/publisher/ContentPublisher';
 import { SocialPublisher } from '../social/SocialPublisher';
 import { GeminiService } from '../gateway/GeminiService';
@@ -44,7 +49,6 @@ export class AIContainer {
     //                          Neither                → LocalHermesAdapter (503 stub)
     const geminiService = ServiceFactory.getHermesService(env);
     const promptManager = new PromptManager(logger);
-
 
     // Resolve search dependencies for ContentContextBuilder
     const searchDeps = SearchDIContainer.getDependencies(env);
@@ -108,27 +112,13 @@ export class AIContainer {
     );
 
     // PYQ Engine
-    const pyqEngine = new PyqEngine(
-      logger,
-      pyqRepository,
-      contentGenerator,
-      notesEngine,
-    );
+    const pyqEngine = new PyqEngine(logger, pyqRepository, contentGenerator, notesEngine);
 
     // Quiz Engine
-    const quizEngine = new QuizEngine(
-      logger,
-      quizRepository,
-      questionRepository,
-      contentGenerator,
-    );
+    const quizEngine = new QuizEngine(logger, quizRepository, questionRepository, contentGenerator);
 
     // Social Engine
-    const socialMediaEngine = new SocialMediaEngine(
-      logger,
-      contentGenerator,
-      socialPublisher,
-    );
+    const socialMediaEngine = new SocialMediaEngine(logger, contentGenerator, socialPublisher);
 
     // PDF Engine
     const ocrService = new StubOcrService(logger);

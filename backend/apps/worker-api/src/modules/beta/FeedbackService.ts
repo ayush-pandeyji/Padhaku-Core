@@ -18,10 +18,12 @@ export class FeedbackService {
   /**
    * Submit and persist user feedback records.
    */
-  public static async submitFeedback(payload: BetaFeedbackPayload): Promise<{ success: boolean; id: string }> {
+  public static async submitFeedback(
+    payload: BetaFeedbackPayload,
+  ): Promise<{ success: boolean; id: string }> {
     const feedbackId = `fb-${crypto.randomUUID()}`;
     this.feedbackLogs.push(payload);
-    
+
     this.logger.info('FeedbackService: Beta feedback logged successfully', {
       feedbackId,
       userId: payload.userId,

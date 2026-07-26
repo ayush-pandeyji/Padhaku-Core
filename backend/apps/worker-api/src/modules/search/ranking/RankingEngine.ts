@@ -44,9 +44,7 @@ export class RankingEngine {
     // 1. Resolve strategy name
     let strategyName = 'default';
     if (legacyStrategy) {
-      strategyName = typeof legacyStrategy === 'string'
-        ? legacyStrategy
-        : legacyStrategy.name;
+      strategyName = typeof legacyStrategy === 'string' ? legacyStrategy : legacyStrategy.name;
     }
 
     // 2. Locate matching strategy

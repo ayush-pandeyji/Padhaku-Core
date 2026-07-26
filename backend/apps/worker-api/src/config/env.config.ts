@@ -110,24 +110,18 @@ export function validateEnv(env: unknown): Env {
 
     // Log the full details to the Worker runtime console (visible in wrangler tail)
     // BEFORE throwing, so the operator sees context even if the error is swallowed.
-    console.error(
-      '[Worker Configuration] FATAL: Environment binding validation failed.',
-      {
-        missing: parsed.error.issues.map((i) => i.path.join('.')),
-        details: errors,
-        hint: [
-          'Secrets must be set PER-ENVIRONMENT.',
-          'For production: wrangler secret put <KEY> --env production',
-          'Omitting --env targets the DEFAULT (dev) worker, not production.',
-          'Verify: wrangler secret list --env production',
-        ],
-      },
-    );
+    console.error('[Worker Configuration] FATAL: Environment binding validation failed.', {
+      missing: parsed.error.issues.map((i) => i.path.join('.')),
+      details: errors,
+      hint: [
+        'Secrets must be set PER-ENVIRONMENT.',
+        'For production: wrangler secret put <KEY> --env production',
+        'Omitting --env targets the DEFAULT (dev) worker, not production.',
+        'Verify: wrangler secret list --env production',
+      ],
+    });
 
-    throw new ConfigurationError(
-      `[Configuration Error] ${errors}`,
-      'CONFIGURATION_ERROR',
-    );
+    throw new ConfigurationError(`[Configuration Error] ${errors}`, 'CONFIGURATION_ERROR');
   }
 
   const validatedEnv = parsed.data as unknown as Env;

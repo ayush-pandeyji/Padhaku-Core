@@ -8,9 +8,7 @@ import { type PermissionRule, TenantIsolationRule } from './PermissionRule';
  * Coordinates and executes authorization checks across global security rules and role-specific policies.
  */
 export class PermissionEvaluator {
-  private readonly globalRules: PermissionRule[] = [
-    new TenantIsolationRule(),
-  ];
+  private readonly globalRules: PermissionRule[] = [new TenantIsolationRule()];
 
   constructor(private readonly policies: PermissionPolicy[]) {}
 

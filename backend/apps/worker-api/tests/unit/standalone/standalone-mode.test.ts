@@ -8,7 +8,10 @@
 //
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
-import { LocalHermesAdapter, StandaloneServiceUnavailableError } from '../../../src/modules/ai/adapters/LocalHermesAdapter';
+import {
+  LocalHermesAdapter,
+  StandaloneServiceUnavailableError,
+} from '../../../src/modules/ai/adapters/LocalHermesAdapter';
 import { LocalNotificationAdapter } from '../../../src/modules/notification/adapters/LocalNotificationAdapter';
 import { LocalRecommendationAdapter } from '../../../src/modules/recommendation/adapters/LocalRecommendationAdapter';
 import { ServiceFactory } from '../../../src/lib/service-factory';
@@ -21,7 +24,9 @@ import { recommendationRoutes } from '../../../src/modules/recommendation/routes
 describe('LocalHermesAdapter (Standalone Mode)', () => {
   it('should throw StandaloneServiceUnavailableError when generate() is called', async () => {
     const adapter = new LocalHermesAdapter();
-    await expect(adapter.generate('hello world')).rejects.toThrow(StandaloneServiceUnavailableError);
+    await expect(adapter.generate('hello world')).rejects.toThrow(
+      StandaloneServiceUnavailableError,
+    );
   });
 
   it('should expose statusCode 503 on the thrown error', async () => {
@@ -178,7 +183,7 @@ describe('Notification Routes (Standalone Mode HTTP)', () => {
   it('GET /preferences/:userId should return 200 with no service binding', async () => {
     const res = await app.request('/notifications/preferences/user-123');
     expect(res.status).toBe(200);
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     expect(data.success).toBe(true);
     expect(data.data.preferences.userId).toBe('user-123');
   });
@@ -196,14 +201,14 @@ describe('Notification Routes (Standalone Mode HTTP)', () => {
       }),
     });
     expect(res.status).toBe(200);
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     expect(data.success).toBe(true);
   });
 
   it('GET /predict should return 200 with engagement prediction', async () => {
     const res = await app.request('/notifications/predict?channel=email&hour=10');
     expect(res.status).toBe(200);
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     expect(data.success).toBe(true);
     expect(data.data.successProbability).toBeDefined();
   });
@@ -231,7 +236,7 @@ describe('Recommendation Routes (Standalone Mode HTTP)', () => {
     strongTopics: [],
     quizAccuracy: 0.45,
     revisionFrequencyDays: 10,
-    previousPerformanceScore: 0.50,
+    previousPerformanceScore: 0.5,
   };
 
   it('POST /student should return 200 with empty recommendations in standalone mode', async () => {
@@ -241,7 +246,7 @@ describe('Recommendation Routes (Standalone Mode HTTP)', () => {
       body: JSON.stringify(mockProfile),
     });
     expect(res.status).toBe(200);
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     expect(data.success).toBe(true);
     expect(Array.isArray(data.data.recommendations)).toBe(true);
   });
@@ -249,7 +254,7 @@ describe('Recommendation Routes (Standalone Mode HTTP)', () => {
   it('GET /admin should return 200 with empty recommendations in standalone mode', async () => {
     const res = await app.request('/recommendations/admin');
     expect(res.status).toBe(200);
-    const data = await res.json() as any;
+    const data = (await res.json()) as any;
     expect(data.success).toBe(true);
     expect(Array.isArray(data.data.recommendations)).toBe(true);
   });

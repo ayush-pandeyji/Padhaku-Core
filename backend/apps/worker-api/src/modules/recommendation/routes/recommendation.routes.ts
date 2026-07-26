@@ -9,7 +9,7 @@ const recommendationRoutes = new Hono();
 
 // Generate student personalized recommendations
 recommendationRoutes.post('/student', async (c) => {
-  const profile = await c.req.json() as StudentProfile;
+  const profile = (await c.req.json()) as StudentProfile;
   const service = ServiceFactory.getRecommendationService(c.env);
   const recs = await service.getStudentRecommendations(profile);
   return sendSuccess(c, { recommendations: recs }, 200);
@@ -17,7 +17,7 @@ recommendationRoutes.post('/student', async (c) => {
 
 // Generate study plans
 recommendationRoutes.post('/planner', async (c) => {
-  const body = await c.req.json() as { profile: StudentProfile; planType: string };
+  const body = (await c.req.json()) as { profile: StudentProfile; planType: string };
   const plan = StudyPlanner.generatePlan(body.profile, body.planType as any);
   return sendSuccess(c, { plan }, 200);
 });

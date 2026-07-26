@@ -35,16 +35,28 @@ describe('Enterprise Search Service Layer', () => {
   let mockEventDispatcher: SearchEventDispatcher;
   let mockConfigService: ConfigurationService;
 
-  const mockPrincipal: AuthPrincipal = { userId: 'usr_test_123', roles: ['teacher'], permissions: [] };
+  const mockPrincipal: AuthPrincipal = {
+    userId: 'usr_test_123',
+    roles: ['teacher'],
+    permissions: [],
+  };
 
   beforeEach(() => {
     // 1. Mock Repository
     mockRepository = {
       search: vi.fn().mockResolvedValue([
         { id: 'res_1', entityType: 'note', title: 'Calculus Notes', score: 1.5, payload: {} },
-        { id: 'res_2', entityType: 'assignment', title: 'Algebra Homework', score: 1.2, payload: {} },
+        {
+          id: 'res_2',
+          entityType: 'assignment',
+          title: 'Algebra Homework',
+          score: 1.2,
+          payload: {},
+        },
       ]),
-      getRecentSearches: vi.fn().mockResolvedValue([{ query: 'calculus', timestamp: new Date().toISOString() }]),
+      getRecentSearches: vi
+        .fn()
+        .mockResolvedValue([{ query: 'calculus', timestamp: new Date().toISOString() }]),
       getTrendingSearches: vi.fn().mockResolvedValue([{ query: 'algebra', count: 42 }]),
       getSuggestions: vi.fn().mockResolvedValue([{ text: 'limit', score: 10 }]),
       checkHealth: vi.fn().mockResolvedValue(true),
@@ -223,7 +235,10 @@ describe('Enterprise Search Service Layer', () => {
         options: { limit: 5, offset: 0 },
       });
       expect(mockRankingEngine.rank).toHaveBeenCalled();
-      expect(mockAnalyticsService.trackSearchInitiated).toHaveBeenCalledWith('calculus', 'usr_test_123');
+      expect(mockAnalyticsService.trackSearchInitiated).toHaveBeenCalledWith(
+        'calculus',
+        'usr_test_123',
+      );
       expect(mockAnalyticsService.trackSearchCompleted).toHaveBeenCalled();
       expect(mockEventDispatcher.dispatch).toHaveBeenCalledWith(
         expect.objectContaining({ eventName: 'SearchStarted' }),
@@ -388,7 +403,9 @@ describe('Enterprise Search Service Layer', () => {
       const request = new SearchRequestDTO();
       request.query = 'secret';
 
-      await expect(service.search(mockPrincipal, request)).rejects.toThrow(SearchPermissionDeniedError);
+      await expect(service.search(mockPrincipal, request)).rejects.toThrow(
+        SearchPermissionDeniedError,
+      );
     });
 
     it('should throw SearchRepositoryUnavailableError when repository fails', async () => {
@@ -409,7 +426,9 @@ describe('Enterprise Search Service Layer', () => {
       const request = new SearchRequestDTO();
       request.query = 'calculus';
 
-      await expect(service.search(mockPrincipal, request)).rejects.toThrow(SearchRepositoryUnavailableError);
+      await expect(service.search(mockPrincipal, request)).rejects.toThrow(
+        SearchRepositoryUnavailableError,
+      );
     });
   });
 
@@ -441,7 +460,9 @@ describe('Enterprise Search Service Layer', () => {
       );
 
       await service.reindexEntity('note', 'note_100');
-      expect(mockRepository.updateIndexEntry).toHaveBeenCalledWith('note_100', { entityType: 'note' });
+      expect(mockRepository.updateIndexEntry).toHaveBeenCalledWith('note_100', {
+        entityType: 'note',
+      });
       expect(mockEventDispatcher.dispatch).toHaveBeenCalledWith(
         expect.objectContaining({ eventName: 'EntityReindexed' }),
       );

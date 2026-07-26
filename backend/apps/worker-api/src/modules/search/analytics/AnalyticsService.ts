@@ -3,7 +3,6 @@ import { SearchAnalytics } from './SearchAnalytics';
 import type { AnalyticsRepository } from './AnalyticsRepository';
 import type { AnalyticsQueue } from './AnalyticsQueue';
 
-
 /**
  * Service orchestrating search metrics logging and telemetry persistence.
  */

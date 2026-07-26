@@ -47,7 +47,7 @@ describe('Search Routes & Endpoints API', () => {
 
     const res = await app.request('/health');
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.status).toBe('healthy');
   });
@@ -61,7 +61,7 @@ describe('Search Routes & Endpoints API', () => {
 
     const res = await app.request('/suggestions?q=cal');
     expect(res.status).toBe(200);
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.term).toBe('cal');
   });

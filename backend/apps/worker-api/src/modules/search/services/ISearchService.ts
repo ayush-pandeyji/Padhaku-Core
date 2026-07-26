@@ -7,7 +7,11 @@ import type { TrendingSearchDTO } from '../dto/TrendingSearchDTO';
 
 export interface ISearchService {
   search(principal: AuthPrincipal, dto: SearchRequestDTO): Promise<SearchResponseDTO>;
-  searchEntity(principal: AuthPrincipal, entity: string, dto: SearchRequestDTO): Promise<SearchResponseDTO>;
+  searchEntity(
+    principal: AuthPrincipal,
+    entity: string,
+    dto: SearchRequestDTO,
+  ): Promise<SearchResponseDTO>;
   getSuggestions(term: string): Promise<SuggestionDTO>;
   searchTrending(limit: number): Promise<TrendingSearchDTO[]>;
   searchRecent(userId: string, limit: number): Promise<RecentSearchDTO[]>;

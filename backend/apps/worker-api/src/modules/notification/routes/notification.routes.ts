@@ -19,15 +19,15 @@ notificationRoutes.get('/preferences/:userId', (c) => {
       studyReminders: true,
       assignments: true,
       currentAffairs: false,
-      examAlerts: true
-    }
+      examAlerts: true,
+    },
   };
   return sendSuccess(c, { preferences: prefs }, 200);
 });
 
 // Send custom notification
 notificationRoutes.post('/send', async (c) => {
-  const body = await c.req.json() as {
+  const body = (await c.req.json()) as {
     userId: string;
     channel: any;
     templateSlug: string;
@@ -40,7 +40,7 @@ notificationRoutes.post('/send', async (c) => {
     body.channel,
     body.templateSlug,
     body.variables,
-    body.category
+    body.category,
   );
   return sendSuccess(c, result, 200);
 });

@@ -7,7 +7,7 @@ const betaRoutes = new Hono();
 
 // Submit bug/feature review feedback
 betaRoutes.post('/feedback', async (c) => {
-  const payload = await c.req.json() as BetaFeedbackPayload;
+  const payload = (await c.req.json()) as BetaFeedbackPayload;
   const result = await FeedbackService.submitFeedback(payload);
   return sendSuccess(c, result, 201);
 });
@@ -18,7 +18,7 @@ betaRoutes.get('/features', (c) => {
     enableAiTutor: true,
     enableVisualPlanner: false,
     enableCollaborativeFiltering: false,
-    betaReleaseVersion: '0.9.0'
+    betaReleaseVersion: '0.9.0',
   };
   return sendSuccess(c, { flags }, 200);
 });

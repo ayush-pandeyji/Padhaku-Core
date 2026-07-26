@@ -1,5 +1,12 @@
 // src/modules/ai/pyq/PyqQuery.dto.ts
-export type ExamType = 'mid_term' | 'end_term' | 'internal' | 'external' | 'competitive' | 'gate' | 'upsc';
+export type ExamType =
+  | 'mid_term'
+  | 'end_term'
+  | 'internal'
+  | 'external'
+  | 'competitive'
+  | 'gate'
+  | 'upsc';
 export type QuestionDifficulty = 'easy' | 'medium' | 'hard' | 'all';
 
 /**

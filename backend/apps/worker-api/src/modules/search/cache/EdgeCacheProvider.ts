@@ -12,7 +12,7 @@ export class EdgeCacheProvider implements ICacheProvider {
     const response = await caches.default.match(url);
     if (!response) return null;
     try {
-      return await response.json() as T;
+      return (await response.json()) as T;
     } catch {
       return null;
     }

@@ -18,14 +18,14 @@ export class SearchResponseDTO {
   public latencyMs = 0; // Legacy latency mapping
   public executionTimeMs = 0; // Standardized execution time
   public cached?: boolean = false;
-  
+
   // New standardized enterprise search fields
   public provider = '';
   public pagination!: SearchPagination;
   public metadata: Record<string, unknown> = {};
   public appliedFilters: Record<string, unknown> = {};
   public warnings: string[] = [];
-  
+
   // Future extension placeholders
   public suggestionsPlaceholder: unknown[] = [];
   public diagnosticsPlaceholder: Record<string, unknown> = {};
@@ -41,4 +41,3 @@ export class SearchResponseDTO {
     }
   }
 }
-

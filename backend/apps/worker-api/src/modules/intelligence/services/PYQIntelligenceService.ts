@@ -61,7 +61,7 @@ export class PYQIntelligenceService {
         throw new Error(`Gemini PYQ analysis error: ${response.status}`);
       }
 
-      const json = await response.json() as any;
+      const json = (await response.json()) as any;
       const responseText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = JSON.parse(responseText);
 
@@ -77,10 +77,13 @@ export class PYQIntelligenceService {
 
       return {
         questions,
-        repeatedQuestionsCount: typeof parsed.repeatedQuestionsCount === 'number' ? parsed.repeatedQuestionsCount : 0,
+        repeatedQuestionsCount:
+          typeof parsed.repeatedQuestionsCount === 'number' ? parsed.repeatedQuestionsCount : 0,
       };
     } catch (err) {
-      Logger.error('PYQIntelligenceService: Failed during Gemini PYQ analysis', { error: (err as Error).message });
+      Logger.error('PYQIntelligenceService: Failed during Gemini PYQ analysis', {
+        error: (err as Error).message,
+      });
       return {
         questions: [],
         repeatedQuestionsCount: 0,

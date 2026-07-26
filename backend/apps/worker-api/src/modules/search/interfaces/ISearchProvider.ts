@@ -48,7 +48,11 @@ export interface ISearchProvider {
   rebuild(): Promise<void>;
 
   // Legacy compatibility helpers
-  indexDocument?(indexName: string, documentId: string, data: Record<string, unknown>): Promise<void>;
+  indexDocument?(
+    indexName: string,
+    documentId: string,
+    data: Record<string, unknown>,
+  ): Promise<void>;
   deleteDocument?(indexName: string, documentId: string): Promise<void>;
   getIndexInfo?(indexName: string): Promise<ISearchIndex | null>;
 }

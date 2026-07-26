@@ -25,7 +25,12 @@ export class StudentPolicy implements PermissionPolicy {
 
     // 2. Draft/Archived/Deleted safety check
     const status = String(payload.status || '').toLowerCase();
-    if (status === 'draft' || status === 'archived' || status === 'deleted' || status === 'pending') {
+    if (
+      status === 'draft' ||
+      status === 'archived' ||
+      status === 'deleted' ||
+      status === 'pending'
+    ) {
       return PermissionDecision.DENY;
     }
 
@@ -41,10 +46,18 @@ export class StudentPolicy implements PermissionPolicy {
     }
 
     // Organization, University, College checks
-    if (visibility === 'organization' && payload.organizationId && payload.organizationId !== context.organization) {
+    if (
+      visibility === 'organization' &&
+      payload.organizationId &&
+      payload.organizationId !== context.organization
+    ) {
       return PermissionDecision.DENY;
     }
-    if (visibility === 'university' && payload.universityId && payload.universityId !== context.university) {
+    if (
+      visibility === 'university' &&
+      payload.universityId &&
+      payload.universityId !== context.university
+    ) {
       return PermissionDecision.DENY;
     }
     if (visibility === 'college' && payload.collegeId && payload.collegeId !== context.college) {
@@ -55,7 +68,12 @@ export class StudentPolicy implements PermissionPolicy {
     if (visibility === 'branch' && payload.branchId && payload.branchId !== context.branch) {
       return PermissionDecision.DENY;
     }
-    if (visibility === 'semester' && payload.semester !== undefined && context.semester !== undefined && Number(payload.semester) !== context.semester) {
+    if (
+      visibility === 'semester' &&
+      payload.semester !== undefined &&
+      context.semester !== undefined &&
+      Number(payload.semester) !== context.semester
+    ) {
       return PermissionDecision.DENY;
     }
 

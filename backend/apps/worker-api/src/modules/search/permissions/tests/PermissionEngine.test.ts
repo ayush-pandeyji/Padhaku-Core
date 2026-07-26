@@ -88,7 +88,10 @@ describe('PermissionEngine & Policy System', () => {
       configuration: config,
     };
 
-    const deletedDoc = { ...dummyDocument, payload: { ...dummyDocument.payload, status: 'deleted', visibility: 'private' } };
+    const deletedDoc = {
+      ...dummyDocument,
+      payload: { ...dummyDocument.payload, status: 'deleted', visibility: 'private' },
+    };
     expect(policy.evaluate(deletedDoc, context)).toBe(PermissionDecision.ALLOW);
   });
 
@@ -123,11 +126,17 @@ describe('PermissionEngine & Policy System', () => {
     };
 
     // Moderator can see pending review docs
-    const pendingDoc = { ...dummyDocument, payload: { ...dummyDocument.payload, status: 'pending' } };
+    const pendingDoc = {
+      ...dummyDocument,
+      payload: { ...dummyDocument.payload, status: 'pending' },
+    };
     expect(policy.evaluate(pendingDoc, context)).toBe(PermissionDecision.ALLOW);
 
     // Moderator cannot see deleted docs
-    const deletedDoc = { ...dummyDocument, payload: { ...dummyDocument.payload, status: 'deleted' } };
+    const deletedDoc = {
+      ...dummyDocument,
+      payload: { ...dummyDocument.payload, status: 'deleted' },
+    };
     expect(policy.evaluate(deletedDoc, context)).toBe(PermissionDecision.DENY);
   });
 

@@ -28,6 +28,9 @@ aiRouter.post('/pdf/process', ctrl.processPdf);
 // Sprint 8: Current Affairs digest
 aiRouter.post('/current-affairs/digest', ctrl.generateCurrentAffairsDigest);
 
+// Sprint 9: Realtime AI Tutor Chat / Doubt Solver Streaming
+aiRouter.post('/chat', ctrl.streamChat);
+
 export { aiRouter };
 export function createAiRoutes() {
   return aiRouter;

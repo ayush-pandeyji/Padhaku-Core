@@ -4,7 +4,7 @@ import type {
   StudentProfile,
   RecommendationItem,
   TeacherRecommendation,
-  AdminRecommendation
+  AdminRecommendation,
 } from '../types/recommendation.types';
 
 export class RemoteRecommendationServiceAdapter implements IRecommendationService {
@@ -21,7 +21,7 @@ export class RemoteRecommendationServiceAdapter implements IRecommendationServic
     if (!res.ok) {
       throw new Error(`RemoteRecommendationService error: ${res.statusText}`);
     }
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     if (body && typeof body === 'object' && 'data' in body) {
       return body.data as T;
     }
@@ -29,23 +29,34 @@ export class RemoteRecommendationServiceAdapter implements IRecommendationServic
   }
 
   public async getStudentRecommendations(profile: StudentProfile): Promise<RecommendationItem[]> {
-    const res = await this.fetchJson<{ recommendations: RecommendationItem[] }>('/v1/recommendations/student', {
-      method: 'POST',
-      body: JSON.stringify(profile),
-    });
+    const res = await this.fetchJson<{ recommendations: RecommendationItem[] }>(
+      '/v1/recommendations/student',
+      {
+        method: 'POST',
+        body: JSON.stringify(profile),
+      },
+    );
     return res?.recommendations ?? [];
   }
 
-  public async getTeacherRecommendations(weakStudentTopics: string[], subjectName: string): Promise<TeacherRecommendation[]> {
-    const res = await this.fetchJson<{ recommendations: TeacherRecommendation[] }>('/v1/recommendations/teacher', {
-      method: 'POST',
-      body: JSON.stringify({ weakStudentTopics, subjectName }),
-    });
+  public async getTeacherRecommendations(
+    weakStudentTopics: string[],
+    subjectName: string,
+  ): Promise<TeacherRecommendation[]> {
+    const res = await this.fetchJson<{ recommendations: TeacherRecommendation[] }>(
+      '/v1/recommendations/teacher',
+      {
+        method: 'POST',
+        body: JSON.stringify({ weakStudentTopics, subjectName }),
+      },
+    );
     return res?.recommendations ?? [];
   }
 
   public async getAdminRecommendations(): Promise<AdminRecommendation[]> {
-    const res = await this.fetchJson<{ recommendations: AdminRecommendation[] }>('/v1/recommendations/admin');
+    const res = await this.fetchJson<{ recommendations: AdminRecommendation[] }>(
+      '/v1/recommendations/admin',
+    );
     return res?.recommendations ?? [];
   }
 }

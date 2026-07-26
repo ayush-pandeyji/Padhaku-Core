@@ -12,11 +12,7 @@ const admin = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 const ctrl = new AdminController();
 
 // Optional authorization checks for APIs
-admin.post(
-  '/workflow/run',
-  validate({ body: runWorkflowSchema }),
-  ctrl.runWorkflow
-);
+admin.post('/workflow/run', validate({ body: runWorkflowSchema }), ctrl.runWorkflow);
 
 admin.get('/stats', ctrl.getOverviewStats);
 admin.get('/templates', ctrl.getTemplates);

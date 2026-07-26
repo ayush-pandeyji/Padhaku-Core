@@ -109,7 +109,10 @@ export class PyqRepository {
 
       params.push(limit);
 
-      const result = await this.db.prepare(sql).bind(...params).all();
+      const result = await this.db
+        .prepare(sql)
+        .bind(...params)
+        .all();
       return result.results as PYQRecord[];
     } catch (error) {
       this.logger.error('PyqRepository.findByQuery failed', { error, query });
@@ -226,10 +229,7 @@ export class PyqRepository {
   async delete(id: string): Promise<void> {
     if (!this.db) return;
     try {
-      await this.db
-        .prepare('DELETE FROM pyq_questions WHERE id = ?')
-        .bind(id)
-        .run();
+      await this.db.prepare('DELETE FROM pyq_questions WHERE id = ?').bind(id).run();
       this.logger.info('PyqRepository: deleted PYQ', { id });
     } catch (error) {
       this.logger.error('PyqRepository.delete failed', { error, id });

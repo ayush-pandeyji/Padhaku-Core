@@ -16,9 +16,7 @@ describe('Search Pagination Strategy', () => {
       options: { limit: 15, offset: 30 },
     });
 
-    expect(mockDb.prepare).toHaveBeenCalledWith(
-      expect.stringContaining('LIMIT ? OFFSET ?'),
-    );
+    expect(mockDb.prepare).toHaveBeenCalledWith(expect.stringContaining('LIMIT ? OFFSET ?'));
     expect(bindSpy).toHaveBeenCalledWith(
       '%physics%',
       '%physics%',

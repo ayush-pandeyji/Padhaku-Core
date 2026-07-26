@@ -74,8 +74,12 @@ export class SearchController {
     const body = (c.get('body') || {}) as any;
 
     const query = c.get('sanitizedQuery') || body.query || c.req.query('q') || '';
-    const limit = body.options?.limit || (c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 10);
-    const offset = body.options?.offset || (c.req.query('offset') ? Number.parseInt(c.req.query('offset')!, 10) : 0);
+    const limit =
+      body.options?.limit ||
+      (c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 10);
+    const offset =
+      body.options?.offset ||
+      (c.req.query('offset') ? Number.parseInt(c.req.query('offset')!, 10) : 0);
     const cursor = body.options?.cursor || c.req.query('cursor');
 
     const service = this.getSearchService(c);
@@ -165,7 +169,12 @@ export class SearchController {
   };
 
   public index = async (c: Context): Promise<Response> => {
-    const body = (c.get('body') || {}) as { id: string; title: string; entityType: string; payload?: Record<string, unknown> };
+    const body = (c.get('body') || {}) as {
+      id: string;
+      title: string;
+      entityType: string;
+      payload?: Record<string, unknown>;
+    };
     const service = this.getSearchService(c);
     await service.reindexEntity(body.entityType, body.id);
     return sendSuccess(c, { message: 'Document indexed successfully' }, 201);

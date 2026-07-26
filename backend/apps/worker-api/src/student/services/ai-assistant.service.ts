@@ -1,7 +1,11 @@
 // src/student/services/ai-assistant.service.ts
 import { AIContainer } from '../../modules/ai/di/AIContainer';
 import { ContentType } from '../../modules/ai/content/types/ContentType';
-import type { AskDoubtInput, AskDoubtOutput, QuestionExplanationOutput } from '../types/student.types';
+import type {
+  AskDoubtInput,
+  AskDoubtOutput,
+  QuestionExplanationOutput,
+} from '../types/student.types';
 
 /**
  * AIAssistantService handles RAG-based educational doubt resolution
@@ -23,20 +27,26 @@ export class AIAssistantService {
     const suggestedResources: string[] = [];
 
     // 1. Direct Intent: Notes Generation
-    if (question.includes('generate notes on') || question.includes('generate revision notes on') || question.includes('create notes for')) {
+    if (
+      question.includes('generate notes on') ||
+      question.includes('generate revision notes on') ||
+      question.includes('create notes for')
+    ) {
       try {
-        const topic = input.questionText.replace(/(generate notes on|generate revision notes on|create notes for)/i, '').trim();
+        const topic = input.questionText
+          .replace(/(generate notes on|generate revision notes on|create notes for)/i, '')
+          .trim();
         const noteType = question.includes('revision') ? 'revision' : 'chapter';
         const noteResult = await aiDeps.notesEngine.generate({
           type: ContentType.NOTES,
           subject: topic || 'Engineering Topic',
           noteType: noteType as any,
-          options: { formatter: 'markdown' }
+          options: { formatter: 'markdown' },
         });
         return {
           answerText: `### Generated AI Notes for: **${topic}** (${noteType})\n\n${noteResult.content}`,
           confidenceScore: 0.98,
-          suggestedResources: ['note-gen-' + Date.now()]
+          suggestedResources: ['note-gen-' + Date.now()],
         };
       } catch (err) {
         aiDeps.logger.warn('AIAssistantService: Notes generation fallback failed', { error: err });
@@ -44,17 +54,23 @@ export class AIAssistantService {
     }
 
     // 2. Direct Intent: Quiz Generation
-    if (question.includes('create quiz on') || question.includes('generate quiz for') || question.includes('create practice quiz')) {
+    if (
+      question.includes('create quiz on') ||
+      question.includes('generate quiz for') ||
+      question.includes('create practice quiz')
+    ) {
       try {
-        const topic = input.questionText.replace(/(create quiz on|generate quiz for|create practice quiz)/i, '').trim();
+        const topic = input.questionText
+          .replace(/(create quiz on|generate quiz for|create practice quiz)/i, '')
+          .trim();
         const quizResult = await aiDeps.quizEngine.generateQuiz({
           subject: topic || 'General Engineering',
-          numQuestions: 5
+          numQuestions: 5,
         });
         return {
           answerText: `### Generated Practice Quiz: **${quizResult.quiz.title}**\n\nI have generated a practice quiz for you with ${quizResult.questions.length} questions. You can find it under the **Quizzes & Tests** panel. ID: \`${quizResult.quiz.id}\``,
           confidenceScore: 0.99,
-          suggestedResources: [quizResult.quiz.id]
+          suggestedResources: [quizResult.quiz.id],
         };
       } catch (err) {
         aiDeps.logger.warn('AIAssistantService: Quiz generation fallback failed', { error: err });
@@ -62,17 +78,25 @@ export class AIAssistantService {
     }
 
     // 3. Direct Intent: Current Affairs
-    if (question.includes('current affairs') || question.includes('news digest') || question.includes('engineering news')) {
+    if (
+      question.includes('current affairs') ||
+      question.includes('news digest') ||
+      question.includes('engineering news')
+    ) {
       try {
-        const category = question.includes('space') ? 'space' : question.includes('ai') ? 'ai' : 'engineering';
+        const category = question.includes('space')
+          ? 'space'
+          : question.includes('ai')
+            ? 'ai'
+            : 'engineering';
         const digestResult = await aiDeps.currentAffairsEngine.generateDigest({
           category,
-          numStories: 3
+          numStories: 3,
         });
         return {
           answerText: `### Current Affairs News Digest (${category.toUpperCase()})\n\n${digestResult.digest.content}`,
           confidenceScore: 0.95,
-          suggestedResources: ['digest-' + Date.now()]
+          suggestedResources: ['digest-' + Date.now()],
         };
       } catch (err) {
         aiDeps.logger.warn('AIAssistantService: News digest fallback failed', { error: err });
@@ -91,7 +115,9 @@ export class AIAssistantService {
         };
 
         const searchResults = await searchService.search(dummyPrincipal, {
-          query: input.contextSubjectId ? `${input.contextSubjectId} ${input.questionText}` : input.questionText,
+          query: input.contextSubjectId
+            ? `${input.contextSubjectId} ${input.questionText}`
+            : input.questionText,
           options: { limit: 3, offset: 0 },
         } as any);
 
@@ -99,7 +125,7 @@ export class AIAssistantService {
           searchContext = searchResults.results
             .map((r: any) => `Resource: ${r.title}\nContent Snippet: ${r.snippet || ''}`)
             .join('\n\n');
-          
+
           for (const r of searchResults.results) {
             suggestedResources.push(r.id || r.title);
           }
@@ -163,7 +189,11 @@ Output in strict JSON format:
       const parsed = JSON.parse(cleaned);
       return {
         questionId,
-        stepByStepExplanation: parsed.steps || ['Analyze problem parameters.', 'Evaluate equations.', 'Verify result.'],
+        stepByStepExplanation: parsed.steps || [
+          'Analyze problem parameters.',
+          'Evaluate equations.',
+          'Verify result.',
+        ],
         keyConceptSummary: parsed.summary || 'Fundamental theory overview.',
       };
     } catch {

@@ -3,13 +3,12 @@ import type { StudentProfile, StudyPlan, StudyPlanItem } from './types/recommend
 import { PersonalizationEngine } from './PersonalizationEngine';
 
 export class StudyPlanner {
-
   /**
    * Generates a study schedule structured by the requested layout pattern.
    */
   public static generatePlan(
     profile: StudentProfile,
-    planType: 'daily' | 'weekly' | 'monthly' | 'exam_countdown' | 'gtu_revision' | 'gate_revision'
+    planType: 'daily' | 'weekly' | 'monthly' | 'exam_countdown' | 'gtu_revision' | 'gate_revision',
   ): StudyPlan {
     const adjustments = PersonalizationEngine.getAdjustments(profile);
     const dailyAllocation = profile.studyTimeMinutesPerDay * adjustments.timeAllocationMultiplier;
@@ -31,7 +30,11 @@ export class StudyPlanner {
         suggestedAction: `Practice MCQs focusing on difficulty: ${adjustments.recommendedDifficulty}`,
         topics: [profile.weakTopics[0] || 'General Practice'],
       });
-    } else if (planType === 'weekly' || planType === 'gtu_revision' || planType === 'gate_revision') {
+    } else if (
+      planType === 'weekly' ||
+      planType === 'gtu_revision' ||
+      planType === 'gate_revision'
+    ) {
       const daysCount = 7;
       for (let day = 1; day <= daysCount; day++) {
         if (day % 2 !== 0) {

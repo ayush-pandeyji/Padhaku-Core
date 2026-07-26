@@ -16,14 +16,21 @@ export class CacheManager implements ICacheProvider {
   constructor(
     providerType: SearchCacheProviderType | string = 'kv',
     kvBinding?: KVNamespace,
-    env?: { REDIS_URL?: string; UPSTASH_REDIS_REST_URL?: string; REDIS_TOKEN?: string; UPSTASH_REDIS_REST_TOKEN?: string } | any
+    env?:
+      | {
+          REDIS_URL?: string;
+          UPSTASH_REDIS_REST_URL?: string;
+          REDIS_TOKEN?: string;
+          UPSTASH_REDIS_REST_TOKEN?: string;
+        }
+      | any,
   ) {
     this.name = providerType;
     switch (providerType.toLowerCase()) {
       case 'redis':
         this.provider = new RedisCacheProvider(
           env?.REDIS_URL || env?.UPSTASH_REDIS_REST_URL,
-          env?.REDIS_TOKEN || env?.UPSTASH_REDIS_REST_TOKEN
+          env?.REDIS_TOKEN || env?.UPSTASH_REDIS_REST_TOKEN,
         );
         break;
       case 'memory':

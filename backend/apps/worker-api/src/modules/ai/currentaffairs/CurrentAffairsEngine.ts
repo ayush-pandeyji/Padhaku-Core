@@ -28,8 +28,12 @@ export class CurrentAffairsEngine implements ICurrentAffairsEngine {
     private readonly socialMediaEngine: SocialMediaEngine,
   ) {}
 
-  public async generateDigest(request: CurrentAffairsRequestDto): Promise<CurrentAffairsDigestResult> {
-    this.logger.info('CurrentAffairsEngine: starting digest generation', { category: request.category });
+  public async generateDigest(
+    request: CurrentAffairsRequestDto,
+  ): Promise<CurrentAffairsDigestResult> {
+    this.logger.info('CurrentAffairsEngine: starting digest generation', {
+      category: request.category,
+    });
 
     // 1. Fetch stories (Simulate feed fetching)
     const feedStoriesContext = `Recent news stories for category ${request.category}. Story 1: Breakthrough discovery in clean energy storage. Story 2: Global trade agreements updated for technology imports.`;
@@ -64,7 +68,9 @@ export class CurrentAffairsEngine implements ICurrentAffairsEngine {
         });
         quizId = quizRes.quiz.id;
       } catch (err) {
-        this.logger.error('CurrentAffairsEngine: failed to generate assessment quiz', { error: err });
+        this.logger.error('CurrentAffairsEngine: failed to generate assessment quiz', {
+          error: err,
+        });
       }
     }
 
@@ -85,7 +91,9 @@ export class CurrentAffairsEngine implements ICurrentAffairsEngine {
         });
         socialPostContent = socialPost.content;
       } catch (err) {
-        this.logger.error('CurrentAffairsEngine: failed to generate social media post', { error: err });
+        this.logger.error('CurrentAffairsEngine: failed to generate social media post', {
+          error: err,
+        });
       }
     }
 

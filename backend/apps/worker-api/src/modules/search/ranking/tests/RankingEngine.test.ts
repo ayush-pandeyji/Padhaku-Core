@@ -71,8 +71,20 @@ describe('RankingEngine & Scoring System', () => {
   it('supports tie breaking configurations', async () => {
     // For identical score targets, resolve tie via newest first vs alphabetical vs rating
     const results = [
-      { id: 'a', title: 'Calculus A', score: 5.0, entityType: 'note', payload: { rating: 4.0, createdAt: '2026-07-01T00:00:00.000Z' } },
-      { id: 'b', title: 'Calculus B', score: 5.0, entityType: 'note', payload: { rating: 4.5, createdAt: '2026-07-05T00:00:00.000Z' } },
+      {
+        id: 'a',
+        title: 'Calculus A',
+        score: 5.0,
+        entityType: 'note',
+        payload: { rating: 4.0, createdAt: '2026-07-01T00:00:00.000Z' },
+      },
+      {
+        id: 'b',
+        title: 'Calculus B',
+        score: 5.0,
+        entityType: 'note',
+        payload: { rating: 4.5, createdAt: '2026-07-05T00:00:00.000Z' },
+      },
     ];
 
     const strategy = new DefaultRankingStrategy();

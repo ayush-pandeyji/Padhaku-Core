@@ -46,7 +46,9 @@ export class ContentPublisher implements IContentPublisher {
 
     // 3. Mock publishing to CMS
     if (mode === 'publish' || mode === 'draft') {
-      this.logger.info(`[CMS MOCK PUBLISH] Successfully published ${response.type} content to CMS as ${mode}.`);
+      this.logger.info(
+        `[CMS MOCK PUBLISH] Successfully published ${response.type} content to CMS as ${mode}.`,
+      );
     }
   }
 }

@@ -24,7 +24,7 @@ describe('Admin Control Center Unit Tests', () => {
 
     const res = await app.request('/admin/stats');
     expect(res.status).toBe(200);
-    
+
     const data = (await res.json()) as any;
     expect(data.success).toBe(true);
     expect(data.data.activeStudents).toBe(1540);
@@ -36,7 +36,7 @@ describe('Admin Control Center Unit Tests', () => {
 
     const res = await app.request('/admin/templates');
     expect(res.status).toBe(200);
-    
+
     const data = (await res.json()) as any;
     expect(data.success).toBe(true);
     expect(data.data.templates).toBeDefined();

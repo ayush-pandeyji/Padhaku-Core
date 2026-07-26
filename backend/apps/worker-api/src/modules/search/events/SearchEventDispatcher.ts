@@ -19,7 +19,9 @@ export class SearchEventDispatcher {
       try {
         await this.queue.send(event);
       } catch (err) {
-        console.error(`[SearchEventDispatcher Queue Error] Failed to publish event: ${(err as Error).message}`);
+        console.error(
+          `[SearchEventDispatcher Queue Error] Failed to publish event: ${(err as Error).message}`,
+        );
       }
     }
     for (const subscriber of this.subscribers) {

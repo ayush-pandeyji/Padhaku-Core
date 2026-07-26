@@ -94,7 +94,7 @@ export interface ISearchRepository {
 
   /** Retrieve search analytics and telemetry report */
   getAnalyticsData(options?: ISearchAnalyticsOptions): Promise<ISearchAnalyticsData>;
-  
+
   /** Fetch autocomplete suggestions for a term */
   getSuggestions(term: string): Promise<ISearchSuggestion[]>;
 

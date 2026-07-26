@@ -66,17 +66,19 @@ export class MetricsCollector {
    * Retrieve active telemetry reports.
    */
   public static getMetrics(): TelemetryMetrics & { avgLatencyMs: number; cacheHitRate: number } {
-    const avgLatencyMs = this.metrics.requestCount > 0 
-      ? Math.round(this.metrics.totalLatencyMs / this.metrics.requestCount) 
-      : 0;
-    const cacheHitRate = this.metrics.kvReadsCount > 0 
-      ? Number((this.metrics.kvHitsCount / this.metrics.kvReadsCount).toFixed(2)) 
-      : 0;
+    const avgLatencyMs =
+      this.metrics.requestCount > 0
+        ? Math.round(this.metrics.totalLatencyMs / this.metrics.requestCount)
+        : 0;
+    const cacheHitRate =
+      this.metrics.kvReadsCount > 0
+        ? Number((this.metrics.kvHitsCount / this.metrics.kvReadsCount).toFixed(2))
+        : 0;
 
     return {
       ...this.metrics,
       avgLatencyMs,
-      cacheHitRate
+      cacheHitRate,
     };
   }
 

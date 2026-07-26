@@ -12,18 +12,18 @@ export class CostTracker {
 
   // Simple daily cost totals representation in memory
   private static dailyCostUSD = 0;
-  private static readonly dailyBudgetLimitUSD = 10.00;
+  private static readonly dailyBudgetLimitUSD = 10.0;
 
   // Pricing constants (Gemini model rates as reference)
   private static readonly pricingRegistry: Record<string, ModelPricing> = {
     'gemini-1.5-flash': {
       inputTokenCostPerMillion: 0.075,
-      outputTokenCostPerMillion: 0.30,
+      outputTokenCostPerMillion: 0.3,
     },
     'gemini-1.5-pro': {
       inputTokenCostPerMillion: 1.25,
-      outputTokenCostPerMillion: 5.00,
-    }
+      outputTokenCostPerMillion: 5.0,
+    },
   };
 
   /**
@@ -32,10 +32,10 @@ export class CostTracker {
   public static trackInvocation(
     modelName: string,
     inputTokens: number,
-    outputTokens: number
+    outputTokens: number,
   ): number {
     const pricing = this.pricingRegistry[modelName] || this.pricingRegistry['gemini-1.5-flash'];
-    
+
     const inputCost = (inputTokens / 1_000_000) * pricing.inputTokenCostPerMillion;
     const outputCost = (outputTokens / 1_000_000) * pricing.outputTokenCostPerMillion;
     const totalCost = inputCost + outputCost;

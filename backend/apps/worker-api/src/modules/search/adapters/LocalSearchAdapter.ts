@@ -47,7 +47,11 @@ export class LocalSearchAdapter implements ISearchService {
     return this.inner.search(principal, dto);
   }
 
-  public searchEntity(principal: AuthPrincipal, entity: string, dto: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public searchEntity(
+    principal: AuthPrincipal,
+    entity: string,
+    dto: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.inner.searchEntity(principal, entity, dto);
   }
 

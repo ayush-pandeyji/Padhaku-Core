@@ -42,10 +42,18 @@ export class TeacherPolicy implements PermissionPolicy {
     }
 
     // Tenant / Organization scope checks
-    if (visibility === 'organization' && payload.organizationId && payload.organizationId !== context.organization) {
+    if (
+      visibility === 'organization' &&
+      payload.organizationId &&
+      payload.organizationId !== context.organization
+    ) {
       return PermissionDecision.DENY;
     }
-    if (visibility === 'university' && payload.universityId && payload.universityId !== context.university) {
+    if (
+      visibility === 'university' &&
+      payload.universityId &&
+      payload.universityId !== context.university
+    ) {
       return PermissionDecision.DENY;
     }
     if (visibility === 'college' && payload.collegeId && payload.collegeId !== context.college) {

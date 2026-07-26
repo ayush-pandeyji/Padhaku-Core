@@ -11,7 +11,12 @@ export class AdminPolicy implements PermissionPolicy {
 
   public supports(role: string): boolean {
     const lowerRole = role.toLowerCase();
-    return lowerRole === 'admin' || lowerRole === 'super_admin' || lowerRole === 'super admin' || lowerRole === 'system';
+    return (
+      lowerRole === 'admin' ||
+      lowerRole === 'super_admin' ||
+      lowerRole === 'super admin' ||
+      lowerRole === 'system'
+    );
   }
 
   public evaluate(_result: ISearchResult, _context: PermissionContext): PermissionDecision {

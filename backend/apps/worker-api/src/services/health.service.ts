@@ -65,37 +65,42 @@ export class HealthService {
       }
     };
 
-    // 1. D1 Database Check (SELECT 1) - 300ms limit
+    // 1. D1 Database Check (SELECT 1) - 1500ms limit
+    // Edge cold-starts can have higher latency to the database.
     await checkWithTimeout(
       'd1_database',
       async () => {
         if (!env.DB) throw new Error('D1 database binding is undefined');
         await env.DB.prepare('SELECT 1').first();
       },
-      300,
+      1500,
     );
 
-    // 2. R2 Storage Check (list first item) - 300ms limit
+    // 2. R2 Storage Check (list first item) - 2000ms limit
+    // R2 has higher cold-start latency than D1/KV, especially on first access.
+    // 300ms was too aggressive; 2000ms matches R2's typical p99 cold-start.
     await checkWithTimeout(
       'r2_storage',
       async () => {
         if (!env.BUCKET) throw new Error('R2 bucket binding is undefined');
         await env.BUCKET.list({ limit: 1 });
       },
-      300,
+      2000,
     );
 
-    // 3. KV Cache Check (read a test key or simply verify existence) - 200ms limit
+    // 3. KV Cache Check (read a test key or simply verify existence) - 1000ms limit
+    // KV cold-start latency varies by edge node; 200ms was too tight for some regions.
     await checkWithTimeout(
       'kv_namespace',
       async () => {
         if (!env.KV) throw new Error('KV namespace binding is undefined');
         await env.KV.get('health:probe');
       },
-      200,
+      1000,
     );
 
-    // 4. Gemini API Check (Read cached status from KV to prevent rate limits) - 50ms limit
+    // 4. Gemini API Check (Read cached status from KV to prevent rate limits) - 500ms limit
+    // The check only reads from KV (no Gemini API call); 500ms is sufficient.
     await checkWithTimeout(
       'gemini_api',
       async () => {
@@ -111,7 +116,7 @@ export class HealthService {
         }
         // If no cache is present, verify key configuration is okay
       },
-      50,
+      500,
     );
 
     const hasErrors = errors.length > 0;

@@ -15,7 +15,12 @@ searchRouter.use('*', authGuard);
 
 // 1. Querying
 searchRouter.get('/', searchSanitizationMiddleware, ctrl.search);
-searchRouter.post('/', validate({ body: searchRequestSchema }), searchSanitizationMiddleware, ctrl.search);
+searchRouter.post(
+  '/',
+  validate({ body: searchRequestSchema }),
+  searchSanitizationMiddleware,
+  ctrl.search,
+);
 searchRouter.get('/entity/:entity', ctrl.searchEntity);
 
 // 2. Suggestions & History

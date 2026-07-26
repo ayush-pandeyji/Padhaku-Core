@@ -21,7 +21,7 @@ export class RemoteSearchServiceAdapter implements ISearchService {
     if (!res.ok) {
       throw new Error(`RemoteSearchService error: ${res.statusText}`);
     }
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     // Handle standard response wrapping
     if (body && typeof body === 'object' && 'data' in body) {
       return body.data as T;
@@ -36,7 +36,11 @@ export class RemoteSearchServiceAdapter implements ISearchService {
     });
   }
 
-  public async searchEntity(principal: AuthPrincipal, entity: string, dto: SearchRequestDTO): Promise<SearchResponseDTO> {
+  public async searchEntity(
+    principal: AuthPrincipal,
+    entity: string,
+    dto: SearchRequestDTO,
+  ): Promise<SearchResponseDTO> {
     return this.fetchJson<SearchResponseDTO>(`/v1/search/entity/${entity}`, {
       method: 'POST',
       body: JSON.stringify({ ...dto, principal }),
@@ -53,7 +57,7 @@ export class RemoteSearchServiceAdapter implements ISearchService {
 
   public async searchRecent(userId: string, limit: number): Promise<RecentSearchDTO[]> {
     return this.fetchJson<RecentSearchDTO[]>(`/v1/search/recent?limit=${limit}`, {
-      headers: { 'X-User-Id': userId }
+      headers: { 'X-User-Id': userId },
     });
   }
 

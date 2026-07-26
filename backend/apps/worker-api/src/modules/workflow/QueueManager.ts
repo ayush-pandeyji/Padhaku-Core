@@ -27,7 +27,7 @@ export class QueueManager {
     workflowId: string,
     actionType: string,
     params: Record<string, any>,
-    options?: { priority?: 'low' | 'medium' | 'high'; delaySeconds?: number }
+    options?: { priority?: 'low' | 'medium' | 'high'; delaySeconds?: number },
   ): Promise<string> {
     const messageId = `msg-${crypto.randomUUID()}`;
     const payload: QueueMessage = {
@@ -44,9 +44,15 @@ export class QueueManager {
         await this.queueBinding.send(payload, {
           delaySeconds: options?.delaySeconds ?? 0,
         });
-        this.logger.info('QueueManager: Message enqueued to Cloudflare Queue', { messageId, workflowId });
+        this.logger.info('QueueManager: Message enqueued to Cloudflare Queue', {
+          messageId,
+          workflowId,
+        });
       } catch (err) {
-        this.logger.error('QueueManager: Cloudflare Queue send failed, executing fallback queueing', { error: err });
+        this.logger.error(
+          'QueueManager: Cloudflare Queue send failed, executing fallback queueing',
+          { error: err },
+        );
       }
     } else {
       this.logger.info('QueueManager: [Mock Queue] Message queued locally', {
@@ -63,7 +69,10 @@ export class QueueManager {
    * Routes a failed message to DLQ (Dead Letter Queue) or schedules retry.
    */
   public async handleFailure(message: QueueMessage, errorMsg: string): Promise<void> {
-    this.logger.warn('QueueManager: Action execution failed', { messageId: message.id, error: errorMsg });
+    this.logger.warn('QueueManager: Action execution failed', {
+      messageId: message.id,
+      error: errorMsg,
+    });
 
     if (message.retriesRemaining > 0) {
       const nextMessage: QueueMessage = {
@@ -84,10 +93,13 @@ export class QueueManager {
       });
     } else {
       // Dead Letter Queue routing
-      this.logger.error('QueueManager: Message exceeded all retries. Routing to Dead Letter Queue (DLQ).', {
-        messageId: message.id,
-        workflowId: message.workflowId,
-      });
+      this.logger.error(
+        'QueueManager: Message exceeded all retries. Routing to Dead Letter Queue (DLQ).',
+        {
+          messageId: message.id,
+          workflowId: message.workflowId,
+        },
+      );
     }
   }
 }

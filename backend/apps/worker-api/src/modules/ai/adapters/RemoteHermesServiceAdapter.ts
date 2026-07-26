@@ -15,7 +15,7 @@ export class RemoteHermesServiceAdapter implements IHermesService {
     if (!res.ok) {
       throw new Error(`RemoteHermesService error: ${res.statusText}`);
     }
-    const body = await res.json() as any;
+    const body = (await res.json()) as any;
     if (body && typeof body === 'object' && 'data' in body) {
       return body.data as string;
     }

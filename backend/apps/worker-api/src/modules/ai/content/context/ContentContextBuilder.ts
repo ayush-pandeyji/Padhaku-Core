@@ -17,7 +17,10 @@ export class ContentContextBuilder {
   /**
    * Build a context for the AI generation pipeline.
    */
-  async build(request: ContentRequest, principal?: AuthPrincipal): Promise<Record<string, unknown>> {
+  async build(
+    request: ContentRequest,
+    principal?: AuthPrincipal,
+  ): Promise<Record<string, unknown>> {
     const context: Record<string, unknown> = {
       subject: request.subject,
       semester: request.semester ?? '',
@@ -44,15 +47,16 @@ export class ContentContextBuilder {
 
         const results = await this.searchService.search(dummyPrincipal, searchDto);
         const hitList = results.results || [];
-        
+
         context.relatedResults = hitList.map((r: any) => ({
           title: r.title ?? r.name ?? '',
           snippet: r.snippet ?? r.excerpt ?? '',
         }));
 
-        context.contextSummary = hitList.length > 0 
-          ? `Found relevant reference material: ${hitList.map((r: any) => r.title || r.name).join(', ')}.`
-          : `Creating fresh educational content for ${request.subject}.`;
+        context.contextSummary =
+          hitList.length > 0
+            ? `Found relevant reference material: ${hitList.map((r: any) => r.title || r.name).join(', ')}.`
+            : `Creating fresh educational content for ${request.subject}.`;
       } catch (err) {
         this.logger.warn('ContentContextBuilder: failed to enrich context with SearchService', {
           error: err instanceof Error ? err.message : String(err),

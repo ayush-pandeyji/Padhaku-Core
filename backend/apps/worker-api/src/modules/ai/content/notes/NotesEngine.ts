@@ -29,7 +29,10 @@ export class NotesEngine implements INotesEngine {
 
   /** Generate notes based on a NoteRequest. */
   public async generate(request: NoteRequest): Promise<ContentResponse> {
-    this.logger.info('NotesEngine: Starting generation', { subject: request.subject, noteType: request.noteType });
+    this.logger.info('NotesEngine: Starting generation', {
+      subject: request.subject,
+      noteType: request.noteType,
+    });
 
     // 1️⃣ Build context (search, metadata, etc.)
     const context = await this.contextBuilder.build(request);
@@ -50,7 +53,8 @@ export class NotesEngine implements INotesEngine {
     }
 
     // 5️⃣ Formatting
-    const defaultFmt = (this.config.get('CONTENT_DEFAULT_FORMATTER' as any) as string) ?? 'markdown';
+    const defaultFmt =
+      (this.config.get('CONTENT_DEFAULT_FORMATTER' as any) as string) ?? 'markdown';
     const fmt = request.options?.formatter ?? defaultFmt;
     const formatter = this.formatters[fmt];
     if (!formatter) {

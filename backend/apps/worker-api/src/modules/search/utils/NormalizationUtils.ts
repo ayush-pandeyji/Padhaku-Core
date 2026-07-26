@@ -36,9 +36,7 @@ export class NormalizationUtils {
    * Strips accents and diacritical marks from standard characters.
    */
   public static removeAccents(text: string): string {
-    return text
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
   /**

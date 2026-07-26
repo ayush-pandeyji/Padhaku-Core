@@ -29,7 +29,11 @@ export class TrendingEngine {
       }
 
       // Subject-specific filter
-      if (context.subject && item.subject && item.subject.toLowerCase() !== context.subject.toLowerCase()) {
+      if (
+        context.subject &&
+        item.subject &&
+        item.subject.toLowerCase() !== context.subject.toLowerCase()
+      ) {
         continue;
       }
 

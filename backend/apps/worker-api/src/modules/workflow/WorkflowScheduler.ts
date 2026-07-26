@@ -24,7 +24,7 @@ export class WorkflowScheduler {
     cronExpression: string,
     timezone: string = 'UTC',
     skipHolidays: boolean = true,
-    currentDate: Date = new Date()
+    currentDate: Date = new Date(),
   ): boolean {
     // 1. Timezone offset formatting
     const localeString = currentDate.toLocaleString('en-US', { timeZone: timezone });
@@ -33,7 +33,9 @@ export class WorkflowScheduler {
 
     // 2. Holiday Skip check
     if (skipHolidays && this.publicHolidays.includes(dateStr)) {
-      this.logger.info('WorkflowScheduler: Holiday skip policy matched. Execution paused.', { date: dateStr });
+      this.logger.info('WorkflowScheduler: Holiday skip policy matched. Execution paused.', {
+        date: dateStr,
+      });
       return false;
     }
 
@@ -48,7 +50,7 @@ export class WorkflowScheduler {
       const tHour = targetDate.getHours();
       const tDayOfMonth = targetDate.getDate();
       const tMonth = targetDate.getMonth() + 1; // JS getMonth() is 0-indexed
-      const tDayOfWeek = targetDate.getDay();   // JS getDay() is 0-6 (Sunday is 0)
+      const tDayOfWeek = targetDate.getDay(); // JS getDay() is 0-6 (Sunday is 0)
 
       const matchPart = (pattern: string, value: number): boolean => {
         if (pattern === '*') return true;
@@ -81,7 +83,10 @@ export class WorkflowScheduler {
         matchPart(dayOfWeek, tDayOfWeek)
       );
     } catch (err) {
-      this.logger.error('WorkflowScheduler: Failed to parse cron pattern', { cronExpression, error: err });
+      this.logger.error('WorkflowScheduler: Failed to parse cron pattern', {
+        cronExpression,
+        error: err,
+      });
       return false;
     }
   }

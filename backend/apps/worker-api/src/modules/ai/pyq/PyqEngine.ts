@@ -25,7 +25,10 @@ export class PyqEngine implements IPyqEngine {
    * Analyse PYQs matching the given query and optionally generate model answers / notes.
    */
   async analyse(query: PyqQueryDto): Promise<PyqReport> {
-    this.logger.info('PyqEngine: starting analysis', { subject: query.subject, examType: query.examType });
+    this.logger.info('PyqEngine: starting analysis', {
+      subject: query.subject,
+      examType: query.examType,
+    });
 
     // 1. Fetch matching PYQs from D1
     const questions = await this.pyqRepository.findByQuery(query);
@@ -116,7 +119,10 @@ export class PyqEngine implements IPyqEngine {
         const answer = await this.generateModelAnswer(q.id);
         results.push(answer);
       } catch (error) {
-        this.logger.warn('PyqEngine: failed to generate model answer for question', { id: q.id, error });
+        this.logger.warn('PyqEngine: failed to generate model answer for question', {
+          id: q.id,
+          error,
+        });
       }
     }
     return results;

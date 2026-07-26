@@ -9,7 +9,9 @@ export class StubFormulaExtractor implements IFormulaExtractor {
   constructor(private readonly logger: LoggerService) {}
 
   public async extractFormulas(text: string): Promise<string[]> {
-    this.logger.warn('StubFormulaExtractor: Formula extraction not implemented. Returning empty list.');
+    this.logger.warn(
+      'StubFormulaExtractor: Formula extraction not implemented. Returning empty list.',
+    );
     return [];
   }
 }
