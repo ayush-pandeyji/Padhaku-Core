@@ -1,7 +1,5 @@
 /**
  * Defines search index schema details and document counts.
- * 
- * TODO: Implement index state synchronization checks in Sprint 2.
  */
 export interface ISearchIndex {
   indexName: string;

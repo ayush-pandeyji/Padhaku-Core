@@ -29,31 +29,75 @@ export class AnalyticsRepository {
       return;
     }
     try {
+      const platformId = (event.filters?.platformId as string) || 'padhaku-portal';
+      const resultCount = (event.filters?.resultCount as number) || 0;
+      const createdAt = new Date(event.timestamp).toISOString();
+
       await this.db
         .prepare(
-          `INSERT INTO search_analytics_events (
-            id, timestamp, event_type, user_id, query,
-            entity_type, provider, filters, latency_ms, success,
-            error_code, error_message
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO search_query_logs (
+            id, query, user_id, platform_id, search_time,
+            execution_time_ms, result_count, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(
           event.id,
+          event.query || '',
+          event.userId || 'anonymous',
+          platformId,
           event.timestamp,
-          event.eventType,
-          event.userId || null,
-          event.query || null,
-          event.entityType || null,
-          event.provider || null,
-          JSON.stringify(event.filters || {}),
-          event.latencyMs ?? null,
-          event.success ?? null,
-          event.errorCode || null,
-          event.errorMessage || null,
+          event.latencyMs ?? 0,
+          resultCount,
+          createdAt
         )
         .run();
     } catch (err) {
       Logger.error('AnalyticsRepository.insertEvent failed', { error: (err as Error).message });
+      throw err;
+    }
+  }
+
+  /** Fetch search statistics aggregated over a time window. */
+  public async getStats(sinceTimestamp: number): Promise<{
+    totalSearches: number;
+    avgLatencyMs: number;
+    topQueries: Array<{ query: string; count: number }>;
+  }> {
+    if (!this.db) {
+      return { totalSearches: 0, avgLatencyMs: 0, topQueries: [] };
+    }
+
+    try {
+      const summary = await this.db
+        .prepare(
+          `SELECT 
+            COUNT(*) as total_searches,
+            AVG(execution_time_ms) as avg_latency
+           FROM search_query_logs 
+           WHERE search_time >= ?`
+        )
+        .bind(sinceTimestamp)
+        .first<{ total_searches: number; avg_latency: number | null }>();
+
+      const topQueriesResult = await this.db
+        .prepare(
+          `SELECT query, COUNT(*) as count 
+           FROM search_query_logs 
+           WHERE search_time >= ?
+           GROUP BY query 
+           ORDER BY count DESC 
+           LIMIT 5`
+        )
+        .bind(sinceTimestamp)
+        .all<{ query: string; count: number }>();
+
+      return {
+        totalSearches: summary?.total_searches || 0,
+        avgLatencyMs: summary?.avg_latency || 0,
+        topQueries: topQueriesResult.results || [],
+      };
+    } catch (err) {
+      Logger.error('AnalyticsRepository.getStats failed', { error: (err as Error).message });
       throw err;
     }
   }

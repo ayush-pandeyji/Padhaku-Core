@@ -5,6 +5,7 @@ import { validate } from '../../../middleware/validation.middleware';
 import type { CustomVariables, Env } from '../../../types/env.types';
 import { SearchController } from '../controllers/SearchController';
 import { searchRequestSchema } from '../validators/SearchRequestValidator';
+import { searchSanitizationMiddleware } from '../middlewares/SearchMiddleware';
 
 const searchRouter = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 const ctrl = new SearchController();
@@ -13,8 +14,8 @@ const ctrl = new SearchController();
 searchRouter.use('*', authGuard);
 
 // 1. Querying
-searchRouter.get('/', ctrl.search);
-searchRouter.post('/', validate({ body: searchRequestSchema }), ctrl.search);
+searchRouter.get('/', searchSanitizationMiddleware, ctrl.search);
+searchRouter.post('/', validate({ body: searchRequestSchema }), searchSanitizationMiddleware, ctrl.search);
 searchRouter.get('/entity/:entity', ctrl.searchEntity);
 
 // 2. Suggestions & History

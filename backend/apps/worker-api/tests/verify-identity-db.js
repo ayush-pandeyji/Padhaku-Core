@@ -276,14 +276,89 @@ console.log('');
 console.log('--- Category 6: Complete Migration Teardown and Re-apply ---');
 console.log('Tearing down database tables in reverse order...');
 const teardownSQL = `
-  PRAGMA foreign_keys = ON;
+  DROP TABLE IF EXISTS ai_generated_assets;
+  DROP TABLE IF EXISTS pyq_analyses;
+  DROP TABLE IF EXISTS ai_analyses;
+  DROP TABLE IF EXISTS extracted_contents;
+  DROP TABLE IF EXISTS intelligence_jobs;
+
+  DROP TABLE IF EXISTS student_badge_unlocks;
+  DROP TABLE IF EXISTS student_activity_logs;
+  DROP TABLE IF EXISTS student_notifications;
+  DROP TABLE IF EXISTS student_certificates;
+  DROP TABLE IF EXISTS student_gamification;
+  DROP TABLE IF EXISTS student_planner_goals;
+  DROP TABLE IF EXISTS student_bookmarks;
+  DROP TABLE IF EXISTS student_downloads;
+  DROP TABLE IF EXISTS student_settings;
+  DROP TABLE IF EXISTS student_notes;
+  DROP TABLE IF EXISTS student_daily_challenges;
+  DROP TABLE IF EXISTS student_progress;
+  DROP TABLE IF EXISTS student_file_library;
+  DROP TABLE IF EXISTS student_academic_profiles;
+  DROP TABLE IF EXISTS student_enrollments;
+  DROP TABLE IF EXISTS student_profiles;
+  
+  DROP TABLE IF EXISTS teacher_communications;
+  DROP TABLE IF EXISTS teacher_calendar_events;
+  DROP TABLE IF EXISTS teacher_files;
+  DROP TABLE IF EXISTS teacher_notifications;
+  DROP TABLE IF EXISTS teacher_settings;
+  DROP TABLE IF EXISTS teacher_classes;
+  DROP TABLE IF EXISTS teachers;
+  
+  DROP TABLE IF EXISTS review_queue;
+  DROP TABLE IF EXISTS notes;
+  
+  DROP TABLE IF EXISTS question_options;
+  DROP TABLE IF EXISTS quiz_attempt_responses;
+  DROP TABLE IF EXISTS quiz_results;
+  DROP TABLE IF EXISTS quiz_attempts;
+  DROP TABLE IF EXISTS quiz_questions;
+  DROP TABLE IF EXISTS quizzes;
+  
+  DROP TABLE IF EXISTS assignment_submission_rubric_scores;
+  DROP TABLE IF EXISTS assignment_grades;
+  DROP TABLE IF EXISTS assignment_submissions;
+  DROP TABLE IF EXISTS assignment_rubrics;
+  DROP TABLE IF EXISTS assignments;
+  
+  DROP TABLE IF EXISTS content_versions;
+  DROP TABLE IF EXISTS content_relationships;
+  DROP TABLE IF EXISTS content_items;
+  
+  DROP TABLE IF EXISTS storage_signed_tokens;
+  DROP TABLE IF EXISTS storage_assets;
+  
+  DROP TABLE IF EXISTS user_platforms;
+  DROP TABLE IF EXISTS user_organizations;
+  DROP TABLE IF EXISTS platform_settings;
+  DROP TABLE IF EXISTS platform_branding;
+  DROP TABLE IF EXISTS feature_flags;
+  
+  DROP TABLE IF EXISTS subjects;
+  DROP TABLE IF EXISTS semesters;
+  DROP TABLE IF EXISTS branches;
+  DROP TABLE IF EXISTS departments;
+  DROP TABLE IF EXISTS colleges;
+  DROP TABLE IF EXISTS universities;
+  
+  DROP TABLE IF EXISTS organizations;
+  DROP TABLE IF EXISTS platforms;
+  
   DROP TABLE IF EXISTS api_keys;
   DROP TABLE IF EXISTS sessions;
   DROP TABLE IF EXISTS user_roles;
   DROP TABLE IF EXISTS role_permissions;
-  DROP TABLE IF EXISTS permissions;
-  DROP TABLE IF EXISTS roles;
   DROP TABLE IF EXISTS users;
+  DROP TABLE IF EXISTS roles;
+  DROP TABLE IF EXISTS permissions;
+  
+  DROP TABLE IF EXISTS search_index;
+  DROP TABLE IF EXISTS search_query_logs;
+  DROP TABLE IF EXISTS search_keywords;
+  DROP TABLE IF EXISTS test_tbl;
+  
   DROP TABLE IF EXISTS d1_migrations;
   DROP TABLE IF EXISTS _cf_D1_migrations;
 `;

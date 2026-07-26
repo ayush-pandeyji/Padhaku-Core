@@ -34,7 +34,7 @@ export class SearchDIContainer {
     
     // Resolve cache provider name and KV namespace binding
     const cacheProviderName = configService.get('SEARCH_CACHE_PROVIDER');
-    const cacheManager = new CacheManager(cacheProviderName, kv);
+    const cacheManager = new CacheManager(cacheProviderName, kv, env);
     const searchCacheManager = new SearchCacheManager(cacheManager);
     
     const analyticsRepository = new AnalyticsRepository(db);
@@ -42,7 +42,7 @@ export class SearchDIContainer {
     const asyncEnabledRaw = configService.get('SEARCH_ANALYTICS'); // unknown type
     const asyncEnabledFlag = typeof asyncEnabledRaw === 'boolean' ? asyncEnabledRaw : false;
     const analyticsService = new AnalyticsService(analyticsRepository, analyticsQueue, asyncEnabledFlag);
-    const searchEventDispatcher = new SearchEventDispatcher();
+    const searchEventDispatcher = new SearchEventDispatcher(env?.SEARCH_INDEXING_QUEUE as Queue<any>);
     const logger = Logger;
 
     return {

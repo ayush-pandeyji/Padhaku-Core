@@ -10,6 +10,7 @@ import { searchRequestSchema } from '../validators/SearchRequestValidator';
 import { searchRouter } from './search.routes';
 import { SearchService } from '../services/SearchService';
 import { ServiceFactory } from '../../../lib/service-factory';
+import { searchSanitizationMiddleware } from '../middlewares/SearchMiddleware';
 
 
 /**
@@ -50,8 +51,8 @@ export function createSearchRoutes(
     const ctrl = new SearchController(getSearchService);
 
     router.use('*', authGuard);
-    router.get('/', ctrl.search);
-    router.post('/', validate({ body: searchRequestSchema }), ctrl.search);
+    router.get('/', searchSanitizationMiddleware, ctrl.search);
+    router.post('/', validate({ body: searchRequestSchema }), searchSanitizationMiddleware, ctrl.search);
     router.get('/entity/:entity', ctrl.searchEntity);
     router.get('/suggestions', ctrl.suggestions);
     router.get('/trending', ctrl.trending);

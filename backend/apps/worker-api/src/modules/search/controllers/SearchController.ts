@@ -73,7 +73,7 @@ export class SearchController {
     const principal = this.getPrincipal(c);
     const body = (c.get('body') || {}) as any;
 
-    const query = body.query || c.req.query('q') || '';
+    const query = c.get('sanitizedQuery') || body.query || c.req.query('q') || '';
     const limit = body.options?.limit || (c.req.query('limit') ? Number.parseInt(c.req.query('limit')!, 10) : 10);
     const offset = body.options?.offset || (c.req.query('offset') ? Number.parseInt(c.req.query('offset')!, 10) : 0);
     const cursor = body.options?.cursor || c.req.query('cursor');

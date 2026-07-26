@@ -13,13 +13,19 @@ export class AnalyticsEngine {
   constructor(private readonly repository: AnalyticsRepository) {}
 
   /**
-   * Placeholder aggregation routine.
-   * In a real implementation this would query the D1 table for events,
-   * group them and persist/report aggregated metrics.
+   * Aggregation routine compiling last 24 hours of search statistics.
    */
   public async aggregateAndReport(): Promise<void> {
-    // Example: fetch events (not yet implemented) and log a message.
-    Logger.info('AnalyticsEngine.aggregateAndReport invoked – aggregation logic pending implementation.');
-    // TODO: implement aggregation using repository queries.
+    const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+    try {
+      const stats = await this.repository.getStats(oneDayAgo);
+      Logger.info('Search Analytics Aggregation (Last 24h)', {
+        totalSearches: stats.totalSearches,
+        avgLatencyMs: Math.round(stats.avgLatencyMs * 100) / 100,
+        topQueriesCount: stats.topQueries.length,
+      });
+    } catch (err) {
+      Logger.error('AnalyticsEngine.aggregateAndReport failed', { error: (err as Error).message });
+    }
   }
 }

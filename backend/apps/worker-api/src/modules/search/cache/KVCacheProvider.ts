@@ -25,7 +25,15 @@ export class KVCacheProvider implements ICacheProvider {
   }
 
   public async clear(): Promise<void> {
-    // TODO: Implement bulk KV prefix eviction in Sprint 2
+    if (!this.kv) return;
+    let cursor: string | undefined;
+    do {
+      const list = await this.kv.list({ cursor });
+      for (const key of list.keys) {
+        await this.kv.delete(key.name);
+      }
+      cursor = list.list_complete ? undefined : list.cursor;
+    } while (cursor);
   }
 
   public async healthCheck(): Promise<boolean> {

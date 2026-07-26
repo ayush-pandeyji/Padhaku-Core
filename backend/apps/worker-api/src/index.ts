@@ -28,6 +28,7 @@ import type { CustomVariables, Env } from './types/env.types';
 import { createAiRoutes } from './modules/ai/routes/AiRoutes';
 import { QueueConsumer } from './modules/queue/QueueConsumer';
 import { CronScheduler } from './modules/queue/CronScheduler';
+import { intelligenceRouter } from './modules/intelligence/routes/intelligence.routes';
 
 // Create Hono Application Instance
 const app = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
@@ -111,6 +112,7 @@ api.route('/observability', observabilityRoutes);
 api.route('/beta', betaRoutes);
 api.route('/search', createSearchRoutes());
 api.route('/ai', createAiRoutes());
+api.route('/intelligence', intelligenceRouter);
 
 // Mount versioned sub-routers
 app.route('/v1', api);

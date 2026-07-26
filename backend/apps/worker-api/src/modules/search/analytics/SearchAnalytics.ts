@@ -4,8 +4,6 @@ import type { SearchAnalyticsEvent, AnalyticsEventType } from './AnalyticsTypes'
 
 /**
  * Persists and aggregates query performance metrics.
- * 
- * TODO: Hook metrics recording to D1 tables in Sprint 2.
  */
 export class SearchAnalytics {
   private readonly repository: AnalyticsRepository;

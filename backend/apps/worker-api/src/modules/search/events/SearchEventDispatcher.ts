@@ -8,12 +8,20 @@ import type { ISearchEventSubscriber } from './SearchEventSubscriber';
 export class SearchEventDispatcher {
   private subscribers: ISearchEventSubscriber[] = [];
 
+  constructor(private readonly queue?: Queue<any>) {}
+
   public registerSubscriber(subscriber: ISearchEventSubscriber): void {
     this.subscribers.push(subscriber);
   }
 
   public async dispatch(event: ISearchEvent): Promise<void> {
-    // TODO: Publish event records to pub/sub triggers or Cloudflare Queues in Sprint 2
+    if (this.queue) {
+      try {
+        await this.queue.send(event);
+      } catch (err) {
+        console.error(`[SearchEventDispatcher Queue Error] Failed to publish event: ${(err as Error).message}`);
+      }
+    }
     for (const subscriber of this.subscribers) {
       await subscriber.handleEvent(event);
     }

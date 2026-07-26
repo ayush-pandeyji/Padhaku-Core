@@ -2,6 +2,7 @@
 import { Logger } from '../../lib/logger/logger.service';
 import type { Env } from '../../types/env.types';
 import { AnalyticsEngine } from '../observability/AnalyticsEngine';
+import { IntelligenceDIContainer } from '../intelligence/di/IntelligenceDIContainer';
 
 export class QueueConsumer {
   private static readonly logger = Logger;
@@ -153,6 +154,81 @@ export class QueueConsumer {
 
   private static async handlePdfProcessing(body: any, env: Env, ctx: any): Promise<void> {
     this.logger.info('QueueConsumer: [PDF Processing] Processing task', { body });
+    const { jobId, assetId, options, userId } = body;
+    if (!jobId || !assetId) {
+      throw new Error('QueueConsumer: [PDF Processing] Missing jobId or assetId in payload.');
+    }
+
+    const container = IntelligenceDIContainer.getDependencies(env);
+    const { jobRepository, extractionService, analysisService, pyqService, generationService, storageService } = container;
+
+    const apiKey = env.GEMINI_API_KEY;
+
+    try {
+      // 1. Extraction Stage
+      await jobRepository.updateJobStatus(jobId, 'processing', 'extraction', null);
+      const asset = await storageService.getAssetMetadata(assetId);
+      const r2Object = await env.BUCKET.get(asset.storagePath);
+      if (!r2Object) {
+        throw new Error(`R2 Object not found for asset path: ${asset.storagePath}`);
+      }
+      const buffer = await r2Object.arrayBuffer();
+
+      const extracted = await extractionService.extract(buffer, asset.mimeType, apiKey);
+      await jobRepository.createExtractedContent({
+        jobId,
+        extractedText: extracted.text,
+        formulas: extracted.formulas,
+        tables: extracted.tables,
+        images: extracted.images,
+        pageCount: extracted.pageCount,
+      });
+
+      // 2. Analysis Stage
+      await jobRepository.updateJobStatus(jobId, 'processing', 'analysis', null);
+      const classification = await analysisService.analyzeContent(extracted.text, options.subject, apiKey);
+      await jobRepository.createAIAnalysis({
+        jobId,
+        ...classification,
+      });
+
+      // 3. PYQ Analysis
+      const isPyq = asset.fileName.toLowerCase().includes('pyq') || options.subject.toLowerCase().includes('pyq');
+      if (isPyq) {
+        const pyqResult = await pyqService.analyzePaper(extracted.text, apiKey);
+        await jobRepository.createPYQAnalysis({
+          jobId,
+          questions: pyqResult.questions,
+          repeatedQuestionsCount: pyqResult.repeatedQuestionsCount,
+        });
+      }
+
+      // 4. Generation Stage
+      await jobRepository.updateJobStatus(jobId, 'processing', 'generation', null);
+      const generated = await generationService.generateAssets(
+        extracted.text,
+        options.subject,
+        options,
+        apiKey
+      );
+      await jobRepository.createAIGeneratedAsset({
+        jobId,
+        quizId: generated.quizId,
+        revisionNotes: generated.revisionNotes,
+        flashcards: generated.flashcards,
+        formulaSheet: generated.formulaSheet,
+        mindMap: generated.mindMap,
+      });
+
+      // 5. Completed
+      await jobRepository.updateJobStatus(jobId, 'completed', 'completed', null);
+      this.logger.info('QueueConsumer: [PDF Processing] Successfully completed job', { jobId });
+    } catch (err) {
+      const errorMsg = (err as Error).message;
+      this.logger.error('QueueConsumer: [PDF Processing] Job processing failed', { jobId, error: errorMsg });
+      await jobRepository.updateJobStatus(jobId, 'failed', 'extraction', errorMsg);
+      throw err;
+    }
   }
 
   private static async handleSearchIndexing(body: any, env: Env, ctx: any): Promise<void> {
