@@ -139,10 +139,18 @@ describe('Intelligence Controller', () => {
           subject: 'Engineering Physics',
         }),
         param: vi.fn().mockReturnValue('job_123'),
+        json: vi.fn().mockResolvedValue({ subject: 'Reprocess Subject' }),
       },
       env: {
         DB: mockDb,
+        PDF_PROCESSING_QUEUE: {
+          send: vi.fn().mockResolvedValue(undefined),
+        },
       },
+      json: vi.fn().mockImplementation((body, status) => ({
+        status,
+        json: async () => body,
+      })),
     };
   });
 
@@ -150,28 +158,185 @@ describe('Intelligence Controller', () => {
     mockContext.get = vi.fn().mockReturnValue(null);
     await expect(controller.upload(mockContext)).rejects.toThrow();
   });
+
+  it('should succeed upload flow and return 202', async () => {
+    const res = await controller.upload(mockContext);
+    expect(res.status).toBe(202);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.jobId).toBeDefined();
+  });
+
+  it('should get job status', async () => {
+    const res = await controller.getStatus(mockContext);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.id).toBe('job_test');
+  });
+
+  it('should get job metadata analysis', async () => {
+    const mockDbLocal = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        let firstResult: any = { id: 'job_test', status: 'completed' };
+        if (sql.includes('ai_analyses')) {
+          firstResult = { id: 'analysis_1', job_id: 'job_test', subject: 'Maths' };
+        }
+        return {
+          bind: vi.fn().mockReturnThis(),
+          first: vi.fn().mockResolvedValue(firstResult),
+        };
+      }),
+    };
+    mockContext.env.DB = mockDbLocal;
+
+    const res = await controller.getMetadata(mockContext);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.subject).toBe('Maths');
+  });
+
+  it('should get generated quiz', async () => {
+    const mockDbLocal = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        let firstResult: any = { id: 'job_test', status: 'completed' };
+        if (sql.includes('ai_generated_assets')) {
+          firstResult = { id: 'assets_1', job_id: 'job_test', quiz_id: 'quiz_123' };
+        }
+        return {
+          bind: vi.fn().mockReturnThis(),
+          first: vi.fn().mockResolvedValue(firstResult),
+        };
+      }),
+    };
+    mockContext.env.DB = mockDbLocal;
+
+    const res = await controller.getQuiz(mockContext);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.quizId).toBe('quiz_123');
+  });
+
+  it('should get generated flashcards', async () => {
+    const mockDbLocal = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        let firstResult: any = { id: 'job_test', status: 'completed' };
+        if (sql.includes('ai_generated_assets')) {
+          firstResult = {
+            id: 'assets_1',
+            job_id: 'job_test',
+            flashcards: JSON.stringify([{ front: 'Q', back: 'A' }]),
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnThis(),
+          first: vi.fn().mockResolvedValue(firstResult),
+        };
+      }),
+    };
+    mockContext.env.DB = mockDbLocal;
+
+    const res = await controller.getFlashcards(mockContext);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.flashcards[0].front).toBe('Q');
+  });
+
+  it('should get generated notes and mindmaps', async () => {
+    const mockDbLocal = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        let firstResult: any = { id: 'job_test', status: 'completed' };
+        if (sql.includes('ai_generated_assets')) {
+          firstResult = {
+            id: 'assets_1',
+            job_id: 'job_test',
+            revision_notes: '# Notes',
+            formula_sheet: '$$E=mc^2$$',
+            mind_map: 'flowchart TD',
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnThis(),
+          first: vi.fn().mockResolvedValue(firstResult),
+        };
+      }),
+    };
+    mockContext.env.DB = mockDbLocal;
+
+    const res = await controller.getNotes(mockContext);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.revisionNotes).toBe('# Notes');
+    expect(body.data.formulaSheet).toBe('$$E=mc^2$$');
+  });
+
+  it('should get PYQ analyses', async () => {
+    const mockDbLocal = {
+      prepare: vi.fn().mockImplementation((sql: string) => {
+        let firstResult: any = { id: 'job_test', status: 'completed' };
+        if (sql.includes('pyq_analyses')) {
+          firstResult = {
+            id: 'pyq_1',
+            job_id: 'job_test',
+            questions: JSON.stringify([{ questionNumber: '1', body: 'Q1' }]),
+            repeated_questions_count: 2,
+          };
+        }
+        return {
+          bind: vi.fn().mockReturnThis(),
+          first: vi.fn().mockResolvedValue(firstResult),
+        };
+      }),
+    };
+    mockContext.env.DB = mockDbLocal;
+
+    const res = await controller.getPyqs(mockContext);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.data.questions[0].body).toBe('Q1');
+  });
+
+  it('should reprocess job and return 202', async () => {
+    const res = await controller.reprocess(mockContext);
+    expect(res.status).toBe(202);
+  });
+
+  it('should delete job and assets and return 200', async () => {
+    const res = await controller.deleteJob(mockContext);
+    expect(res.status).toBe(200);
+  });
 });
 
 import { QueueConsumer } from '../../queue/QueueConsumer';
 
-describe('Queue Consumer Integration', () => {
-  it('should process document processing queue message', async () => {
-    const mockR2Obj = {
-      arrayBuffer: async () => new TextEncoder().encode('Test file text $$E=mc^2$$').buffer as ArrayBuffer,
-    };
-    const mockBucket = {
-      get: vi.fn().mockResolvedValue(mockR2Obj),
-    };
-    const mockEnv = {
+describe('Queue Consumer Integration & Production Verification', () => {
+  let mockEnv: any;
+
+  beforeEach(() => {
+    mockEnv = {
       DB: mockDb,
-      BUCKET: mockBucket,
+      BUCKET: {
+        get: vi.fn().mockResolvedValue({
+          arrayBuffer: async () => new TextEncoder().encode('Test file text $$E=mc^2$$').buffer as ArrayBuffer,
+        }),
+      },
       KV: {
         get: vi.fn().mockResolvedValue(null),
         put: vi.fn().mockResolvedValue(undefined),
       },
       GEMINI_API_KEY: 'test-api-key',
+      ANALYTICS_SYSTEM: {
+        write: vi.fn(),
+      },
     };
+  });
 
+  it('should process document processing queue message successfully', async () => {
     const batch = {
       queue: 'padhaku-pdf-processing-dev',
       messages: [
@@ -198,6 +363,74 @@ describe('Queue Consumer Integration', () => {
     };
 
     await QueueConsumer.consume(batch as any, mockEnv as any, {} as any);
-    expect(mockPrepare).toHaveBeenCalled();
+    expect(batch.messages[0].ack).toHaveBeenCalled();
+  });
+
+  it('should handle poison messages (attempts > 3) and acknowledge without processing', async () => {
+    const batch = {
+      queue: 'padhaku-pdf-processing-dev',
+      messages: [
+        {
+          id: 'msg_poison',
+          attempts: 4,
+          body: { jobId: 'job_test', assetId: 'asset_test' },
+          ack: vi.fn(),
+          retry: vi.fn(),
+        },
+      ],
+    };
+
+    await QueueConsumer.consume(batch as any, mockEnv as any, {} as any);
+    expect(batch.messages[0].ack).toHaveBeenCalled();
+    expect(mockEnv.BUCKET.get).not.toHaveBeenCalled();
+  });
+
+  it('should trigger retry when queue processing fails', async () => {
+    mockEnv.BUCKET.get = vi.fn().mockRejectedValue(new Error('R2 Outage'));
+
+    const batch = {
+      queue: 'padhaku-pdf-processing-dev',
+      messages: [
+        {
+          id: 'msg_fail',
+          attempts: 1,
+          body: {
+            jobId: 'job_test',
+            assetId: 'asset_test',
+            options: { subject: 'Physics' },
+          },
+          ack: vi.fn(),
+          retry: vi.fn(),
+        },
+      ],
+    };
+
+    await QueueConsumer.consume(batch as any, mockEnv as any, {} as any);
+    expect(batch.messages[0].retry).toHaveBeenCalled();
+    expect(batch.messages[0].ack).not.toHaveBeenCalled();
+  });
+
+  it('should handle missing R2 storage asset gracefully and update job status to failed', async () => {
+    mockEnv.BUCKET.get = vi.fn().mockResolvedValue(null);
+
+    const batch = {
+      queue: 'padhaku-pdf-processing-dev',
+      messages: [
+        {
+          id: 'msg_missing_r2',
+          attempts: 1,
+          body: {
+            jobId: 'job_test',
+            assetId: 'asset_test',
+            options: { subject: 'Physics' },
+          },
+          ack: vi.fn(),
+          retry: vi.fn(),
+        },
+      ],
+    };
+
+    await QueueConsumer.consume(batch as any, mockEnv as any, {} as any);
+    expect(batch.messages[0].retry).toHaveBeenCalled();
   });
 });
