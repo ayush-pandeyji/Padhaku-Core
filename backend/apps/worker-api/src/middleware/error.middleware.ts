@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { StatusCode } from 'hono/utils/http-status';
 import { Logger } from '../lib/logger/logger.service';
 import type { CustomVariables, Env } from '../types/env.types';
-import { BaseError, RateLimitError, ValidationError } from '../types/errors.types';
+import { BaseError, ConfigurationError, RateLimitError, ValidationError } from '../types/errors.types';
 
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
@@ -37,10 +37,17 @@ export const globalErrorHandler: ErrorHandler = async (err, c) => {
   if (err instanceof BaseError) {
     statusCode = err.statusCode;
     code = err.code;
-    message = err.message;
 
-    if (err instanceof ValidationError) {
+    if (err instanceof ConfigurationError) {
+      // Surface the exact configuration error to the response body.
+      // These are operator-facing failures (missing secrets/bindings), not
+      // client errors — exposing the message helps operators diagnose production issues.
+      message = err.message;
+    } else if (err instanceof ValidationError) {
+      message = err.message;
       fieldErrors = err.errors;
+    } else {
+      message = err.message;
     }
   } else if (err instanceof HTTPException) {
     // Map Hono-native HTTP exceptions (e.g. from built-in middlewares)

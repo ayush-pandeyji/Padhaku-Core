@@ -139,3 +139,14 @@ export class ExternalServiceError extends DomainError {
     super(message, code, 502);
   }
 }
+
+/**
+ * Thrown when the Cloudflare Worker runtime environment bindings fail validation.
+ * Distinct from ValidationError (which covers client input) — this represents a
+ * server-side configuration failure that requires operator intervention.
+ */
+export class ConfigurationError extends BaseError {
+  constructor(message: string, code = 'CONFIGURATION_ERROR') {
+    super(message, code, 500);
+  }
+}

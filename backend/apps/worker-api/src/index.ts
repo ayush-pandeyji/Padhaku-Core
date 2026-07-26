@@ -34,12 +34,21 @@ import { intelligenceRouter } from './modules/intelligence/routes/intelligence.r
 const app = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 
 // 1. Dynamic Environment Validation Middleware (runs on request entry)
+// Validates the Cloudflare runtime `env` object (c.env) — the only correct
+// source for Worker secrets and bindings. NOT process.env, NOT import.meta.env.
+// Uses per-isolate caching so Zod only runs once per cold-start (not per request).
 app.use('*', async (c, next) => {
   if (c.env.ENVIRONMENT !== 'test') {
+    // validateEnv reads c.env (the Cloudflare runtime-injected env object)
+    // and throws ConfigurationError if any required binding/secret is missing.
+    // Secrets (JWT_SECRET, etc.) must be set via:
+    //   wrangler secret put <KEY> --env production
+    // NOT in wrangler.jsonc vars (which are plaintext and committed to source control).
     validateEnv(c.env);
   }
   await next();
 });
+
 
 // 2. Global Middleware Stack (in strict logical sequence)
 
