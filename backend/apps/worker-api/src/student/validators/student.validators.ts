@@ -102,3 +102,18 @@ export const addFileToLibrarySchema = z.object({
   tags: z.array(z.string()).optional(),
   sourceType: z.enum(['download', 'upload', 'shared']).optional().nullable(),
 });
+
+// ─── Student Projects ──────────────────────────────────────────────────────────
+
+export const createProjectSchema = z.object({
+  title: z.string().min(1, { message: 'Project title is required.' }).max(200),
+  description: z.string().max(2000).optional(),
+  desc: z.string().max(2000).optional(),
+  department: z.string().min(1, { message: 'Department is required.' }),
+  github: z.string().url({ message: 'Invalid GitHub URL.' }).optional().or(z.literal('')),
+  githubUrl: z.string().url({ message: 'Invalid GitHub URL.' }).optional().or(z.literal('')),
+  liveUrl: z.string().url({ message: 'Invalid live URL.' }).optional().or(z.literal('')),
+  tech: z.union([z.string(), z.array(z.string())]).optional(),
+  techStack: z.array(z.string()).optional(),
+});
+

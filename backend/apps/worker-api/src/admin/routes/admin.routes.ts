@@ -14,6 +14,10 @@ const ctrl = new AdminController();
 // Optional authorization checks for APIs
 admin.post('/workflow/run', validate({ body: runWorkflowSchema }), ctrl.runWorkflow);
 
+// System overview — live D1 KPIs (primary route)
+admin.get('/system-overview', ctrl.getSystemOverview);
+
+// Legacy alias for backward compatibility
 admin.get('/stats', ctrl.getOverviewStats);
 admin.get('/templates', ctrl.getTemplates);
 

@@ -10,12 +10,14 @@ import { FileLibraryController } from '../controllers/file-library.controller';
 import { NotesController } from '../controllers/notes.controller';
 import { PlannerController } from '../controllers/planner.controller';
 import { ProgressController } from '../controllers/progress.controller';
+import { ProjectController } from '../controllers/project.controller';
 import { StudentProfileController } from '../controllers/student-profile.controller';
 import { ActivityRepository } from '../repositories/activity.repository';
 import {
   addFileToLibrarySchema,
   createNoteSchema,
   createPlannerGoalSchema,
+  createProjectSchema,
   submitChallengeSchema,
   toggleBookmarkSchema,
   updateAcademicProfileSchema,
@@ -35,6 +37,7 @@ const notesCtrl = new NotesController();
 const challengeCtrl = new ChallengeController();
 const progressCtrl = new ProgressController();
 const fileLibraryCtrl = new FileLibraryController();
+const projectCtrl = new ProjectController();
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Student Profile & Academic
@@ -178,5 +181,17 @@ student.post('/ai-assistant/doubt', authGuard, plannerCtrl.askAIDoubt);
 // 14. Activity Timeline
 // ─────────────────────────────────────────────────────────────────────────────
 student.get('/activity-timeline', authGuard, dashboardCtrl.getActivityTimeline);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 15. Student Projects Showcase
+// ─────────────────────────────────────────────────────────────────────────────
+// Public listing (approved); ?admin=true returns all statuses for admin role
+student.get('/projects', projectCtrl.listProjects);
+// Submit a new project for review
+student.post('/projects', authGuard, validate({ body: createProjectSchema }), projectCtrl.createProject);
+// Toggle upvote (authenticated)
+student.post('/projects/:id/upvote', authGuard, projectCtrl.upvoteProject);
+// Admin: approve or reject a submitted project
+student.patch('/projects/:id/status', authGuard, projectCtrl.updateStatus);
 
 export { student };
