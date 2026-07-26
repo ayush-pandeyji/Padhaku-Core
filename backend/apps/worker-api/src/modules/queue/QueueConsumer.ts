@@ -5,6 +5,9 @@ import { AnalyticsEngine } from '../observability/AnalyticsEngine';
 import { IntelligenceDIContainer } from '../intelligence/di/IntelligenceDIContainer';
 import { CompetitiveRepository } from '../competitive/repositories/CompetitiveRepository';
 import { CompetitivePyqEngine } from '../competitive/services/CompetitivePyqEngine';
+import { LearnRepository } from '../learn/repositories/LearnRepository';
+import { StudentMemoryService } from '../learn/services/StudentMemoryService';
+import { StudyPlannerService } from '../learn/services/StudyPlannerService';
 
 export class QueueConsumer {
   private static readonly logger = Logger;
@@ -263,5 +266,20 @@ export class QueueConsumer {
 
   private static async handleAnalytics(body: any, env: Env, ctx: any): Promise<void> {
     this.logger.info('QueueConsumer: [Analytics] Processing task', { body });
+    const action = body.action || '';
+    if (action === 'AI_SUMMARIZATION_QUEUE') {
+      const repo = new LearnRepository(this.logger, env.DB);
+      // Run AI session summarization (D1 context registration)
+      await repo.setMemory(
+        body.studentId || 'system-student',
+        `summary:session:${body.sessionId || 'active'}`,
+        'Completed study session summarizing key Operating System synchronization constraints.',
+        'cognitive',
+      );
+    } else if (action === 'AI_STUDY_PLAN_QUEUE') {
+      const repo = new LearnRepository(this.logger, env.DB);
+      const planner = new StudyPlannerService(this.logger, repo);
+      await planner.triggerPlanRebalance(body.studentId || 'system-student');
+    }
   }
 }

@@ -275,6 +275,19 @@ console.log('');
 // 6. Rollback testing
 console.log('--- Category 6: Complete Migration Teardown and Re-apply ---');
 const teardownSQL = `
+  DROP TABLE IF EXISTS student_ai_feedback;
+  DROP TABLE IF EXISTS student_ai_sessions;
+  DROP TABLE IF EXISTS student_revision_history;
+  DROP TABLE IF EXISTS student_mastery_scores;
+  DROP TABLE IF EXISTS student_learning_gaps;
+  DROP TABLE IF EXISTS student_chat_history;
+  DROP TABLE IF EXISTS student_doubt_history;
+  DROP TABLE IF EXISTS student_recommendations;
+  DROP TABLE IF EXISTS student_study_plans;
+  DROP TABLE IF EXISTS student_learning_goals;
+  DROP TABLE IF EXISTS student_learning_profiles;
+  DROP TABLE IF EXISTS student_ai_memory;
+
   DROP TABLE IF EXISTS student_quiz_analytics;
   DROP TABLE IF EXISTS student_knowledge_profiles;
   DROP TABLE IF EXISTS question_knowledge_edges;

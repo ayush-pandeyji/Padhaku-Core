@@ -3,12 +3,16 @@ import { Hono } from 'hono';
 import { authGuard } from '../../../auth/middleware/auth.middleware';
 import type { CustomVariables, Env } from '../../../types/env.types';
 import { AiController } from '../controllers/AiController';
+import { learnRouter } from '../../learn/routes/learn.routes';
 
 const aiRouter = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
 const ctrl = new AiController();
 
 // Secure all AI endpoints using authGuard
 aiRouter.use('*', authGuard);
+
+// Mount Sprint 5 Learning Mentor Router
+aiRouter.route('/', learnRouter);
 
 // Sprint 3: Notes Generation
 aiRouter.post('/notes/generate', ctrl.generateNotes);
