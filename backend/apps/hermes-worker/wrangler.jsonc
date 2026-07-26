@@ -1,0 +1,75 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hermes-ai-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2024-07-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "placement": {
+    "mode": "smart"
+  },
+
+  // ===========================================================================
+  // DEFAULT ENVIRONMENT (Local Development)
+  // ===========================================================================
+  "vars": {
+    "ENVIRONMENT": "development",
+    "API_GATEWAY_URL": "http://localhost:8787",
+    "GEMINI_MODEL": "gemini-1.5-flash",
+    "MAX_TOOL_ITERATIONS": "5",
+    "CONVERSATION_TTL_SECONDS": "3600",
+    "MAX_CONVERSATION_TURNS": "50"
+  },
+  "kv_namespaces": [
+    { "binding": "SESSION_CACHE", "id": "3986f07d29e64da495ee907ac35366c4" },
+    { "binding": "HERMES_MEMORY", "id": "529f2d1233c3471bbe8cb440ad96a810" }
+  ],
+  // SERVICE BINDINGS — Hermes calls back into the API Gateway for tool execution
+  // "services": [
+  //   { "binding": "API_GATEWAY", "service": "padhaku-core-api" }
+  // ],
+
+  "env": {
+    // -------------------------------------------------------------------------
+    // STAGING ENVIRONMENT
+    // -------------------------------------------------------------------------
+    "staging": {
+      "name": "hermes-ai-worker-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "API_GATEWAY_URL": "https://staging-api.padhakuportal.in",
+        "GEMINI_MODEL": "gemini-1.5-flash",
+        "MAX_TOOL_ITERATIONS": "5",
+        "CONVERSATION_TTL_SECONDS": "3600",
+        "MAX_CONVERSATION_TURNS": "50"
+      },
+      "kv_namespaces": [
+        { "binding": "SESSION_CACHE", "id": "4fdd8dd10cb542b599f307499c8d2cfb" },
+        { "binding": "HERMES_MEMORY", "id": "55035e3cc80b4e7b839f359f1a362f1f" }
+      ]
+      // "services": [
+      //   { "binding": "API_GATEWAY", "service": "padhaku-core-api-staging" }
+      // ]
+    },
+    // -------------------------------------------------------------------------
+    // PRODUCTION ENVIRONMENT
+    // -------------------------------------------------------------------------
+    "production": {
+      "name": "hermes-ai-worker-production",
+      "vars": {
+        "ENVIRONMENT": "production",
+        "API_GATEWAY_URL": "https://api.padhakuportal.in",
+        "GEMINI_MODEL": "gemini-1.5-pro",
+        "MAX_TOOL_ITERATIONS": "8",
+        "CONVERSATION_TTL_SECONDS": "7200",
+        "MAX_CONVERSATION_TURNS": "100"
+      },
+      "kv_namespaces": [
+        { "binding": "SESSION_CACHE", "id": "460f3f18bb5343ef8befa209e07102de" },
+        { "binding": "HERMES_MEMORY", "id": "c26dee093f3b49e4ba64e8db0e5f8b56" }
+      ]
+      // "services": [
+      //   { "binding": "API_GATEWAY", "service": "padhaku-core-api-production" }
+      // ]
+    }
+  }
+}
