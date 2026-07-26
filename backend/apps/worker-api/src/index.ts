@@ -29,6 +29,7 @@ import { createAiRoutes } from './modules/ai/routes/AiRoutes';
 import { QueueConsumer } from './modules/queue/QueueConsumer';
 import { CronScheduler } from './modules/queue/CronScheduler';
 import { intelligenceRouter } from './modules/intelligence/routes/intelligence.routes';
+import { competitiveRouter } from './modules/competitive/routes/competitive.routes';
 
 // Create Hono Application Instance
 const app = new Hono<{ Bindings: Env; Variables: CustomVariables }>();
@@ -113,6 +114,7 @@ api.route('/beta', betaRoutes);
 api.route('/search', createSearchRoutes());
 api.route('/ai', createAiRoutes());
 api.route('/intelligence', intelligenceRouter);
+api.route('/competitive', competitiveRouter);
 
 // Mount versioned sub-routers
 app.route('/v1', api);

@@ -162,7 +162,7 @@ describe('Intelligence Controller', () => {
   it('should succeed upload flow and return 202', async () => {
     const res = await controller.upload(mockContext);
     expect(res.status).toBe(202);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.jobId).toBeDefined();
   });
@@ -170,7 +170,7 @@ describe('Intelligence Controller', () => {
   it('should get job status', async () => {
     const res = await controller.getStatus(mockContext);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.id).toBe('job_test');
   });
@@ -192,7 +192,7 @@ describe('Intelligence Controller', () => {
 
     const res = await controller.getMetadata(mockContext);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.subject).toBe('Maths');
   });
@@ -214,7 +214,7 @@ describe('Intelligence Controller', () => {
 
     const res = await controller.getQuiz(mockContext);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.quizId).toBe('quiz_123');
   });
@@ -240,7 +240,7 @@ describe('Intelligence Controller', () => {
 
     const res = await controller.getFlashcards(mockContext);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.flashcards[0].front).toBe('Q');
   });
@@ -268,7 +268,7 @@ describe('Intelligence Controller', () => {
 
     const res = await controller.getNotes(mockContext);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.revisionNotes).toBe('# Notes');
     expect(body.data.formulaSheet).toBe('$$E=mc^2$$');
@@ -296,7 +296,7 @@ describe('Intelligence Controller', () => {
 
     const res = await controller.getPyqs(mockContext);
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as any;
     expect(body.success).toBe(true);
     expect(body.data.questions[0].body).toBe('Q1');
   });

@@ -3,6 +3,8 @@ import { Logger } from '../../lib/logger/logger.service';
 import type { Env } from '../../types/env.types';
 import { AnalyticsEngine } from '../observability/AnalyticsEngine';
 import { IntelligenceDIContainer } from '../intelligence/di/IntelligenceDIContainer';
+import { CompetitiveRepository } from '../competitive/repositories/CompetitiveRepository';
+import { CompetitivePyqEngine } from '../competitive/services/CompetitivePyqEngine';
 
 export class QueueConsumer {
   private static readonly logger = Logger;
@@ -146,6 +148,12 @@ export class QueueConsumer {
 
   private static async handleAiGeneration(body: any, env: Env, ctx: any): Promise<void> {
     this.logger.info('QueueConsumer: [AI Generation] Processing task', { body });
+    const action = body.action || '';
+    if (action === 'PYQ_ANALYTICS_PREDICTION') {
+      const repo = new CompetitiveRepository(this.logger, env.DB);
+      const pyqEngine = new CompetitivePyqEngine(this.logger, repo);
+      await pyqEngine.processPaper(body.text || '', { exam: body.exam, subject: body.subject }, env.GEMINI_API_KEY);
+    }
   }
 
   private static async handleCmsPublishing(body: any, env: Env, ctx: any): Promise<void> {
@@ -154,6 +162,15 @@ export class QueueConsumer {
 
   private static async handlePdfProcessing(body: any, env: Env, ctx: any): Promise<void> {
     this.logger.info('QueueConsumer: [PDF Processing] Processing task', { body });
+    
+    // Check if competitive paper parsing action is requested
+    if (body.action === 'QUESTION_EXTRACTION') {
+      const repo = new CompetitiveRepository(this.logger, env.DB);
+      const pyqEngine = new CompetitivePyqEngine(this.logger, repo);
+      await pyqEngine.processPaper(body.text || '', { exam: body.exam, subject: body.subject }, env.GEMINI_API_KEY);
+      return;
+    }
+
     const { jobId, assetId, options, userId } = body;
     if (!jobId || !assetId) {
       throw new Error('QueueConsumer: [PDF Processing] Missing jobId or assetId in payload.');
@@ -233,6 +250,11 @@ export class QueueConsumer {
 
   private static async handleSearchIndexing(body: any, env: Env, ctx: any): Promise<void> {
     this.logger.info('QueueConsumer: [Search Indexing] Processing task', { body });
+    if (body.action === 'EMBEDDINGS_GENERATION') {
+      const repo = new CompetitiveRepository(this.logger, env.DB);
+      const pyqEngine = new CompetitivePyqEngine(this.logger, repo);
+      await pyqEngine.generateEmbedding(body.text || '', env.GEMINI_API_KEY);
+    }
   }
 
   private static async handleNotifications(body: any, env: Env, ctx: any): Promise<void> {

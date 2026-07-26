@@ -274,8 +274,15 @@ console.log('');
 
 // 6. Rollback testing
 console.log('--- Category 6: Complete Migration Teardown and Re-apply ---');
-console.log('Tearing down database tables in reverse order...');
 const teardownSQL = `
+  DROP TABLE IF EXISTS student_quiz_analytics;
+  DROP TABLE IF EXISTS student_knowledge_profiles;
+  DROP TABLE IF EXISTS question_knowledge_edges;
+  DROP TABLE IF EXISTS question_knowledge_nodes;
+  DROP TABLE IF EXISTS pyq_analytics;
+  DROP TABLE IF EXISTS pyq_extracted_questions;
+  DROP TABLE IF EXISTS pyq_papers;
+
   DROP TABLE IF EXISTS ai_generated_assets;
   DROP TABLE IF EXISTS pyq_analyses;
   DROP TABLE IF EXISTS ai_analyses;
