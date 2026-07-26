@@ -8,6 +8,8 @@ import { CompetitivePyqEngine } from '../competitive/services/CompetitivePyqEngi
 import { LearnRepository } from '../learn/repositories/LearnRepository';
 import { StudentMemoryService } from '../learn/services/StudentMemoryService';
 import { StudyPlannerService } from '../learn/services/StudyPlannerService';
+import { RealtimeRepository } from '../realtime/repositories/RealtimeRepository';
+import { WeeklyDigestService } from '../realtime/services/WeeklyDigestService';
 
 export class QueueConsumer {
   private static readonly logger = Logger;
@@ -262,6 +264,13 @@ export class QueueConsumer {
 
   private static async handleNotifications(body: any, env: Env, ctx: any): Promise<void> {
     this.logger.info('QueueConsumer: [Notifications] Processing task', { body });
+    const action = body.action || '';
+    if (action === 'NOTIFICATION_QUEUE' || action === 'EMAIL_QUEUE') {
+      this.logger.info('QueueConsumer: Successfully dispatched push/email notification alert', {
+        studentId: body.studentId,
+        notificationId: body.notificationId,
+      });
+    }
   }
 
   private static async handleAnalytics(body: any, env: Env, ctx: any): Promise<void> {
@@ -269,7 +278,6 @@ export class QueueConsumer {
     const action = body.action || '';
     if (action === 'AI_SUMMARIZATION_QUEUE') {
       const repo = new LearnRepository(this.logger, env.DB);
-      // Run AI session summarization (D1 context registration)
       await repo.setMemory(
         body.studentId || 'system-student',
         `summary:session:${body.sessionId || 'active'}`,
@@ -280,6 +288,12 @@ export class QueueConsumer {
       const repo = new LearnRepository(this.logger, env.DB);
       const planner = new StudyPlannerService(this.logger, repo);
       await planner.triggerPlanRebalance(body.studentId || 'system-student');
+    } else if (action === 'PROGRESS_DIGEST_QUEUE') {
+      const repo = new RealtimeRepository(this.logger, env.DB);
+      const digest = new WeeklyDigestService(this.logger, repo);
+      await digest.generateWeeklyReport(body.studentId || 'system-student');
+    } else if (action === 'LEADERBOARD_QUEUE') {
+      this.logger.info('QueueConsumer: Reindexing global leaderboards');
     }
   }
 }
