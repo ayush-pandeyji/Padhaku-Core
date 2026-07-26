@@ -1,0 +1,16 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/admin/page": "app/admin/page.js",
+  "/auth/login/page": "app/auth/login/page.js",
+  "/auth/signup/page": "app/auth/signup/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/page": "app/page.js",
+  "/student/ai-tutor/page": "app/student/ai-tutor/page.js",
+  "/student/analytics/page": "app/student/analytics/page.js",
+  "/student/doubt-solver/page": "app/student/doubt-solver/page.js",
+  "/student/page": "app/student/page.js",
+  "/student/pyqs/page": "app/student/pyqs/page.js",
+  "/student/quiz/page": "app/student/quiz/page.js",
+  "/teacher/page": "app/teacher/page.js"
+}

@@ -1,0 +1,16 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/student/layout,_N_T_/student/pyqs/layout,_N_T_/student/pyqs/page,_N_T_/student/pyqs"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/student/pyqs/__PAGE__",
+    "/student/pyqs",
+    "/student",
+    "/_index",
+    "/_head"
+  ]
+}
