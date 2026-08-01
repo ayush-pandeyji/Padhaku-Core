@@ -80,7 +80,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Spell Check Markdown
-        uses: streetsidesoftware/cspell-action@v2
+        uses: streetsidesoftware/cspell-action@v8
         with:
           files: "**/*.md"
           config: ".github/cspell.json"
